@@ -1,0 +1,25 @@
+# Python / cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# env
+venv/
+.env
+.venv/
+
+# outputs / data
+9-lineidentifier/fluor/
+*.png
+*.pdf
+*.fits
+*.h5
+*.pkl
+*.npy
+*.npz
+*.bin
+*.heprep
+output*
+
+# OS
+.DS_Store
