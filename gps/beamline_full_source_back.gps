@@ -1,0 +1,16 @@
+# PSI proton beam
+/gps/particle proton
+/gps/pos/type Beam
+/gps/ene/mono 200 MeV
+
+# the incident surface is in the x-z plane
+/gps/pos/rot1 1 0 0
+/gps/pos/rot2 0 0 1
+
+# Beamline travels from -Y -> +Y
+# World radius is 225mm
+/gps/direction 0 1 0
+/gps/pos/centre 0 -170. 50 mm
+
+/gps/pos/shape Circle
+/gps/pos/radius 5 mm

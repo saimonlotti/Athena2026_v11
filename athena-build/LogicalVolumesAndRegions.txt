@@ -1,0 +1,88 @@
+List of Logical Volumes grouped by Regions (excluding vacuum):
+
+Region: ExternalRegion
+    Logical Volume: ONE, Material: G4_Cu
+    Logical Volume: grid2piece, Material: G4_Cu
+    Logical Volume: THREE, Material: G4_Cu
+    Logical Volume: 50K_Tube_LV, Material: G4_Al
+    Logical Volume: 50K_Tube_Cover_LV, Material: G4_Al
+    Logical Volume: 50K_Tube_Base_LV, Material: G4_Al
+    Logical Volume: 20K_Tube_LV, Material: G4_Al
+    Logical Volume: 20K_Tube_Cover_LV, Material: G4_Al
+    Logical Volume: 20K_Tube_Base_LV, Material: G4_Al
+    Logical Volume: 4K_Backside_Tube_LV, Material: G4_Al
+    Logical Volume: 4K_Tube_Frontside_Cover1_LV, Material: G4_Al
+    Logical Volume: 4K_Cone_Frontside_Cover2_LV, Material: G4_Al
+    Logical Volume: 4K_Tube_Frontside_Cover3_LV, Material: G4_Al
+    Logical Volume: 4K_Tube_Baseplate1_LV, Material: G4_Al
+    Logical Volume: 4K_Tube_Baseplate2_LV, Material: G4_Al
+    Logical Volume: 4K_Tube_Baseplate3_LV, Material: G4_Al
+    Logical Volume: Rev02_Baseplate1_LV, Material: G4_Al
+    Logical Volume: Rev02_Baseplate2_LV, Material: G4_Al
+    Logical Volume: Baffle50K_Piece1_LV, Material: G4_Al
+    Logical Volume: Baffle50K_Piece2_LV, Material: G4_Al
+    Logical Volume: leg, Material: G4_Al
+    Logical Volume: VG1_out, Material: G4_Al
+    Logical Volume: VG1_pz2_SolidLV, Material: G4_Al
+    Logical Volume: VG1_in, Material: G4_Al
+    Logical Volume: VG2_out, Material: G4_Al
+    Logical Volume: VG2_pz2_SolidLV, Material: G4_Al
+    Logical Volume: VG2_in, Material: G4_Al
+    Logical Volume: VG3_out, Material: G4_Al
+    Logical Volume: VG3_pz2_SolidLV, Material: G4_Al
+    Logical Volume: VG3_in, Material: G4_Al
+
+Region: InnerRegion
+    Logical Volume: Au1_log, Material: G4_Au
+    Logical Volume: Bi_log, Material: G4_Bi
+    Logical Volume: Au2_log, Material: G4_Au
+    Logical Volume: SiMembrane_log, Material: Si3N4
+    Logical Volume: Si2_log, Material: G4_Si
+    Logical Volume: Si2_coating_log, Material: G4_Au
+    Logical Volume: Au_log, Material: G4_Au
+    Logical Volume: ACDpxl, Material: G4_Si
+    Logical Volume: wafer, Material: G4_Si
+    Logical Volume: waferAu, Material: G4_Au
+    Logical Volume: ACDsupp, Material: G4_Cu
+    Logical Volume: Alfilter, Material: G4_Al
+    Logical Volume: Polyfilter, Material: G4_KAPTON
+    Logical Volume: meshpiece, Material: Stainless Steel
+    Logical Volume: Aumeshpiece, Material: G4_Au
+    Logical Volume: BottomCyl, Material: G4_Nb
+    Logical Volume: BottomPlate, Material: G4_Nb
+    Logical Volume: Bottom, Material: G4_Nb
+    Logical Volume: Side, Material: G4_Nb
+    Logical Volume: Gshield, Material: G4_Au
+    Logical Volume: Gshield2, Material: G4_Au
+    Logical Volume: AuShield, Material: G4_Au
+    Logical Volume: PEEKShieldUpperCone, Material: PEEK
+    Logical Volume: NbShieldUpperCone, Material: G4_Nb
+    Logical Volume: NbShield_Piece1_LV, Material: G4_Nb
+    Logical Volume: NbShield_Piece2_LV, Material: G4_Nb
+    Logical Volume: PEEK_Coating_LV, Material: PEEK
+    Logical Volume: FilterFlange_LV, Material: G4_Al
+    Logical Volume: FilterHolder_LV, Material: G4_Al
+    Logical Volume: PEEKlowShield_Piece1_LV, Material: PEEK
+    Logical Volume: PEEKlowShield_Piece2_LV, Material: PEEK
+    Logical Volume: PEEKlowShield_Piece3_LV, Material: PEEK
+
+Region: IntermediateRegion
+    Logical Volume: inACDpxl, Material: G4_Si
+    Logical Volume: CryoACplate, Material: G4_Cu
+    Logical Volume: cinquantamKshield_botcyl, Material: Cryoperm
+    Logical Volume: cinquantamKshield_botplate, Material: Cryoperm
+    Logical Volume: cinquantamKshield_side, Material: Cryoperm
+    Logical Volume: cinquantamKshield_topplate, Material: Cryoperm
+    Logical Volume: cinquantamKshield_topcyl, Material: Cryoperm
+    Logical Volume: cinquantamKshield_topcyl2, Material: Cryoperm
+    Logical Volume: trecentomKbotPlate, Material: G4_Al
+    Logical Volume: trecentomKside, Material: G4_Al
+    Logical Volume: trecentomKtopPlate, Material: G4_Al
+    Logical Volume: trecentomKshield_topcyl, Material: G4_Al
+    Logical Volume: cagecolumn, Material: G4_Cu
+    Logical Volume: emptycagecolumn, Material: G4_Cu
+    Logical Volume: cagewall, Material: G4_Cu
+    Logical Volume: minicagewall, Material: G4_Cu
+    Logical Volume: extcagewall, Material: G4_Cu
+    Logical Volume: board, Material: G4_Si
+

@@ -1,0 +1,42 @@
+###########################################################################
+##LE RIGHE SEGUENTI SONO PER LA VISUALIZZAZIONE, È CONSIGLIABILE COMMENTARLE NEL CASO DI RUN CON MOLTE PARTICELLE
+#/vis/open HepRepFile
+#/vis/drawVolume
+#/vis/viewer/flush
+#/vis/scene/add/trajectories #rich
+#/vis/scene/add/hits
+#/vis/scene/endOfEventAction accumulate -1
+## Trajectory colouring scheme
+#/vis/modeling/trajectories/create/drawByCharge
+#/vis/modeling/trajectories/drawByCharge-0/set -1 blue
+#/vis/modeling/trajectories/drawByCharge-0/set 1 yellow
+#/vis/modeling/trajectories/drawByCharge-0/set 0 red
+
+##################################################################
+/control/verbose 2
+/control/cout/ignoreThreadsExcept 0
+/run/verbose 1
+/process/em/verbose 1
+
+############################################
+##  Add SS to SPL only in relevant region  #
+############################################
+#/testem/phys/addPhysics  SpacePhysics
+/testem/phys/addPhysics SpacePhysics_QBBC
+/process/em/AddEmRegion InnerRegion G4EmStandardSS
+
+/run/initialize
+########################################################################
+#check geometry
+#/geometry/test/run
+########################################################################
+
+
+#per attivare il verbose
+#/tracking/verbose 1
+
+/random/setSeeds 132 2014
+/process/list  
+
+ /runAction/setTotalEvents 1000000000
+ /run/beamOn 1000000000
