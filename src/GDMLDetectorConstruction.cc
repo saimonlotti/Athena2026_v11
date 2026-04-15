@@ -445,7 +445,7 @@ G4int numZPlanes_ACD = 2;
 
 G4double zPlane_ACD[2] = {-ACD_Mother_Z_Half, ACD_Mother_Z_Half};
 G4double rInner_ACD[2] = {0, 0};
-G4double rOuter_ACD[2] = {ACD_Mother_Apotema / cos(30*deg), ACD_Mother_Apotema / cos(30*deg)}; 
+G4double rOuter_ACD[2] = {ACD_Mother_Apotema, ACD_Mother_Apotema)}; 
 
 G4Polyhedra* ACD_Mother_Solid = new G4Polyhedra("ACD_Mother_Solid",
                                                 phiStart_ACD,
