@@ -305,6 +305,12 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double SM1bracket_3_apothem_ext = SM1bracket_3_apothem_int + 1 * mm;
     G4double SM1bracket_3_thickness = 1 * mm;
 
+    // Box dimensions (Half-offsets as required by G4Box)
+    G4double SM1bracket_box_x = 16.17 * mm;
+    G4double SM1bracket_box_y = 1.95  * mm;
+    G4double SM1bracket_box_z = 2.5   * mm;
+
+
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
   //G4LogicalVolume* WorldLogVol = fParser.GetVolume("worldVOL");
@@ -659,7 +665,38 @@ new G4PVPlacement(0,
 
 InnerRegion->AddRootLogicalVolume(SM1bracket_3_log);
 
+//piece 4
 
+G4Box* SM1bracket_box = new G4Box("SM1bracket_box", SM1bracket_box_x*0.5, SM1bracket_box_y*0.5, SM1bracket_box_z*0.5);
+G4LogicalVolume* SM1bracket_log = new G4LogicalVolume(SM1bracket_box, tmp, "SM1bracket_Box_Log");
+
+// Initial position of the first box
+G4ThreeVector pos0(-0.714538209 * mm, -14.1895529 * mm, -2.78167 * mm);
+
+for (G4int i = 0; i < 3; i++) {
+    // Calculate rotation angle: 0, 120, 240 degrees
+    G4double angle = i * 120 * deg;
+    
+    // Create a rotation matrix
+    G4RotationMatrix* rot = new G4RotationMatrix();
+    rot->rotateZ(angle); // Rotate around Z axis
+    
+    // Rotate the position vector as well to maintain symmetry around the center
+    G4ThreeVector movedPos = pos0;
+    movedPos.rotateZ(angle);
+    
+    G4String physName = "SM1bracket_Phys";
+    
+    // Placement
+    new G4PVPlacement(rot,            // Rotation
+                      movedPos,       // Position
+                      SM1bracket_log, // Logical volume
+                      physName,       // Name
+                      WorldLogVol,    // Mother volume
+                      false,          // No boolean operation
+                      i,              // Copy number
+                      true);          // Overlap check
+}
 
 
 //------------------------------------------------------------------------------------------------------
