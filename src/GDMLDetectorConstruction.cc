@@ -167,26 +167,28 @@ G4Material* Mg  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Mg");
 G4Material* Zn  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Zn");
 G4Material* W   = G4NistManager::Instance()->FindOrBuildMaterial("G4_W");
 G4Material* Pa  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Pa");
+G4Material* G4_Galactic  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Galactic");
+
 
 // Elementi necessari per le miscele
-G4Element* elH  = nist->FindOrBuildElement("H");
-G4Element* elC  = nist->FindOrBuildElement("C");
-G4Element* elN  = nist->FindOrBuildElement("N");
-G4Element* elO  = nist->FindOrBuildElement("O");
-G4Element* elMg = nist->FindOrBuildElement("Mg");
-G4Element* elAl = nist->FindOrBuildElement("Al");
-G4Element* elSi = nist->FindOrBuildElement("Si");
-G4Element* elP  = nist->FindOrBuildElement("P");
-G4Element* elS  = nist->FindOrBuildElement("S");
-elS  = nist->FindOrBuildElement("S");
-G4Element* elCl = nist->FindOrBuildElement("Cl");
-G4Element* elCr = nist->FindOrBuildElement("Cr");
-G4Element* elMn = nist->FindOrBuildElement("Mn");
-G4Element* elFe = nist->FindOrBuildElement("Fe");
-G4Element* elNi = nist->FindOrBuildElement("Ni");
-G4Element* elCu = nist->FindOrBuildElement("Cu");
-G4Element* elZn = nist->FindOrBuildElement("Zn");
-G4Element* elMo = nist->FindOrBuildElement("Mo");
+G4Element* elH  = G4NistManager::Instance()->->FindOrBuildElement("H");
+G4Element* elC  = G4NistManager::Instance()->->FindOrBuildElement("C");
+G4Element* elN  = G4NistManager::Instance()->->FindOrBuildElement("N");
+G4Element* elO  = G4NistManager::Instance()->->FindOrBuildElement("O");
+G4Element* elMg = G4NistManager::Instance()->->FindOrBuildElement("Mg");
+G4Element* elAl = G4NistManager::Instance()->->FindOrBuildElement("Al");
+G4Element* elSi = G4NistManager::Instance()->->FindOrBuildElement("Si");
+G4Element* elP  = G4NistManager::Instance()->->FindOrBuildElement("P");
+G4Element* elS  = G4NistManager::Instance()->->FindOrBuildElement("S");
+elS  = G4NistManager::Instance()->->FindOrBuildElement("S");
+G4Element* elCl = G4NistManager::Instance()->->FindOrBuildElement("Cl");
+G4Element* elCr = G4NistManager::Instance()->->FindOrBuildElement("Cr");
+G4Element* elMn = G4NistManager::Instance()->->FindOrBuildElement("Mn");
+G4Element* elFe = G4NistManager::Instance()->->FindOrBuildElement("Fe");
+G4Element* elNi = G4NistManager::Instance()->->FindOrBuildElement("Ni");
+G4Element* elCu = G4NistManager::Instance()->->FindOrBuildElement("Cu");
+G4Element* elZn = G4NistManager::Instance()->->FindOrBuildElement("Zn");
+G4Element* elMo = G4NistManager::Instance()->->FindOrBuildElement("Mo");
 
 //Aluminum Alloy 6061: Composizione standard: Al 97.9%, Mg 1.0%, Si 0.6%, Cu 0.28%, Cr 0.22% 
 //https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061t6
@@ -223,6 +225,9 @@ G4Material* SiO2 = new G4Material("SiO2", 2.32*g/cm3, 2);
 SiO2->AddElement(elSi, 1);
 SiO2->AddElement(elO,  2);
 
+
+
+
 //kapton 
 //https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=179
 G4Material* Kapton = new G4Material("Kapton", 1.42*g/cm3, 4);
@@ -245,6 +250,11 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
 
+
+
+
+
+//////////////////////////////////////////////////////
   // Parameters
   G4double Au1_thickness = 0.02 * um;
   G4double Bi_thickness = 5.5 * um;
@@ -253,6 +263,11 @@ cryophy->AddElement(elFe, 14.0*perCent);
   G4double wafer_thickness=0.3*mm; //ok
   G4double AuCoating_thickness = 3.5 *um;
   G4double Si2_thickness = 300*um;
+  G4double Si2_hole_size = 209 * um;
+  G4double bottom_z_absorbers_position = Au1_thickness+Au2_thickness+Bi_thickness;
+
+
+
 
   G4double ACDthickness = 500*um;
   G4double ACD_distance=1*mm; //è la distanza dalla superficie inferiore del TES array
@@ -362,9 +377,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 //G4cout << "\n\n\n\n\nFondo dell'assorbitore: Z = " << TES_z <<endl<<endl<<endl;
 
-  G4double bottom_z_absorbers_position = Au1_thickness+Au2_thickness+Bi_thickness;
-
-  
+ 
   // Create and place the Si3N4 membrane
   G4Box* SiMembrane_box = new G4Box("SiMembrane_box", arrayelement_size * 0.5, arrayelement_size * 0.5, SiMembrane_thickness * 0.5);
   G4LogicalVolume* SiMembrane_log = new G4LogicalVolume(SiMembrane_box, Si3N4, "SiMembrane_log");
