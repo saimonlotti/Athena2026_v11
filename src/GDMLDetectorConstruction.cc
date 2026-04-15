@@ -677,7 +677,7 @@ G4Box* SM1bracket_box = new G4Box("SM1bracket_box", SM1bracket_box_x*0.5, SM1bra
 G4LogicalVolume* SM1bracket_4_log = new G4LogicalVolume(SM1bracket_box, tmp, "SM1bracket_Box_Log");
 
 // Initial position of the first box
-G4ThreeVector pos0(-0.714538209 * mm, -14.1895529 * mm, -2.78167 * mm);
+G4ThreeVector pos0(0, -SM1bracket_3_apothem_int-SM1bracket_box_y*0.5, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_box_z * 0.5);
 
 for (G4int i = 0; i < 3; i++) {
     // Calculate rotation angle: 0, 120, 240 degrees
@@ -689,7 +689,7 @@ for (G4int i = 0; i < 3; i++) {
     
     // Rotate the position vector as well to maintain symmetry around the center
     G4ThreeVector movedPos = pos0;
-    movedPos.rotateZ(angle);
+    movedPos.rotateZ(-angle);
     
     G4String physName = "SM1bracket_Phys";
     
