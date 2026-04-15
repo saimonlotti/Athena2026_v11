@@ -171,24 +171,26 @@ G4Material* G4_Galactic  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Ga
 
 
 // Elementi necessari per le miscele
-G4Element* elH  = G4NistManager::Instance()->->FindOrBuildElement("H");
-G4Element* elC  = G4NistManager::Instance()->->FindOrBuildElement("C");
-G4Element* elN  = G4NistManager::Instance()->->FindOrBuildElement("N");
-G4Element* elO  = G4NistManager::Instance()->->FindOrBuildElement("O");
-G4Element* elMg = G4NistManager::Instance()->->FindOrBuildElement("Mg");
-G4Element* elAl = G4NistManager::Instance()->->FindOrBuildElement("Al");
-G4Element* elSi = G4NistManager::Instance()->->FindOrBuildElement("Si");
-G4Element* elP  = G4NistManager::Instance()->->FindOrBuildElement("P");
-G4Element* elS  = G4NistManager::Instance()->->FindOrBuildElement("S");
-elS  = G4NistManager::Instance()->->FindOrBuildElement("S");
-G4Element* elCl = G4NistManager::Instance()->->FindOrBuildElement("Cl");
-G4Element* elCr = G4NistManager::Instance()->->FindOrBuildElement("Cr");
-G4Element* elMn = G4NistManager::Instance()->->FindOrBuildElement("Mn");
-G4Element* elFe = G4NistManager::Instance()->->FindOrBuildElement("Fe");
-G4Element* elNi = G4NistManager::Instance()->->FindOrBuildElement("Ni");
-G4Element* elCu = G4NistManager::Instance()->->FindOrBuildElement("Cu");
-G4Element* elZn = G4NistManager::Instance()->->FindOrBuildElement("Zn");
-G4Element* elMo = G4NistManager::Instance()->->FindOrBuildElement("Mo");
+G4NistManager* nist = G4NistManager::Instance();
+
+
+G4Element* elH  = G4NistManager::Instance()->FindOrBuildElement("H");
+G4Element* elC  = G4NistManager::Instance()->FindOrBuildElement("C");
+G4Element* elN  = G4NistManager::Instance()->FindOrBuildElement("N");
+G4Element* elO  = G4NistManager::Instance()->FindOrBuildElement("O");
+G4Element* elMg = G4NistManager::Instance()->FindOrBuildElement("Mg");
+G4Element* elAl = G4NistManager::Instance()->FindOrBuildElement("Al");
+G4Element* elSi = G4NistManager::Instance()->FindOrBuildElement("Si");
+G4Element* elP  = G4NistManager::Instance()->FindOrBuildElement("P");
+G4Element* elS  = G4NistManager::Instance()->FindOrBuildElement("S");
+G4Element* elCl = G4NistManager::Instance()->FindOrBuildElement("Cl");
+G4Element* elCr = G4NistManager::Instance()->FindOrBuildElement("Cr");
+G4Element* elMn = G4NistManager::Instance()->FindOrBuildElement("Mn");
+G4Element* elFe = G4NistManager::Instance()->FindOrBuildElement("Fe");
+G4Element* elNi = G4NistManager::Instance()->FindOrBuildElement("Ni");
+G4Element* elCu = G4NistManager::Instance()->FindOrBuildElement("Cu");
+G4Element* elZn = G4NistManager::Instance()->FindOrBuildElement("Zn");
+G4Element* elMo = G4NistManager::Instance()->FindOrBuildElement("Mo");
 
 //Aluminum Alloy 6061: Composizione standard: Al 97.9%, Mg 1.0%, Si 0.6%, Cu 0.28%, Cr 0.22% 
 //https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061t6
