@@ -435,7 +435,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
 // --- Parametri del Volume Madre ACD ---
-G4double ACD_Mother_Apotema = pxlshortside; 
+G4double ACD_Mother_Apotema = pxlheight; 
 G4double ACD_Mother_Z_Half = ACDthickness * 0.5;
 
 G4double phiStart_ACD = 0;
