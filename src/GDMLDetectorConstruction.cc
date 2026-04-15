@@ -227,8 +227,10 @@ G4Material* SiO2 = new G4Material("SiO2", 2.32*g/cm3, 2);
 SiO2->AddElement(elSi, 1);
 SiO2->AddElement(elO,  2);
 
-
-
+//Si3N4
+G4Material* Si3N4 = new G4Material("SiliconNitride", 3.17*g/cm3, 2);
+    Si3N4->AddElement(elSi, 3);
+    Si3N4->AddElement(elN, 4);
 
 //kapton 
 //https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=179
