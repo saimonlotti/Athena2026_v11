@@ -169,6 +169,7 @@ G4Material* W   = G4NistManager::Instance()->FindOrBuildMaterial("G4_W");
 G4Material* Pa  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Pa");
 G4Material* G4_Galactic  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Galactic");
 
+G4Material* tmp  = G4_Galactic; //materiale temporaneo per i solidi
 
 // Elementi necessari per le miscele
 G4NistManager* nist = G4NistManager::Instance();
@@ -277,7 +278,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
   G4double ACD_distance=1*mm; //è la distanza dalla superficie inferiore del TES array
   G4double ACDarrayPos_z = -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2);
   G4double ACDpxlGAP=20*um;
-  G4double pxlheight = 10.05 * mm; // apotema dell'esagono cryoac
+  G4double pxlheight = 10.05 * mm; // apothem dell'esagono cryoac
   G4double pxlwideside = pxlheight * 2 * pow(3,-0.5) * mm; // lato esagono cryoac = raggio
   G4double pxlshortside = pxlwideside*0.5;
 
@@ -288,12 +289,22 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
     // Dimensioni del Frame
-    G4double frame_apotema_ext = pxlheight + 1 * mm + 2.8 * mm; // Apotema + gap + spessore cornice
-    G4double frame_apotema_int = pxlheight + 1 * mm; // Apotema + gap
+    G4double frame_apothem_ext = pxlheight + 1 * mm + 2.8 * mm; // apothem + gap + spessore cornice
+    G4double frame_apothem_int = pxlheight + 1 * mm; // apothem + gap
     G4double frame_thickness = ACDthickness; // Stesso spessore dell'ACD (500 um)
 
-
+    G4double SM1bracket_apothem_ext = 10.55 * mm;
+    G4double SM1bracket_thickness = 0.41 * mm;
+    G4double SM1bracket_cryoacdistance = 2.5 * mm;
  
+    G4double SM1bracket_2_apothem_int = 16.35 * mm;
+    G4double SM1bracket_2_apothem_ext = 17.31 * mm;
+    G4double SM1bracket_2_thickness = 4.83 * mm;
+
+    G4double SM1bracket_3_apothem_int = SM1bracket_2_apothem_ext;
+    G4double SM1bracket_3_apothem_ext = SM1bracket_3_apothem_int + 1 * mm;
+    G4double SM1bracket_3_thickness = 1 * mm;
+
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
   //G4LogicalVolume* WorldLogVol = fParser.GetVolume("worldVOL");
@@ -329,7 +340,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double zPlane[2]={-array_HalfThickness,array_HalfThickness};
     G4double rInner[2]={0,0};
 
-    G4double rOuter[2]={ 6.8*mm, 6.8*mm};//apotema
+    G4double rOuter[2]={ 6.8*mm, 6.8*mm};//apothem
 
 
    G4Polyhedra* Xifu_hex = new G4Polyhedra(pName,
@@ -438,7 +449,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
 // --- Parametri del Volume Madre ACD ---
-G4double ACD_Mother_Apotema = frame_apotema_ext; 
+G4double ACD_Mother_apothem = frame_apothem_ext; 
 G4double ACD_Mother_Z_Half = ACDthickness * 0.5;
 
 G4double phiStart_ACD = 0;
@@ -448,7 +459,7 @@ G4int numZPlanes_ACD = 2;
 
 G4double zPlane_ACD[2] = {-ACD_Mother_Z_Half, ACD_Mother_Z_Half};
 G4double rInner_ACD[2] = {0, 0};
-G4double rOuter_ACD[2] = {ACD_Mother_Apotema, ACD_Mother_Apotema}; 
+G4double rOuter_ACD[2] = {ACD_Mother_apothem, ACD_Mother_apothem}; 
 
 G4Polyhedra* ACD_Mother_Solid = new G4Polyhedra("ACD_Mother_Solid",
                                                 phiStart_ACD,
@@ -463,6 +474,7 @@ G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galac
 
 // Piazzamento nel World
 new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", WorldLogVol, false, 0);
+ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
 
 
@@ -555,8 +567,8 @@ G4Trap* ACDpxl = new G4Trap("ACDpxl",
 
 
 // CryoAC frame
-G4double r_ext[2] = {frame_apotema_ext, frame_apotema_ext};
-G4double r_int[2] = {frame_apotema_int, frame_apotema_int};
+G4double r_ext[2] = {frame_apothem_ext, frame_apothem_ext};
+G4double r_int[2] = {frame_apothem_int, frame_apothem_int};
 G4double z_p[2] = {-frame_thickness*0.5, frame_thickness*0.5};
 
 G4Polyhedra* hex_ext = new G4Polyhedra("hex_ext", 0, 360*deg, 6, 2, z_p, r_int, r_ext);
@@ -573,6 +585,80 @@ new G4PVPlacement(0,
                   false, 
                   0,
                   true);
+
+InnerRegion->AddRootLogicalVolume(frame_log);
+
+
+// SM1 bracket
+
+G4double SM1bracket_r_ext[2] = {SM1bracket_apothem_ext, SM1bracket_apothem_ext};
+G4double SM1bracket_r_int[2] = {0, 0};
+G4double SM1bracket_z_p[2] = {-SM1bracket_thickness*0.5, SM1bracket_thickness*0.5};
+
+G4Polyhedra* SM1bracket = new G4Polyhedra("SM1bracket", 0, 360*deg, 6, 2, SM1bracket_z_p, SM1bracket_r_int, SM1bracket_r_ext);
+
+// Volume Logico
+G4LogicalVolume* SM1bracket_log = new G4LogicalVolume(SM1bracket, tmp, "SM1bracket_Log");
+
+// Volume fisico
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5), 
+                  SM1bracket_log, 
+                  "SM1bracket_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0,
+                  true);
+
+InnerRegion->AddRootLogicalVolume(SM1bracket_log);
+
+// piece 2
+
+G4double SM1bracket_2_r_ext[2] = {SM1bracket_2_apothem_ext, SM1bracket_2_apothem_ext};
+G4double SM1bracket_2_r_int[2] = {SM1bracket_2_apothem_int, SM1bracket_2_apothem_int};
+G4double SM1bracket_2_z_p[2] = {-SM1bracket_2_thickness*0.5, SM1bracket_2_thickness*0.5};
+
+G4Polyhedra* SM1bracket_2 = new G4Polyhedra("SM1bracket_2", 0, 360*deg, 6, 2, SM1bracket_2_z_p, SM1bracket_2_r_int, SM1bracket_2_r_ext);
+
+// Volume Logico
+G4LogicalVolume* SM1bracket_2_log = new G4LogicalVolume(SM1bracket_2, tmp, "SM1bracket_2_Log");
+
+// Volume fisico
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5), 
+                  SM1bracket_2_log, 
+                  "SM1bracket_2_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0,
+                  true);
+
+InnerRegion->AddRootLogicalVolume(SM1bracket_2_log);
+
+
+// piece 3
+
+G4double SM1bracket_3_r_ext[2] = {SM1bracket_3_apothem_ext, SM1bracket_3_apothem_ext};
+G4double SM1bracket_3_r_int[2] = {SM1bracket_3_apothem_int, SM1bracket_3_apothem_int};
+G4double SM1bracket_3_z_p[2] = {-SM1bracket_3_thickness*0.5, SM1bracket_3_thickness*0.5};
+
+G4Polyhedra* SM1bracket_3 = new G4Polyhedra("SM1bracket_3", 0, 360*deg, 6, 2, SM1bracket_3_z_p, SM1bracket_3_r_int, SM1bracket_3_r_ext);
+
+// Volume Logico
+G4LogicalVolume* SM1bracket_3_log = new G4LogicalVolume(SM1bracket_3, tmp, "SM1bracket_3_Log");
+
+// Volume fisico
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_3_thickness + SM1bracket_3_thickness * 0.5), 
+                  SM1bracket_3_log, 
+                  "SM1bracket_3_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0,
+                  true);
+
+InnerRegion->AddRootLogicalVolume(SM1bracket_3_log);
+
 
 
 
