@@ -255,7 +255,13 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
 
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////// regions declaration /////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+  G4Region* InnerRegion =new G4Region("InnerRegion"); //everything directly seen by the detector
+  G4Region* IntermediateRegion =new G4Region("IntermediateRegion"); //the FPA not directly seen by the detector
+  G4Region* ExternalRegion =new G4Region("ExternalRegion"); //the external region
 
 
 
@@ -668,7 +674,7 @@ InnerRegion->AddRootLogicalVolume(SM1bracket_3_log);
 //piece 4
 
 G4Box* SM1bracket_box = new G4Box("SM1bracket_box", SM1bracket_box_x*0.5, SM1bracket_box_y*0.5, SM1bracket_box_z*0.5);
-G4LogicalVolume* SM1bracket_log = new G4LogicalVolume(SM1bracket_box, tmp, "SM1bracket_Box_Log");
+G4LogicalVolume* SM1bracket_4_log = new G4LogicalVolume(SM1bracket_box, tmp, "SM1bracket_Box_Log");
 
 // Initial position of the first box
 G4ThreeVector pos0(-0.714538209 * mm, -14.1895529 * mm, -2.78167 * mm);
@@ -690,7 +696,7 @@ for (G4int i = 0; i < 3; i++) {
     // Placement
     new G4PVPlacement(rot,            // Rotation
                       movedPos,       // Position
-                      SM1bracket_log, // Logical volume
+                      SM1bracket_4_log, // Logical volume
                       physName,       // Name
                       WorldLogVol,    // Mother volume
                       false,          // No boolean operation
@@ -754,19 +760,14 @@ Au_log->SetVisAttributes(VisAtt);
   //---------------------    regions assignment: closer to the detector, lower the Ecut     --------------
   //------------------------------------------------------------------------------------------------------
 
-  G4Region* InnerRegion =new G4Region("InnerRegion"); //everything directly seen by the detector
     // InnerRegion->AddRootLogicalVolume(_log);
     InnerRegion->AddRootLogicalVolume(Au1_log);
     InnerRegion->AddRootLogicalVolume(Bi_log);
     InnerRegion->AddRootLogicalVolume(Au2_log);
     InnerRegion->AddRootLogicalVolume(ACDpxl_log);
 
-  G4Region* IntermediateRegion =new G4Region("IntermediateRegion"); //the FPA not directly seen by the detector
-
     IntermediateRegion->AddRootLogicalVolume(inACDpxl_log);
     
-
-  G4Region* ExternalRegion =new G4Region("ExternalRegion"); //the external region
 //    ExternalRegion->AddRootLogicalVolume(logicVG3_pz2_Solid);
 
 
