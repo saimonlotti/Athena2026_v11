@@ -287,7 +287,10 @@ cryophy->AddElement(elFe, 14.0*perCent);
   G4double inpxlshortside = inpxlwideside*0.5;
 
 
-
+    // Dimensioni del Frame
+    G4double frame_apotema_ext = pxlheight + 1 * mm + 2.8 * mm; // Apotema + gap + spessore cornice
+    G4double frame_apotema_int = pxlheight + 1 * mm; // Apotema + gap
+    G4double frame_thickness = ACDthickness; // Stesso spessore dell'ACD (500 um)
 
 
  
@@ -435,7 +438,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
 // --- Parametri del Volume Madre ACD ---
-G4double ACD_Mother_Apotema = pxlheight; 
+G4double ACD_Mother_Apotema = frame_apotema_ext; 
 G4double ACD_Mother_Z_Half = ACDthickness * 0.5;
 
 G4double phiStart_ACD = 0;
@@ -551,11 +554,25 @@ G4Trap* ACDpxl = new G4Trap("ACDpxl",
 
 
 
+// CryoAC frame
+G4double r_ext[2] = {frame_apotema_ext, frame_apotema_ext};
+G4double r_int[2] = {frame_apotema_int, frame_apotema_int};
+G4double z_p[2] = {-frame_thickness*0.5, frame_thickness*0.5};
 
+G4Polyhedra* hex_ext = new G4Polyhedra("hex_ext", 0, 360*deg, 6, 2, z_p, r_int, r_ext);
 
+// Volume Logico
+G4LogicalVolume* frame_log = new G4LogicalVolume(hex_ext, Si, "ACD_Frame_Log");
 
-
-
+// Volume fisico
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, 0), 
+                  frame_log, 
+                  "ACD_Frame_Phys", 
+                  ACD_Mother_Log, 
+                  false, 
+                  0,
+                  true);
 
 
 
