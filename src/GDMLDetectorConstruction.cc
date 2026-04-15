@@ -705,6 +705,47 @@ for (G4int i = 0; i < 3; i++) {
 }
 
 
+// --- Parameters for the TES Surround TES_support ---
+G4double TES_support_R_ext = 43.25 * mm;
+G4double TES_support_thick = 0.32 * mm;
+G4double TES_support_z_pos = -0.2 * mm;
+G4double TES_support_inner_apothem = 6.8 * mm; // Matches Xifu_hex apothem
+
+// --- 1. Create the outer circular plate ---
+G4Tubs* outer_disk = new G4Tubs("TES_support", 
+                                0.0,            // Inner radius
+                                TES_support_R_ext,   // Outer radius
+                                TES_support_thick/2, // Half-thickness
+                                0.0*deg,        // Start angle
+                                360.0*deg);     // Spanning angle
+
+// --- 2. Create the hexagonal hole ---
+G4double z_hole[2] = {-TES_support_thick, TES_support_thick}; // Slightly taller to ensure clean subtraction
+G4double r_in_hole[2] = {0, 0};
+G4double r_out_hole[2] = {TES_support_inner_apothem, TES_support_inner_apothem};
+
+G4Polyhedra* hex_hole = new G4Polyhedra("TES_support_Hex_Hole", 0, 360*deg, 6, 2, 
+                                        z_hole, r_in_hole, r_out_hole);
+
+// --- 3. Subtract the hexagon from the disk ---
+G4SubtractionSolid* TES_support_solid = new G4SubtractionSolid("TES_Surround_TES_support", 
+                                                          outer_disk, 
+                                                          hex_hole);
+
+G4LogicalVolume* TES_support_log = new G4LogicalVolume(TES_support_solid, tmp, "TES_support_Log");
+
+// --- 4. Placement in World ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, TES_support_z_pos), 
+                  TES_support_log, 
+                  "TES_support_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check enabled
+
+
+
 //------------------------------------------------------------------------------------------------------
 //--------------------------  Sensitive Detectors  -------------------------------------------------
 //------------------------------------------------------------------------------------------------------
@@ -737,7 +778,7 @@ inACDpxl_log->SetSensitiveDetector(ACDarraySD);
 //------------------------------------------------------------------------------------------------------
 //-------------------------  Visualization Attributes  ---------------------------------------------
 //------------------------------------------------------------------------------------------------------
-WorldLogVol->SetVisAttributes(G4VisAttributes::Invisible);
+/*WorldLogVol->SetVisAttributes(G4VisAttributes::Invisible);
 
 G4VisAttributes* VisAtt= new G4VisAttributes(G4Colour(.0,0.0,0.0));// invisible
 VisAtt->SetVisibility(false);
@@ -754,7 +795,52 @@ inACDpxl_log->SetVisAttributes(VisAtt);
 VisAtt = new G4VisAttributes(G4Colour(1.0, 1.0, 0.0)); // yellow
 Au1_log->SetVisAttributes(VisAtt);
 Au2_log->SetVisAttributes(VisAtt);
-Au_log->SetVisAttributes(VisAtt);
+Au_log->SetVisAttributes(VisAtt);*/
+
+// --- Colorazione Automatica basata sul Materiale ---
+
+void ColorizeByMaterial() {
+    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
+    
+    for (auto const& lv : *lvStore) {
+        G4Material* mat = lv->GetMaterial();
+        G4String matName = mat->GetName();
+        G4VisAttributes* visAtt = new G4VisAttributes();
+
+        // Logica di assegnazione colori
+        if (matName == "G4_Au" || matName == "Au") {
+            visAtt->SetColour(G4Colour(1.0, 0.9, 0.0)); // Giallo Oro
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Bi" || matName == "Bi") {
+            visAtt->SetColour(G4Colour(0.5, 0.0, 0.5)); // Viola
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Si" || matName == "Si") {
+            visAtt->SetColour(G4Colour(0.4, 0.4, 0.4, 0.6)); // Grigio Bluastro trasparente
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "SiliconNitride") {
+            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0)); // Cyan
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "Al6061" || matName == "G4_Al") {
+            visAtt->SetColour(G4Colour(0.7, 0.7, 0.7)); // Alluminio
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Galactic" || matName == "G4_AIR") {
+            visAtt->SetVisibility(false); // Nascondi i volumi di vuoto/aria
+        }
+        else {
+            // Colore di default per materiali non specificati
+            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.2)); 
+            visAtt->SetVisibility(true);
+        }
+
+        lv->SetVisAttributes(visAtt);
+    }
+}
+
 
 //------------------------------------------------------------------------------------------------------
   //---------------------    regions assignment: closer to the detector, lower the Ecut     --------------
