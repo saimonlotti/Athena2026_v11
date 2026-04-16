@@ -127,8 +127,59 @@ void PrintLogicalVolumesAndRegions() {
     outFile.close();
 }
 
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
+// --- Colorazione Automatica basata sul Materiale ---
+
+void ColorizeByMaterial() {
+    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
+    
+    for (auto const& lv : *lvStore) {
+        G4Material* mat = lv->GetMaterial();
+        G4String matName = mat->GetName();
+        G4VisAttributes* visAtt = new G4VisAttributes();
+
+        // Logica di assegnazione colori
+        if (matName == "G4_Au" || matName == "Au") {
+            visAtt->SetColour(G4Colour(1.0, 0.9, 0.0)); // Giallo Oro
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Bi" || matName == "Bi") {
+            visAtt->SetColour(G4Colour(0.5, 0.0, 0.5)); // Viola
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Si" || matName == "Si") {
+            visAtt->SetColour(G4Colour(0.4, 0.4, 0.4, 0.6)); // Grigio Bluastro trasparente
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "SiliconNitride" || matName == "Si3N4") {
+            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0)); // Cyan
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "Al6061" || matName == "G4_Al") {
+            visAtt->SetColour(G4Colour(0.7, 0.7, 0.7)); // Alluminio
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Galactic" || matName == "G4_AIR" && matName != "tmp") {
+            visAtt->SetVisibility(false); // Nascondi i volumi di vuoto/aria
+        }
+        else {
+            // Colore di default per materiali non specificati
+            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.2)); 
+            visAtt->SetVisibility(true);
+        }
+
+        lv->SetVisAttributes(visAtt);
+    }
+}
+
+
+
+
+
+
+
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 {
@@ -704,11 +755,13 @@ for (G4int i = 0; i < 3; i++) {
                       true);          // Overlap check
 }
 
+InnerRegion->AddRootLogicalVolume(SM1bracket_4_log);
+
 
 // --- Parameters for the TES Surround TES_support ---
 G4double TES_support_R_ext = 43.25 * mm;
 G4double TES_support_thick = 0.32 * mm;
-G4double TES_support_z_pos = -0.2 * mm;
+G4double TES_support_z_pos = -TES_support_thick*0.4;
 G4double TES_support_inner_apothem = 6.8 * mm; // Matches Xifu_hex apothem
 
 // --- 1. Create the outer circular plate ---
@@ -743,6 +796,171 @@ new G4PVPlacement(0,
                   false, 
                   0, 
                   true); // Overlap check enabled
+
+InnerRegion->AddRootLogicalVolume(TES_support_log);
+
+// ----------------------------------------------------------------------------------
+// ------------------------- Define  Irregular Solids --------------------------------
+// ----------------------------------------------------------------------------------
+G4double baseDensity = tmp->GetDensity();// base material
+G4double densityratio = 0.7056; // Adjusted density ratio for the material to account for holes and gaps in the board structure
+G4Material* tmp_adjusted  = new G4Material("tmp_adjusted", baseDensity * densityratio, 1);;
+tmp_adjusted->AddElement(elAl, 100*perCent);
+
+G4cout << "\n\n\n\n\n Sostituire con il materiale corretto!!!" << endl << endl << endl;
+
+// --- 1. Define the 2D polygon vertices ---
+std::vector<G4TwoVector> polygonVertices;
+polygonVertices.push_back(G4TwoVector(11.41 * mm, -18.26 * mm));
+polygonVertices.push_back(G4TwoVector(21.50 * mm,  -0.78 * mm));
+polygonVertices.push_back(G4TwoVector(38.31 * mm,  -0.50 * mm));
+polygonVertices.push_back(G4TwoVector(42.81 * mm,  -3.15 * mm));
+polygonVertices.push_back(G4TwoVector(39.77 * mm, -16.96 * mm));
+polygonVertices.push_back(G4TwoVector(34.70 * mm, -25.78 * mm));
+polygonVertices.push_back(G4TwoVector(24.14 * mm, -35.52 * mm));
+polygonVertices.push_back(G4TwoVector(20.33 * mm, -33.69 * mm));
+
+// --- 2. Define the extrusion parameters ---
+G4double BoardThickness = 1 * mm; 
+
+// Define z-planes (offset and scale can be used for tapered shapes, not needed here)
+std::vector<G4ExtrudedSolid::ZSection> zSections;
+zSections.push_back(G4ExtrudedSolid::ZSection(-BoardThickness*0.5, G4TwoVector(0,0), 1.0));
+zSections.push_back(G4ExtrudedSolid::ZSection( BoardThickness*0.5, G4TwoVector(0,0), 1.0));
+
+// --- 3. Create the Extruded Solid ---
+G4ExtrudedSolid* Board_Solid = new G4ExtrudedSolid("Board_Solid",
+                                                       polygonVertices,
+                                                       zSections);
+
+// --- 4. Create the Logical Volume (using 'tmp' material) ---
+G4LogicalVolume* Board_Log = new G4LogicalVolume(Board_Solid,
+                                                     tmp_adjusted, 
+                                                     "Board_log");
+
+// --- 5. Place the copies with specific rotations  ---
+
+G4double BoardPos_z = TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5; // Position just above the TES support
+
+for (G4int i = 0; i < 3; i++) {
+    G4double angle = 60 * deg + (i * 120 * deg);
+    
+    // Create a unique rotation matrix for each copy
+    G4RotationMatrix* rot = new G4RotationMatrix();
+    rot->rotateZ(angle); // Rotate the solid on its axis
+    
+    // Create a unique physical volume name
+    G4String physName = "Board_Phys";
+    
+    // Placement
+    new G4PVPlacement(rot,                // Rotation
+                      G4ThreeVector(0,0,0), // Position remains at center
+                      Board_Log,      // Logical volume
+                      physName,           // Name
+                      WorldLogVol,        // Mother volume
+                      false,              // No boolean operation
+                      i,                  // Copy number
+                      true);              // Geometric overlap check ENABLED
+}
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define Top Board Solids (0.52 mm) ---------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 6. Define the extrusion parameters for the Top Boards ---
+G4double TopBoardThickness = 0.52 * mm; 
+G4double VerticalGap = 1.27 * mm; // Offset relative to the bottom boards
+
+std::vector<G4ExtrudedSolid::ZSection> topZSections;
+topZSections.push_back(G4ExtrudedSolid::ZSection(-TopBoardThickness*0.5, G4TwoVector(0,0), 1.0));
+topZSections.push_back(G4ExtrudedSolid::ZSection( TopBoardThickness*0.5, G4TwoVector(0,0), 1.0));
+
+// --- 7. Create the Top Extruded Solid ---
+G4ExtrudedSolid* BoardTop_Solid = new G4ExtrudedSolid("BoardTop_Solid",
+                                                       polygonVertices, 
+                                                       topZSections);
+
+G4LogicalVolume* BoardTop_Log = new G4LogicalVolume(BoardTop_Solid,
+                                                     tmp_adjusted, 
+                                                     "BoardTop_log");
+
+// --- 8. Place the Top copies rotated and shifted along Z ---
+
+// The new Z position is: original board Z + original board half-thickness + gap + top board half-thickness
+G4double BoardTopPos_z = BoardPos_z + (BoardThickness * 0.5) + VerticalGap + (TopBoardThickness * 0.5);
+
+for (G4int i = 0; i < 3; i++) {
+    G4double angle = 60 * deg + (i * 120 * deg);
+    
+    G4RotationMatrix* rotTop = new G4RotationMatrix();
+    rotTop->rotateZ(angle);
+    
+    G4String physNameTop = "BoardTop_Phys";
+    
+    // Placement with Z offset
+    new G4PVPlacement(rotTop,
+                      G4ThreeVector(0, 0, BoardTopPos_z), 
+                      BoardTop_Log,
+                      physNameTop,
+                      WorldLogVol,
+                      false,
+                      i,
+                      true); // Geometric overlap check ENABLED
+}
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define Hexagonal solid with Density Adjustment -------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Material definition with density adjustment ---
+G4double baseDensity2 = tmp->GetDensity();// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
+G4double V_true_solid = 18428.7496 * mm3;
+G4double V_simp_solid = 38542.1738 * mm3;
+G4double densityratio2 = V_true_solid / V_simp_solid;
+G4double density_solid_adj = baseDensity2 * densityratio2;// Adjusted density to account for the difference between the simplified solid and the actual volume of the structure
+
+
+
+G4Material* tmp_adjusted2  = new G4Material("tmp_adjusted", density_solid_adj, 1);;
+tmp_adjusted2->AddElement(elAl, 100*perCent);
+
+
+// --- 2. Geometry Parameters ---
+G4double solid_z_center = -40.68 * mm;
+G4double solid_height   = 70.25 * mm;
+G4double solid_apo_in   = 43.86 * mm;
+G4double solid_wall     = 1.77 * mm;
+G4double solid_apo_out  = solid_apo_in + solid_wall;
+G4double zPlanes_solid[2] = {-solid_height/2, solid_height/2}; // Z-planes positions relative to the center of the solid
+// Define internal and external apothems 
+G4double rInner_solid[2] = {solid_apo_in, solid_apo_in};
+G4double rOuter_solid[2] = {solid_apo_out, solid_apo_out};
+
+// --- 3. Solid and Logical Volume ---
+G4Polyhedra* solid_solid = new G4Polyhedra("solid_Hex_Solid",
+                                            0*deg, 360*deg, // Full rotation
+                                            6,              // 6 sides (Hexagon)
+                                            2,              // 2 Z-planes
+                                            zPlanes_solid,
+                                            rInner_solid,
+                                            rOuter_solid);
+
+G4LogicalVolume* solid_log = new G4LogicalVolume(solid_solid, tmp_adjusted2, "solid_Hex_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, solid_z_center), 
+                  solid_log, 
+                  "solid_Hex_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+
+
 
 
 
@@ -797,49 +1015,6 @@ Au1_log->SetVisAttributes(VisAtt);
 Au2_log->SetVisAttributes(VisAtt);
 Au_log->SetVisAttributes(VisAtt);*/
 
-// --- Colorazione Automatica basata sul Materiale ---
-
-void ColorizeByMaterial() {
-    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
-    
-    for (auto const& lv : *lvStore) {
-        G4Material* mat = lv->GetMaterial();
-        G4String matName = mat->GetName();
-        G4VisAttributes* visAtt = new G4VisAttributes();
-
-        // Logica di assegnazione colori
-        if (matName == "G4_Au" || matName == "Au") {
-            visAtt->SetColour(G4Colour(1.0, 0.9, 0.0)); // Giallo Oro
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Bi" || matName == "Bi") {
-            visAtt->SetColour(G4Colour(0.5, 0.0, 0.5)); // Viola
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Si" || matName == "Si") {
-            visAtt->SetColour(G4Colour(0.4, 0.4, 0.4, 0.6)); // Grigio Bluastro trasparente
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "SiliconNitride") {
-            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0)); // Cyan
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "Al6061" || matName == "G4_Al") {
-            visAtt->SetColour(G4Colour(0.7, 0.7, 0.7)); // Alluminio
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Galactic" || matName == "G4_AIR") {
-            visAtt->SetVisibility(false); // Nascondi i volumi di vuoto/aria
-        }
-        else {
-            // Colore di default per materiali non specificati
-            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.2)); 
-            visAtt->SetVisibility(true);
-        }
-
-        lv->SetVisAttributes(visAtt);
-    }
-}
 
 
 //------------------------------------------------------------------------------------------------------
@@ -857,7 +1032,7 @@ void ColorizeByMaterial() {
 //    ExternalRegion->AddRootLogicalVolume(logicVG3_pz2_Solid);
 
 
-
+   ColorizeByMaterial();
    PrintLogicalVolumesAndRegions();
 
   return WorldVol_phys;

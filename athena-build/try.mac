@@ -1,11 +1,11 @@
 ###########################################################################
 ##LE RIGHE SEGUENTI SONO PER LA VISUALIZZAZIONE, È CONSIGLIABILE COMMENTARLE NEL CASO DI RUN CON MOLTE PARTICELLE
-#/vis/open HepRepFile
-#/vis/drawVolume
-#/vis/viewer/flush
-#/vis/scene/add/trajectories #rich
-#/vis/scene/add/hits
-#/vis/scene/endOfEventAction accumulate -1
+/vis/open HepRepFile
+/vis/drawVolume
+/vis/viewer/flush
+/vis/scene/add/trajectories #rich
+/vis/scene/add/hits
+/vis/scene/endOfEventAction accumulate -1
 ## Trajectory colouring scheme
 #/vis/modeling/trajectories/create/drawByCharge
 #/vis/modeling/trajectories/drawByCharge-0/set -1 blue
@@ -38,5 +38,5 @@
 /random/setSeeds 132 2014
 /process/list  
 
- /runAction/setTotalEvents 1000000000
- /run/beamOn 1000000000
+ /runAction/setTotalEvents 10
+ /run/beamOn 10
