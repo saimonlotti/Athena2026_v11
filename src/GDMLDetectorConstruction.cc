@@ -1455,7 +1455,7 @@ G4Polycone* joint_solid = new G4Polycone("JointRing_Solid",
 G4LogicalVolume* joint_log = new G4LogicalVolume(joint_solid, tmp, "JointRing_Log");
 
 // Posizionamento sopra lo scudo a imbuto
-G4double joint_z_center = -81.99 * mm;
+G4double joint_z_center = funnel_z_center + funnel_H/2.0 + joint_HTotal/2.0;
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, joint_z_center), 
