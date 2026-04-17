@@ -1241,7 +1241,6 @@ G4double sub_H     = 6.50 * mm;
 G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
 
 // --- 2. Base Plate (Subtracted) ---
-G4double base_thick = 2.00 * mm;
 G4Tubs* base_raw = new G4Tubs("BaseRaw", 38.28*mm, 49.00*mm, base_thick/2., 0, 360*deg);
 // Offset: center of base (1.0) to center of hole (3.25)
 G4double off_base = (sub_H * 0.5) - (base_thick * 0.5); 
@@ -1266,7 +1265,7 @@ G4LogicalVolume* collar_log = new G4LogicalVolume(collar_sub, tmp, "Collar_Log")
 
 // --- 5. Placements in World ---
 // PEEKlowShield_z_pos is the base reference (center of the 2mm disk)
-G4double z_base = PEEKlowShield_z_pos; 
+G4double z_base = 10*mm; ///da inserire
 G4double z_cone = z_base + (base_thick * 0.5) + (cone_H * 0.5);
 G4double z_collar = z_cone + (cone_H * 0.5) + (collar_H * 0.5);
 
