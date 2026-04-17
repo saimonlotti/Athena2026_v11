@@ -1695,7 +1695,52 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, cap_z_center),
 InnerRegion->AddRootLogicalVolume(flare3_log);
 InnerRegion->AddRootLogicalVolume(cap_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- Niobium / Gold / PEEK Triple Segment -----------------------
+// ----------------------------------------------------------------------------------
 
+// segment 6: Triple Layer (Niobium + Gold + PEEK)
+G4double triple_H = 39.00 * mm;
+G4double nb_Rin_bot = 14.05 * mm;
+G4double nb_Rout_bot = 14.40 * mm;
+G4double nb_Rin_top = 18.98 * mm;
+G4double nb_Rout_top = 19.31 * mm;
+
+G4double au_thickness = 0.01 * mm;   // 10 um
+G4double peek_thickness = 0.25 * mm; // 250 um
+
+G4double zPlanes_triple[2] = {-triple_H/2.0, triple_H/2.0};
+
+// --- 1. Niobium Shell (Esterno) ---
+G4double rIn_Nb[2] = {nb_Rin_bot, nb_Rin_top};
+G4double rOut_Nb[2] = {nb_Rout_bot, nb_Rout_top};
+G4Polycone* nb_triple_solid = new G4Polycone("Nb_Triple_Solid", 0*deg, 360*deg, 2, zPlanes_triple, rIn_Nb, rOut_Nb);
+G4LogicalVolume* nb_triple_log = new G4LogicalVolume(nb_triple_solid, Nb, "Nb_Triple_Log");
+
+// --- 2. Gold Layer (Intermedio) ---
+G4double rIn_Au[2] = {nb_Rin_bot - au_thickness, nb_Rin_top - au_thickness};
+G4double rOut_Au[2] = {nb_Rin_bot, nb_Rin_top};
+G4Polycone* au_triple_solid = new G4Polycone("Au_Triple_Solid", 0*deg, 360*deg, 2, zPlanes_triple, rIn_Au, rOut_Au);
+G4LogicalVolume* au_triple_log = new G4LogicalVolume(au_triple_solid, Au, "Au_Triple_Log");
+
+// --- 3. PEEK Layer (Interno) ---
+G4double rIn_peek[2] = {nb_Rin_bot - au_thickness - peek_thickness, nb_Rin_top - au_thickness - peek_thickness};
+G4double rOut_peek[2] = {nb_Rin_bot - au_thickness, nb_Rin_top - au_thickness};
+G4Polycone* peek_triple_solid = new G4Polycone("PEEK_Triple_Solid", 0*deg, 360*deg, 2, zPlanes_triple, rIn_peek, rOut_peek);
+G4LogicalVolume* peek_triple_log = new G4LogicalVolume(peek_triple_solid, peek, "PEEK_Triple_Log");
+
+// --- Posizionamento ---
+// Sopra il disco di chiusura (ClosingDisk_Phys)
+G4double triple_z_center = cap_z_center + cap_height/2.0 + triple_H/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), nb_triple_log, "Nb_Triple_Phys", nb_mother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), au_triple_log, "Au_Triple_Phys", nb_mother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), peek_triple_log, "PEEK_Triple_Phys", nb_mother_log, false, 0, true);
+
+// Region Assignment
+InnerRegion->AddRootLogicalVolume(nb_triple_log);
+InnerRegion->AddRootLogicalVolume(au_triple_log);
+InnerRegion->AddRootLogicalVolume(peek_triple_log);
 
 
 
