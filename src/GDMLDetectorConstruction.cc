@@ -1210,6 +1210,8 @@ IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 // -------------------- Define PEEKlowShield Solid using Boolean Ops ----------------------
 // ----------------------------------------------------------------------------------
 
+G4double eps = 0.01 * mm; // Small epsilon to avoid co-planar surfaces
+
 // --- 1. Constituent Solids ---
 
 // Base Disk
@@ -1239,7 +1241,7 @@ G4double subtraction_H     = 6.50 * mm; //
 G4Cons* central_subtraction_conical = new G4Cons("Centralsubtraction_Conical",
                                           0.0, subtraction_R_bot, // Bottom surface
                                           0.0, subtraction_R_top, // Top surface
-                                          subtraction_H / 2.0,    // Half-height
+                                        (subtraction_H + eps) / 2.0, // Taller by eps
                                           0.0 * deg, 360.0 * deg);
 
 
@@ -1255,7 +1257,7 @@ G4UnionSolid* grey_parts = new G4UnionSolid("GreyParts", union_1, top_collar, 0,
 
 // Subtraction: GreyParts - BlueHole
 // Offset: center of base (1.0) to center of total height (3.75) = 2.75 mm
-G4double z_offset_sub = (subtraction_H * 0.5) - (base_thick * 0.5);
+G4double z_offset_sub = ((subtraction_H) * 0.5) - (base_thick * 0.5) - (eps * 0.5);
 G4SubtractionSolid* final_PEEKlowShield_solid = new G4SubtractionSolid("PEEKlowShield_Solid", 
                                                                   grey_parts, 
                                                                   central_subtraction_conical, 
