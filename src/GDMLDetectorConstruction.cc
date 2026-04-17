@@ -1422,7 +1422,51 @@ new G4PVPlacement(0,
 // Region Assignment
 InnerRegion->AddRootLogicalVolume(funnel_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- Define Outer Flanged Ring (Polycone) ------------------------
+// ----------------------------------------------------------------------------------
 
+G4double joint_HTotal = 4.25 * mm;
+G4double joint_HBase  = 0.50 * mm;
+G4double joint_Rin_bot = 47.00 * mm;
+G4double joint_Rin_top = 51.48 * mm;
+G4double joint_Rout_top = 52.62 * mm;
+G4double joint_thick = joint_Rout_top - joint_Rin_top; // 1.14 mm
+
+const G4int nZ_joint = 3;
+G4double zJoint[nZ_joint] = {
+    -joint_HTotal/2.0,                // Fondo
+    -joint_HTotal/2.0 + joint_HBase,  // Fine parte verticale
+     joint_HTotal/2.0                 // Sommità
+};
+
+G4double rInJoint[nZ_joint]  = {joint_Rin_bot, joint_Rin_bot, joint_Rin_top};
+G4double rOutJoint[nZ_joint] = {joint_Rin_bot + joint_thick, 
+                                joint_Rin_bot + joint_thick, 
+                                joint_Rout_top};
+
+G4Polycone* joint_solid = new G4Polycone("JointRing_Solid", 
+                                         0*deg, 360*deg, 
+                                         nZ_joint, 
+                                         zJoint, 
+                                         rInJoint, 
+                                         rOutJoint);
+
+G4LogicalVolume* joint_log = new G4LogicalVolume(joint_solid, tmp, "JointRing_Log");
+
+// Posizionamento sopra lo scudo a imbuto
+G4double joint_z_center = -81.99 * mm;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, joint_z_center), 
+                  joint_log, 
+                  "JointRing_Phys", 
+                  nb_mother_log, 
+                  false, 
+                  0, 
+                  true);
+
+InnerRegion->AddRootLogicalVolume(joint_log);
 
 
 
