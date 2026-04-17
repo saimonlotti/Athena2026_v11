@@ -1286,9 +1286,9 @@ InnerRegion->AddRootLogicalVolume(collar_log);
 // --- 1. Assembly Parameters ---
 
 G4double nbTube1_height = 24.00 * mm;
-G4double nb_mother_Rout = 14.15 * mm; // Maximum radius of the assembly (from flared top)
+G4double nb_mother_Rout = 54.48 * mm; // Maximum radius of the assembly
 G4double flare_height = 3.98 * mm;
-G4double nb_mother_H    = nbTube1_height + flare_height; // Total height
+G4double nb_mother_H    = 179.85 * mm;; // Total height
 
 // Mother Volume Solid
 G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
@@ -1414,7 +1414,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, funnel_z_center), 
                   funnel_log, 
                   "Funnel_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true);
