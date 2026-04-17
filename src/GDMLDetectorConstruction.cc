@@ -1798,23 +1798,19 @@ G4ExtrudedSolid* fin_solid = new G4ExtrudedSolid("Nb_Fin_Solid", finVertices, fi
 G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
 
 // 3. Posizionamento delle 4 alette
-// La base poggia sul top del closing disk (cap_z_center + cap_height/2)
 G4double fin_z_base = cap_z_center + (cap_height * 0.5); 
 
-    // Ruotiamo il triangolo per farlo stare in piedi (attorno a X)
-    G4RotationMatrix* rotFin = new G4RotationMatrix();
-    rotFin->rotateX(90*deg); 
-    G4ThreeVector posFin(fin_dist, 0, fin_z_base);
-
 for (G4int i = 0; i < 4; i++) {
-
-
     G4double angle = i * 90 * deg;
-    // Ruotiamo attorno a Z per la posizione orbitale
-    rotFin->rotateZ(-angle); 
     
-    // Calcolo della posizione: il bordo verticale (X locale 0) deve stare a fin_dist
-    posFin.rotateZ(angle);
+    // Crea una nuova matrice per ogni iterazione per evitare rotazioni cumulative
+    G4RotationMatrix* rotFin = new G4RotationMatrix();
+    rotFin->rotateX(90*deg);  // Alza il triangolo in verticale
+    rotFin->rotateZ(-angle); // Ruota la faccia verso la posizione corretta
+    
+    // DEFINISCI il vettore posizione partendo sempre dall'asse X
+    G4ThreeVector posFin(fin_dist, 0, fin_z_base);
+    posFin.rotateZ(angle);   // Ruota il vettore posizione attorno al centro
 
     new G4PVPlacement(rotFin, 
                       posFin, 
