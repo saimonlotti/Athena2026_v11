@@ -1288,7 +1288,8 @@ InnerRegion->AddRootLogicalVolume(collar_log);
 G4double nbTube1_height = 24.00 * mm;
 G4double nb_mother_Rout = 54.48 * mm; // Maximum radius of the assembly
 G4double flare_height = 3.98 * mm;
-G4double nb_mother_H    = 179.85 * mm;; // Total height
+// Increased mother height to ensure all niobium segments fit inside
+G4double nb_mother_H    = 220.0 * mm; // was 179.85 mm
 
 // Mother Volume Solid
 G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
