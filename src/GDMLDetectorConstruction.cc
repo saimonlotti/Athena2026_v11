@@ -1279,9 +1279,63 @@ InnerRegion->AddRootLogicalVolume(collar_log);
 
 
 
+// ----------------------------------------------------------------------------------
+// -------------------- Niobium Screen Assembly (Mother Volume) --------------------
+// ----------------------------------------------------------------------------------
 
+// --- 1. Assembly Parameters ---
+G4double nb_mother_Rout = 14.15 * mm; // Maximum radius of the assembly (from flared top)
+G4double nb_mother_H    = nbTube1_height + flare_height; // Total height
 
+// Mother Volume Solid
+G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
+                                      0.0, nb_mother_Rout, 
+                                      nb_mother_H/2.0, 
+                                      0.0*deg, 360.0*deg);
 
+G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid, 
+                                                     G4_Galactic, 
+                                                     "Nb_Assembly_Log");
+
+// --- 2. Piece 1: Niobium Tube (Relative Placement) ---
+// Positioned at the bottom of the mother volume
+G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
+
+G4Tubs* nbTube1_solid = new G4Tubs("Nb_Screen_1_Solid",
+                                   nbTube1_R_in, nbTube1_R_out,
+                                   nbTube1_height / 2.0,
+                                   0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* nbTube1_log = new G4LogicalVolume(nbTube1_solid, Nb, "Nb_Screen_1_Log");
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube1_rel_z), 
+                  nbTube1_log, "Nb_Screen_1_Phys", 
+                  nb_mother_log, false, 0, true);
+
+// --- 3. Piece 2: Flared Ring ---
+G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
+
+G4Polycone* flare_solid = new G4Polycone("FlaredRing_Solid",
+                                         0.0*deg, 360.0*deg,
+                                         numZPlanesFlare, zPlanesFlare,
+                                         rInnerFlare, rOuterFlare);
+
+G4LogicalVolume* flare_log = new G4LogicalVolume(flare_solid, tmp, "FlaredRing_Log");
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z), 
+                  flare_log, "FlaredRing_Phys", 
+                  nb_mother_log, false, 0, true);
+
+// --- 4. Assembly Placement in World ---
+G4double nb_assembly_z_world = -104.4 * mm + (nb_mother_H/2.0 - nbTube1_height/2.0);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, nb_assembly_z_world), 
+                  nb_mother_log, "Nb_Assembly_Phys", 
+                  WorldLogVol, false, 0, true);
+
+// --- 5. Region Assignment ---
+InnerRegion->AddRootLogicalVolume(nbTube1_log);
+InnerRegion->AddRootLogicalVolume(flare_log);
 
 
 
