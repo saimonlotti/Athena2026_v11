@@ -1345,7 +1345,7 @@ G4Polycone* flare_solid = new G4Polycone("FlaredRing_Solid",
                                          numZPlanesFlare, zPlanesFlare,
                                          rInnerFlare, rOuterFlare);
 
-G4LogicalVolume* flare_log = new G4LogicalVolume(flare_solid, tmp, "FlaredRing_Log");
+G4LogicalVolume* flare_log = new G4LogicalVolume(flare_solid, Nb, "FlaredRing_Log");
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z), 
                   flare_log, "FlaredRing_Phys", 
@@ -1405,7 +1405,7 @@ G4Polycone* funnel_solid = new G4Polycone("Funnel_Solid",
                                          rInFunnel, 
                                          rOutFunnel);
 
-G4LogicalVolume* funnel_log = new G4LogicalVolume(funnel_solid, tmp, "Funnel_Log");
+G4LogicalVolume* funnel_log = new G4LogicalVolume(funnel_solid, Nb, "Funnel_Log");
 
 // Placement: Sits on top of the flared ring 
 G4double funnel_z_center = flare_rel_z + flare_height/2.0 + funnel_H/2.0;
@@ -1452,7 +1452,7 @@ G4Polycone* joint_solid = new G4Polycone("JointRing_Solid",
                                          rInJoint, 
                                          rOutJoint);
 
-G4LogicalVolume* joint_log = new G4LogicalVolume(joint_solid, tmp, "JointRing_Log");
+G4LogicalVolume* joint_log = new G4LogicalVolume(joint_solid, Nb, "JointRing_Log");
 
 // Posizionamento sopra lo scudo a imbuto
 G4double joint_z_center = funnel_z_center + funnel_H/2.0 + joint_HTotal/2.0;
@@ -1495,7 +1495,7 @@ G4Polycone* upperJoint_solid = new G4Polycone("UpperJointRing_Solid",
                                               rInUpperJoint, 
                                               rOutUpperJoint);
 
-G4LogicalVolume* upperJoint_log = new G4LogicalVolume(upperJoint_solid, tmp, "UpperJointRing_Log");
+G4LogicalVolume* upperJoint_log = new G4LogicalVolume(upperJoint_solid, Nb, "UpperJointRing_Log");
 
 // Posizionamento sopra l'anello di giunzione precedente (joint_log)
 G4double upperJoint_z_center = joint_z_center + joint_HTotal/2.0 + upperJoint_HTotal/2.0;
@@ -1511,7 +1511,38 @@ new G4PVPlacement(0,
 
 InnerRegion->AddRootLogicalVolume(upperJoint_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- Define Niobium Tube Segment (G4Tubs) ------------------------
+// ----------------------------------------------------------------------------------
 
+// Parametri estratti dall'immagine image_63f9ed.png
+G4double nbTube_seg_height = 5.58 * mm;
+G4double nbTube_seg_Rin    = 51.50 * mm;
+G4double nbTube_seg_Rout   = 54.52 * mm;
+
+// Creazione del solido cilindrico
+G4Tubs* nbTube_seg_solid = new G4Tubs("NbTube_Seg_Solid",
+                                     nbTube_seg_Rin, nbTube_seg_Rout,
+                                     nbTube_seg_height / 2.0,
+                                     0.0 * deg, 360.0 * deg);
+
+// Materiale impostato su Nb come richiesto
+G4LogicalVolume* nbTube_seg_log = new G4LogicalVolume(nbTube_seg_solid, Nb, "NbTube_Seg_Log");
+
+// Posizionamento sopra l'anello svasato precedente (UpperJointRing)
+G4double nbTube_seg_z_center = upperJoint_z_center + upperJoint_HTotal/2.0 + nbTube_seg_height/2.0;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, nbTube_seg_z_center), 
+                  nbTube_seg_log, 
+                  "NbTube_Seg_Phys", 
+                  nb_mother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// Assegnazione alla regione interna
+InnerRegion->AddRootLogicalVolume(nbTube_seg_log);
 
 
 
