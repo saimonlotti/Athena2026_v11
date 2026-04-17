@@ -1468,7 +1468,48 @@ new G4PVPlacement(0,
 
 InnerRegion->AddRootLogicalVolume(joint_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- Define Upper Flanged Ring (Polycone) ------------------------
+// ----------------------------------------------------------------------------------
 
+G4double upperJoint_HTotal = 4.52 * mm; //
+G4double upperJoint_Rin_bot = 51.52 * mm; //
+G4double upperJoint_Rout_bot = 52.66 * mm; //
+G4double upperJoint_Rout_top = 54.52 * mm; //
+G4double upperJoint_thick = upperJoint_Rout_bot - upperJoint_Rin_bot; // 1.14 mm
+G4double upperJoint_Rin_top = upperJoint_Rout_top - upperJoint_thick; // 53.38 mm
+
+const G4int nZ_upperJoint = 2;
+G4double zUpperJoint[nZ_upperJoint] = {
+    -upperJoint_HTotal/2.0,
+     upperJoint_HTotal/2.0
+};
+
+G4double rInUpperJoint[nZ_upperJoint]  = {upperJoint_Rin_bot, upperJoint_Rin_top};
+G4double rOutUpperJoint[nZ_upperJoint] = {upperJoint_Rout_bot, upperJoint_Rout_top};
+
+G4Polycone* upperJoint_solid = new G4Polycone("UpperJointRing_Solid", 
+                                              0*deg, 360*deg, 
+                                              nZ_upperJoint, 
+                                              zUpperJoint, 
+                                              rInUpperJoint, 
+                                              rOutUpperJoint);
+
+G4LogicalVolume* upperJoint_log = new G4LogicalVolume(upperJoint_solid, tmp, "UpperJointRing_Log");
+
+// Posizionamento sopra l'anello di giunzione precedente (joint_log)
+G4double upperJoint_z_center = joint_z_center + joint_HTotal/2.0 + upperJoint_HTotal/2.0;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, upperJoint_z_center), 
+                  upperJoint_log, 
+                  "UpperJointRing_Phys", 
+                  nb_mother_log, 
+                  false, 
+                  0, 
+                  true);
+
+InnerRegion->AddRootLogicalVolume(upperJoint_log);
 
 
 
