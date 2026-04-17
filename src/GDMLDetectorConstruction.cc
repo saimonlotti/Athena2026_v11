@@ -1210,6 +1210,8 @@ IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 // -------------------- Define PEEKlowShield  --------------------------
 // ----------------------------------------------------------------------------------
 
+G4double eps = 0.01 * mm;
+
 // --- 1. Mother Volume Dimensions ---
 G4double PEEK_total_height = 7.50 * mm; 
 G4double PEEK_mother_Rout  = 49.00 * mm;
@@ -1232,7 +1234,8 @@ G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_
 // Base Plate
 G4double base_thick = 2.00 * mm;
 G4Tubs* base_raw = new G4Tubs("BaseRaw", 33.83*mm, 49.00*mm, base_thick/2., 0, 360*deg);
-G4double off_base_bottom = (sub_H * 0.5) - (base_thick * 0.5); // 3.25 - 1.0 = 2.25
+
+G4double off_base_bottom = (sub_H * 0.5) - (base_thick * 0.5) + eps; // 3.25 - 1.0 = 2.25
 G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole_for_sub, 0, G4ThreeVector(0,0, off_base_bottom));
 G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
 
