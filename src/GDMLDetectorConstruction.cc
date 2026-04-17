@@ -1798,18 +1798,18 @@ G4ExtrudedSolid* fin_solid = new G4ExtrudedSolid("Nb_Fin_Solid", finVertices, fi
 G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
 
 // 3. Posizionamento delle 4 alette
-// 1. Calcolo posizione Z di base
+// Calcolo posizione Z di base
 G4double fin_z_base = cap_z_center + (cap_height * 0.5); 
 
 for (G4int i = 0; i < 4; i++) {
     G4double angle = i * 90.0 * deg;
     
-    // --- IMPORTANTE: Crea una NUOVA matrice per ogni pinna ---
+    // ---  Crea una nuova matrice per ogni pinna ---
     G4RotationMatrix* rotFin = new G4RotationMatrix();
-    rotFin->rotateX(90.0 * deg);  // Mette il triangolo "in piedi"
+    if (i == 0) rotFin->rotateX(90.0 * deg);  // Mette il triangolo "in piedi"
     rotFin->rotateZ(-angle);      // Ruota l'orientamento per restare radiale
     
-    // --- IMPORTANTE: Crea un NUOVO vettore posizione ogni volta ---
+    // --- Crea un nuovo vettore posizione ogni volta ---
     G4ThreeVector posFin(fin_dist, 0, fin_z_base);
     posFin.rotateZ(angle);        // Sposta il punto di piazzamento attorno all'asse Z
 
