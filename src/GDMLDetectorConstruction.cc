@@ -1250,22 +1250,17 @@ G4double bevel_H = 0.81 * mm;
 G4Cons* bevel = new G4Cons("bevelRaw", 14.* mm, 17.68*mm, 14.* mm, 14.* mm, bevel_H/2., 0, 360*deg);
 G4LogicalVolume* bevel_log = new G4LogicalVolume(bevel, tmp, "bevel_Log");
 
-
-
-
 // Top Collar
-G4double collar_H = 2.19 * mm;
+G4double collar_H = 3* mm;
 G4Tubs* collar_raw = new G4Tubs("CollarRaw", 13.00*mm, 14.00*mm, collar_H/2., 0, 360*deg);
-G4double off_collar = -3.155 * mm;
-G4SubtractionSolid* collar_sub = new G4SubtractionSolid("Collar_Sub", collar_raw, hole_for_sub, 0, G4ThreeVector(0,0, off_collar));
-G4LogicalVolume* collar_log = new G4LogicalVolume(collar_sub, tmp, "Collar_Log");
+G4LogicalVolume* collar_log = new G4LogicalVolume(collar_raw, tmp, "collar_Log");
 
 // --- 3. Relative Placements inside Mother Volume ---
 // The center of the mother volume is Z=0.
 G4double rel_z_base   = -PEEK_total_height/2.0 + base_thick/2.0;               
 G4double rel_z_cone   = rel_z_base + base_thick/2.0 + cone_H/2.0;               
 G4double rel_z_bevel   = rel_z_base + base_thick/2.0 + cone_H + bevel_H/2.0;   
-G4double rel_z_collar = rrel_z_base + base_thick/2.0 + cone_H + collar_H/2.0;                
+G4double rel_z_collar = rel_z_base + base_thick/2.0 + cone_H + collar_H/2.0;                
 
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_base),   base_log,   "PEEK_Base_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_cone),   cone_log,   "PEEK_Cone_Phys",   PEEK_mother_log, false, 0, true);
