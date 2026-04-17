@@ -1245,12 +1245,12 @@ G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, 33.61 * mm, 0, 13 * mm, (cone
 G4SubtractionSolid* cone_sub = new G4SubtractionSolid("Cone_Sub", cone_raw, hole_for_sub, 0, G4ThreeVector(0,0, 0));
 G4LogicalVolume* cone_log = new G4LogicalVolume(cone_sub, tmp, "Cone_Log");
 
-// bevel
+// bevel -- ok
 G4double bevel_H = 0.81 * mm; 
 G4Cons* bevel = new G4Cons("bevelRaw", 14.* mm, 17.68*mm, 14.* mm, 14.* mm, bevel_H/2., 0, 360*deg);
 G4LogicalVolume* bevel_log = new G4LogicalVolume(bevel, tmp, "bevel_Log");
 
-// Top Collar
+// Top Collar -- ok
 G4double collar_H = 3* mm;
 G4Tubs* collar_raw = new G4Tubs("CollarRaw", 13.00*mm, 14.00*mm, collar_H/2., 0, 360*deg);
 G4LogicalVolume* collar_log = new G4LogicalVolume(collar_raw, tmp, "collar_Log");
@@ -1268,7 +1268,7 @@ new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_bevel), bevel_log, "PEEK_bevel_Phy
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), collar_log, "PEEK_Collar_Phys", PEEK_mother_log, false, 0, true);
 
 // --- 4. Placement of the Mother Volume in World ---
-G4double z_world = 10.0 * mm; // Valore di riferimento fornito
+G4double z_world = 10.0 * mm; // Valore da inserire una volta inserito il niobio
 new G4PVPlacement(0, G4ThreeVector(0,0, z_world), PEEK_mother_log, "PEEK_Mother_Phys", WorldLogVol, false, 0, true);
 
 // --- 5. Region Assignment ---
