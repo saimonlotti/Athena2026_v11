@@ -547,7 +547,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
 	numZPlanes,
 	zPlane,
 	rInner,
-	rOuter );   Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",WorldLogVol, false, 0);
+	rOuter );   Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",nb_mother_log, false, 0);
 
  
  
@@ -652,7 +652,7 @@ G4Polyhedra* ACD_Mother_Solid = new G4Polyhedra("ACD_Mother_Solid",
 G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galactic, "ACD_Mother_Log");
 
 // Piazzamento nel World
-new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", WorldLogVol, false, 0);
+new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", nb_mother_log, false, 0);
 ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
 //pixel cryoac
@@ -751,7 +751,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5), 
                   SM1bracket_log, 
                   "SM1bracket_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0,
                   true);
@@ -774,7 +774,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5), 
                   SM1bracket_2_log, 
                   "SM1bracket_2_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0,
                   true);
@@ -795,7 +795,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, hexPlate_z_center - hexPlate_thick * 0.5 - SM1bracket_3_thickness * 0.5), 
                   SM1bracket_3_log, 
                   "SM1bracket_3_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0,
                   true);
@@ -829,7 +829,7 @@ for (G4int i = 0; i < 3; i++) {
             movedPos,       // Position
             SM1bracket_4_log, // Logical volume
             physName,       // Name
-            WorldLogVol,    // Mother volume
+            nb_mother_log,    // Mother volume
             false,          // No boolean operation
             i,              // Copy number
             true);          // Overlap check
@@ -867,7 +867,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, TES_support_z_pos), 
                   TES_support_log, 
                   "TES_support_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check enabled
@@ -933,7 +933,7 @@ for (G4int i = 0; i < 4; i++) {
                       G4ThreeVector(0,0,TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5), // Position remains at center
                       Board_Log,      // Logical volume
                       physName,           // Name
-                      WorldLogVol,        // Mother volume
+                      nb_mother_log,        // Mother volume
                       false,              // No boolean operation
                       i,                  // Copy number
                       true);              // Geometric overlap check ENABLED
@@ -979,7 +979,7 @@ for (G4int i = 0; i < 4; i++) {
                       G4ThreeVector(0, 0, BoardTopPos_z), 
                       BoardTop_Log,
                       physNameTop,
-                      WorldLogVol,
+                      nb_mother_log,
                       false,
                       i,
                       true); // Geometric overlap check ENABLED
@@ -1018,7 +1018,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, solid_z_center), 
                   solid_log, 
                   "solid_Hex_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1059,7 +1059,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, sh2_z_center), 
                   sh2_log, 
                   "shield2_Hex_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1090,7 +1090,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, ring_z_center), 
                   ring_log, 
                   "Ring_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1123,7 +1123,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, extRing_z_center), 
                   extRing_log, 
                   "ExternalRing_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1155,7 +1155,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, SupRing_z_center), 
                   SupRing_log, 
                   "SupportRing_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1192,7 +1192,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, hexPlate_z_center), 
                   hexPlate_log, 
                   "HexPlate_Phys", 
-                  WorldLogVol, 
+                  nb_mother_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1264,7 +1264,7 @@ new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), collar_log, "PEEK_Collar_
 // --- 4. Placement of the Mother Volume in World ---
 
  // Valore da inserire una volta inserito il niobio
-new G4PVPlacement(0, G4ThreeVector(0,0, z_world), PEEK_mother_log, "PEEK_Mother_Phys", WorldLogVol, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, z_world), PEEK_mother_log, "PEEK_Mother_Phys", nb_mother_log, false, 0, true);
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(base_log);
@@ -1330,7 +1330,7 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z),
 // --- 4. Assembly Placement in World ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, nb_assembly_z_world), 
                   nb_mother_log, "Nb_Assembly_Phys", 
-                  WorldLogVol, false, 0, true);
+                  nb_mother_log, false, 0, true);
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(nbTube1_log);
@@ -1725,27 +1725,6 @@ inACDpxl_log->SetSensitiveDetector(ACDarraySD);
 
 
 //------------------------------------------------------------------------------------------------------
-//-------------------------  Visualization Attributes  ---------------------------------------------
-//------------------------------------------------------------------------------------------------------
-/*WorldLogVol->SetVisAttributes(G4VisAttributes::Invisible);
-
-G4VisAttributes* VisAtt= new G4VisAttributes(G4Colour(.0,0.0,0.0));// invisible
-VisAtt->SetVisibility(false);
-// Xifu_log->SetVisAttributes (VisAtt);
-
-// Create red, blue, yellow, etc. colors for different materials
-VisAtt = new G4VisAttributes(G4Colour(0.2, 0.0, 0.0)); // dim red
-Xifu_log->SetVisAttributes(VisAtt);
-
-VisAtt = new G4VisAttributes(G4Colour(0.0, 0.0, 1.0)); // blue
-ACDpxl_log->SetVisAttributes(VisAtt);
-inACDpxl_log->SetVisAttributes(VisAtt);
-
-VisAtt = new G4VisAttributes(G4Colour(1.0, 1.0, 0.0)); // yellow
-Au1_log->SetVisAttributes(VisAtt);
-Au2_log->SetVisAttributes(VisAtt);
-Au_log->SetVisAttributes(VisAtt);*/
-//------------------------------------------------------------------------------------------------------
   //---------------------    regions assignment: closer to the detector, lower the Ecut     --------------
   //------------------------------------------------------------------------------------------------------
 
@@ -1757,7 +1736,8 @@ Au_log->SetVisAttributes(VisAtt);*/
 
     IntermediateRegion->AddRootLogicalVolume(inACDpxl_log);
     
-//    ExternalRegion->AddRootLogicalVolume(logicVG3_pz2_Solid);   ColorizeByMaterial();
+//    ExternalRegion->AddRootLogicalVolume(logicVG3_pz2_Solid);   
+   ColorizeByMaterial();
    PrintLogicalVolumesAndRegions();
 
   return WorldVol_phys;
