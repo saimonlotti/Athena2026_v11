@@ -1308,7 +1308,7 @@ G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
 
 G4double nbTube1_R_in = 10.00 * mm;
 G4double nbTube1_R_out = 10.50 * mm;
-G4double nbTube1_z_center = -104.4 * mm;
+// nbTube1_z_center is unused; world placement uses literal -104.4 mm below
 
 
 G4Tubs* nbTube1_solid = new G4Tubs("Nb_Screen_1_Solid",
@@ -1326,8 +1326,7 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube1_rel_z),
 G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
 
 // --- 1. Geometry Parameters ---
-G4double flare_height = 3.98 * mm;
-G4double flare_z_center = -90.41 * mm; // Placed exactly on top of the Support Tube
+// flare_height already defined above; flare_z_center was unused and removed
 
 // Z-planes relative to the center of the solid
 const G4int numZPlanesFlare = 3;
@@ -1363,7 +1362,65 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, nb_assembly_z_world),
 InnerRegion->AddRootLogicalVolume(nbTube1_log);
 InnerRegion->AddRootLogicalVolume(flare_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- Define Funnel Shield (Polycone) -----------------------------
+// ----------------------------------------------------------------------------------
 
+// Dimensions 
+G4double funnel_Rin  = 14.13 * mm;
+G4double funnel_Rout = 46.96 * mm;
+G4double funnel_H    = 2.87 * mm;
+G4double funnel_t    = 0.50 * mm;
+
+// Slope calculation for intermediate radii
+G4double m_funnel = (funnel_Rout - funnel_Rin) / (funnel_H - funnel_t);
+
+// Z positions relative to the center of the solid
+G4double z_p0 = -funnel_H/2.0;
+G4double z_p1 = -funnel_H/2.0 + funnel_t;
+G4double z_p2 =  funnel_H/2.0 - funnel_t;
+G4double z_p3 =  funnel_H/2.0;
+
+const G4int nZ_funnel = 4;
+G4double zFunnel[nZ_funnel] = {z_p0, z_p1, z_p2, z_p3};
+
+// Radii at each plane to maintain constant vertical thickness
+G4double rInFunnel[nZ_funnel] = {
+    funnel_Rin, 
+    funnel_Rin, 
+    funnel_Rin + m_funnel * (z_p2 - z_p1), 
+    funnel_Rout
+};
+G4double rOutFunnel[nZ_funnel] = {
+    funnel_Rin, 
+    funnel_Rin + m_funnel * funnel_t, 
+    funnel_Rout, 
+    funnel_Rout
+};
+
+G4Polycone* funnel_solid = new G4Polycone("Funnel_Solid", 
+                                         0*deg, 360*deg, 
+                                         nZ_funnel, 
+                                         zFunnel, 
+                                         rInFunnel, 
+                                         rOutFunnel);
+
+G4LogicalVolume* funnel_log = new G4LogicalVolume(funnel_solid, tmp, "Funnel_Log");
+
+// Placement: Sits on top of the flared ring 
+G4double funnel_z_center = flare_rel_z + flare_height/2.0 + funnel_H/2.0;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, funnel_z_center), 
+                  funnel_log, 
+                  "Funnel_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true);
+
+// Region Assignment
+InnerRegion->AddRootLogicalVolume(funnel_log);
 
 
 
