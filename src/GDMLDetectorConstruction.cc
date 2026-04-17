@@ -1214,19 +1214,21 @@ IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 
 // Base Disk
 G4double base_Rout = 49.00 * mm;
+G4double base_Rin = 38.28 * mm;
 G4double base_thick = 2.00 * mm;
-G4Tubs* base_disk = new G4Tubs("BaseDisk", 0, base_Rout, base_thick/2., 0, 360*deg);
+G4Tubs* base_disk = new G4Tubs("BaseDisk", base_Rin, base_Rout, base_thick/2., 0, 360*deg);
 
 // Conical Section
 G4double cone_Rbot = 38.28 * mm;
-G4double cone_Rtop = 17.68 * mm;
-G4double cone_height = 3.31 * mm; // 5.31 - 2.00
+G4double cone_Rtop = 14 * mm;
+G4double cone_height = 5.31 * mm;
 G4Cons* cone_part = new G4Cons("ConePart", 0, cone_Rbot, 0, cone_Rtop, cone_height/2., 0, 360*deg);
 
 // Top Collar
 G4double collar_Rout = 14.00 * mm;
+G4double collar_Rin = 13.00 * mm;
 G4double collar_height = 2.19 * mm;
-G4Tubs* top_collar = new G4Tubs("TopCollar", 0, collar_Rout, collar_height/2., 0, 360*deg);
+G4Tubs* top_collar = new G4Tubs("TopCollar", collar_Rin, collar_Rout, collar_height/2., 0, 360*deg);
 
 // --- 1. Define the Conical subtraction (Blue Solid) ---
 G4double subtraction_R_bot = 42.77 * mm; //
