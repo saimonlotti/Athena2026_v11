@@ -1225,19 +1225,19 @@ G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid,
                                                        G4_Galactic, 
                                                        "PEEK_Mother_Log");
 
-// --- 2. Constituent Solids  ---
+// --- 2. base disk  ---
 G4double sub_R_bot = 42.77 * mm; 
-G4double sub_R_top = 13.00 * mm; 
-G4double sub_H     = 6.50 * mm; 
-G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
+G4double sub_R_top = 33.83 * mm; 
+G4double sub_H     = 2 * mm; 
+G4Cons* hole_for_sub_base = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
 
 // Base Plate
 G4double base_thick = 2.00 * mm;
 G4Tubs* base_raw = new G4Tubs("BaseRaw", 33.83*mm, 49.00*mm, base_thick/2., 0, 360*deg);
 
-G4double off_base_bottom = (sub_H * 0.5) - (base_thick * 0.5) + eps; // 3.25 - 1.0 = 2.25
-G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole_for_sub, 0, G4ThreeVector(0,0, off_base_bottom));
+G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole_for_sub_base, 0, G4ThreeVector(0,0,0));
 G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
+
 
 // Conical Section
 G4double cone_H = 5.31 * mm; 
