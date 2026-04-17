@@ -1175,7 +1175,7 @@ G4double hexPlate_thick  = 25.86 * mm; //
 G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
 
 // Calculate Z position to rest on top of Intermediate Ring
-G4double hexPlate_z_center = intRing_z_center + (intRing_height * 0.5) + (hexPlate_height * 0.5);
+G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
 
 G4double zPlanes_hexPlate[2] = {-hexPlate_height * 0.5, hexPlate_height * 0.5};
 G4double rInner_hexPlate[2]  = {hexPlate_apo_in, hexPlate_apo_in};
