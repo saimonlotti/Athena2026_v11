@@ -1333,7 +1333,7 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z),
 // --- 4. Assembly Placement in World ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, nb_assembly_z_world), 
                   nb_mother_log, "Nb_Assembly_Phys", 
-                  nb_mother_log, false, 0, true);
+                  WorldLogVol, false, 0, true);
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(nbTube1_log);
