@@ -1608,8 +1608,8 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg4_z_center),
                   nb_mother_log, false, 0, true);
 
 
-// --- 2. Second Flared Ring (from image_646688.jpg) ---
-G4double flare2_height = 5.0 * mm; // QUOTA MANCANTE: Inserire valore corretto
+// --- 2. Second Flared Ring ---
+G4double flare2_height = 4.05 * mm; // 
 G4double flare2_Rin_bot = 51.52 * mm; //
 G4double flare2_Rout_bot = 52.02 * mm; //
 G4double flare2_Rin_top = 49.50 * mm; //
@@ -1637,6 +1637,76 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, flare2_z_center),
 // Assegnazione Region
 InnerRegion->AddRootLogicalVolume(nbTube_seg4_log);
 InnerRegion->AddRootLogicalVolume(flare2_log);
+
+// segment 5
+
+G4double flare3_height   = 6.65 * mm;  //
+G4double flare3_Rin_bot  = 49.50 * mm; //
+G4double flare3_Rout_bot = 50.24 * mm; //
+G4double flare3_Rin_top  = 42.25 * mm; //
+G4double flare3_Rout_top = 42.99 * mm; //
+
+const G4int nZ_flare3 = 2;
+G4double zFlare3[nZ_flare3]    = {-flare3_height/2.0, flare3_height/2.0};
+G4double rInFlare3[nZ_flare3]  = {flare3_Rin_bot, flare3_Rin_top};
+G4double rOutFlare3[nZ_flare3] = {flare3_Rout_bot, flare3_Rout_top};
+
+G4Polycone* flare3_solid = new G4Polycone("FlaredRing3_Solid", 
+                                          0*deg, 360*deg, 
+                                          nZ_flare3, zFlare3, 
+                                          rInFlare3, rOutFlare3);
+
+G4LogicalVolume* flare3_log = new G4LogicalVolume(flare3_solid, Nb, "FlaredRing3_Log");
+
+// Posizionamento sopra flare2
+G4double flare3_z_center = flare2_z_center + flare2_height/2.0 + flare3_height/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, flare3_z_center), 
+                  flare3_log, "FlaredRing3_Phys", 
+                  nb_mother_log, false, 0, true);
+
+
+// --- 2. Beveled Closing Disk  ---
+G4double cap_height   = 1.00 * mm;  //
+G4double cap_Rin      = 13.67 * mm; //
+G4double cap_Rout_bot = 42.99 * mm; //
+G4double cap_Rout_top = 41.90 * mm; //
+
+const G4int nZ_cap = 2;
+G4double zCap[nZ_cap]    = {-cap_height/2.0, cap_height/2.0};
+G4double rInCap[nZ_cap]  = {cap_Rin, cap_Rin};
+G4double rOutCap[nZ_cap] = {cap_Rout_bot, cap_Rout_top};
+
+G4Polycone* cap_solid = new G4Polycone("ClosingDisk_Solid", 
+                                       0*deg, 360*deg, 
+                                       nZ_cap, zCap, 
+                                       rInCap, rOutCap);
+
+G4LogicalVolume* cap_log = new G4LogicalVolume(cap_solid, Nb, "ClosingDisk_Log");
+
+// Posizionamento sopra flare3
+G4double cap_z_center = flare3_z_center + flare3_height/2.0 + cap_height/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, cap_z_center), 
+                  cap_log, "ClosingDisk_Phys", 
+                  nb_mother_log, false, 0, true);
+
+// Registrazione nelle Region
+InnerRegion->AddRootLogicalVolume(flare3_log);
+InnerRegion->AddRootLogicalVolume(cap_log);
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
