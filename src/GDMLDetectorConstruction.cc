@@ -445,7 +445,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double nbTube1_R_in = 10.00 * mm;
     G4double nbTube1_R_out = 10.50 * mm;
     G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
-    G4double nb_assembly_z_world = -104.4 * mm + (nb_mother_H/2.0 - nbTube1_height/2.0);
+    G4double nb_assembly_z_world_shift = -104.4 * mm + (nb_mother_H/2.0 - nbTube1_height/2.0);
+      G4double nb_assembly_z_world = 0 * mm;
     G4double funnel_Rin = 14.13 * mm;
     G4double funnel_Rout = 46.96 * mm;
     G4double funnel_H = 2.87 * mm;
@@ -562,17 +563,16 @@ G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid,
 	numZPlanes,
 	zPlane,
 	rInner,
-	rOuter );   Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",nb_mother_log, false, 0);
+	rOuter );   
+    
+    Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   
+    
+    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",nb_mother_log, false, 0);
 
- 
- 
+
   // Create the main array element box
   G4Box* arrayelement_box = new G4Box("arrayelement_box", arrayelement_size * 0.5, arrayelement_size * 0.5, arrayelement_thickness * 0.5);
   G4LogicalVolume* arrayelement_log = new G4LogicalVolume(arrayelement_box, G4_Galactic, "arrayelement");
-
-  // Initial position for stacking
-
-
 
   // Create and place the Au layer (top)
   G4Box* Au1_box = new G4Box("Au1_box", absorber_size * 0.5, absorber_size * 0.5, Au1_thickness * 0.5);
