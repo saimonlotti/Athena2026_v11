@@ -713,7 +713,7 @@ G4LogicalVolume* SM1bracket_3_log = new G4LogicalVolume(SM1bracket_3, tmp, "SM1b
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_3_thickness + SM1bracket_3_thickness * 0.5), 
+                  G4ThreeVector(0, 0, hexPlate_z_center - hexPlate_thickness * 0.5 - SM1bracket_3_thickness * 0.5), 
                   SM1bracket_3_log, 
                   "SM1bracket_3_Phys", 
                   WorldLogVol, 
@@ -841,7 +841,7 @@ G4LogicalVolume* Board_Log = new G4LogicalVolume(Board_Solid,
 
 // --- 5. Place the copies with specific rotations  ---
 
-G4double BoardPos_z = TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5; // Position just above the TES support
+G4double BoardPos_z = - TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5; // Position just above the TES support
 
 G4double angles[] = {0*deg, 60*deg, 180*deg, 240*deg};
 
@@ -1170,7 +1170,7 @@ tmp_hexPlate->AddElement(elAl, 100*perCent);
 
 // --- 2. Geometry Parameters (G4Polyhedra) ---
 G4double hexPlate_height = 3.70 * mm; //
-G4double hexPlate_apo_in = 16.77 * mm; //
+G4double hexPlate_apo_in = 17.31 * mm; //
 G4double hexPlate_thick  = 25.86 * mm; //
 G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
 
