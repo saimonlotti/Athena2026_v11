@@ -1804,25 +1804,24 @@ G4double fin_z_base = cap_z_center + (cap_height * 0.5);
 for (G4int i = 0; i < 4; i++) {
     G4double angle = i * 90.0 * deg;
     
-    // ---  Crea una nuova matrice per ogni pinna ---
-    G4RotationMatrix* rotFin = new G4RotationMatrix();
-    if (i == 0) rotFin->rotateX(90.0 * deg);  // Mette il triangolo "in piedi"
-    rotFin->rotateZ(-angle);      // Ruota l'orientamento per restare radiale
+    // 1. Definiamo la rotazione partendo da zero ad ogni ciclo
+    G4RotationMatrix rot; 
+    rot.rotateX(90.0 * deg); // Alza la pinna nel piano XZ
+    rot.rotateZ(angle);      // Ruota la pinna per l'orientamento radiale (segno +)
     
-    // --- Crea un nuovo vettore posizione ogni volta ---
-    G4ThreeVector posFin(fin_dist, 0, fin_z_base);
-    posFin.rotateZ(angle);        // Sposta il punto di piazzamento attorno all'asse Z
+    // 2. Definiamo la posizione partendo dall'asse X ad ogni ciclo
+    G4ThreeVector pos(fin_dist, 0, fin_z_base);
+    pos.rotateZ(angle);      // Ruota il punto di piazzamento
 
-    new G4PVPlacement(rotFin, 
-                      posFin, 
+    // 3. Usiamo G4Transform3D per combinare rotazione e posizione in modo sicuro
+    new G4PVPlacement(G4Transform3D(rot, pos),
                       fin_log, 
                       "Nb_Fin_Phys", 
                       nb_mother_log, 
                       false, 
-                      i,           // Copy number
-                      true);       // Overlap check
+                      i, 
+                      true);
 }
-
 // Assegnazione alla regione
 InnerRegion->AddRootLogicalVolume(fin_log);
 
