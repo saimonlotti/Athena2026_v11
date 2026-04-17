@@ -1297,9 +1297,17 @@ G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid,
                                                      G4_Galactic, 
                                                      "Nb_Assembly_Log");
 
-// --- 2. Piece 1: Niobium Tube (Relative Placement) ---
+// --- 2. Piece 1: Niobium Tube ---
 // Positioned at the bottom of the mother volume
 G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
+
+// --- Geometry Parameters ---
+
+G4double nbTube1_R_in = 10.00 * mm;
+G4double nbTube1_R_out = 10.50 * mm;
+G4double nbTube1_height = 24.00 * mm;
+G4double nbTube1_z_center = -104.4 * mm;
+
 
 G4Tubs* nbTube1_solid = new G4Tubs("Nb_Screen_1_Solid",
                                    nbTube1_R_in, nbTube1_R_out,
@@ -1314,6 +1322,22 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube1_rel_z),
 
 // --- 3. Piece 2: Flared Ring ---
 G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
+
+// --- 1. Geometry Parameters ---
+G4double flare_height = 3.98 * mm;
+G4double flare_z_center = -90.41 * mm; // Placed exactly on top of the Support Tube
+
+// Z-planes relative to the center of the solid
+const G4int numZPlanesFlare = 3;
+
+G4double zPlanesFlare[numZPlanesFlare] = {
+-flare_height/2.0, // Plane 0: Absolute Bottom
+-flare_height/2.0 + 0.50*mm, // Plane 1: Top of the 0.5mm cylindrical base
+flare_height/2.0 // Plane 2: Top of the flare
+};
+
+G4double rInnerFlare[numZPlanesFlare] = {10.00*mm, 10.00*mm, 10.00*mm};
+G4double rOuterFlare[numZPlanesFlare] = {10.56*mm, 10.56*mm, 14.15*mm};
 
 G4Polycone* flare_solid = new G4Polycone("FlaredRing_Solid",
                                          0.0*deg, 360.0*deg,
