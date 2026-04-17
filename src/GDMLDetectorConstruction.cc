@@ -1801,12 +1801,14 @@ G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
 // La base poggia sul top del closing disk (cap_z_center + cap_height/2)
 G4double fin_z_base = cap_z_center + (cap_height * 0.5); 
 
+    // Ruotiamo il triangolo per farlo stare in piedi (attorno a X)
+    G4RotationMatrix* rotFin = new G4RotationMatrix();
+    rotFin->rotateX(90*deg); 
+
 for (G4int i = 0; i < 4; i++) {
     G4double angle = i * 90 * deg;
     
-    G4RotationMatrix* rotFin = new G4RotationMatrix();
-    // Ruotiamo il triangolo per farlo stare in piedi (attorno a X)
-    rotFin->rotateX(90*deg); 
+
     // Ruotiamo attorno a Z per la posizione orbitale
     rotFin->rotateZ(-angle); 
     
