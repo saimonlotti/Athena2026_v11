@@ -369,6 +369,18 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double SM1bracket_box_z = 2.5   * mm;
 
 
+// --- Geometry Parameters (G4Polyhedra) ---
+G4double hexPlate_height = 3.70 * mm; //
+G4double hexPlate_apo_in = 17.31 * mm; //
+G4double hexPlate_thick  = 25.86 * mm; //
+G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
+
+// Calculate Z position to rest on top of Intermediate Ring
+G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
+
+
+
+
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
   //G4LogicalVolume* WorldLogVol = fParser.GetVolume("worldVOL");
@@ -1167,15 +1179,6 @@ G4double density_hexPlate_adj = density_hexPlate_base * (V_true_hexPlate / V_sim
 
 G4Material* tmp_hexPlate = new G4Material("tmp_hexPlate", density_hexPlate_adj, 1);
 tmp_hexPlate->AddElement(elAl, 100*perCent);
-
-// --- 2. Geometry Parameters (G4Polyhedra) ---
-G4double hexPlate_height = 3.70 * mm; //
-G4double hexPlate_apo_in = 17.31 * mm; //
-G4double hexPlate_thick  = 25.86 * mm; //
-G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
-
-// Calculate Z position to rest on top of Intermediate Ring
-G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
 
 G4double zPlanes_hexPlate[2] = {-hexPlate_height * 0.5, hexPlate_height * 0.5};
 G4double rInner_hexPlate[2]  = {hexPlate_apo_in, hexPlate_apo_in};
