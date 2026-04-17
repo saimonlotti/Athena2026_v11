@@ -1241,7 +1241,7 @@ G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
 // Conical Section -- ok
 G4double cone_H = 4.5 * mm; 
 G4Cons* cone_raw = new G4Cons("ConeRaw", 0, 38.28*mm, 0, 17.68*mm, cone_H/2., 0, 360*deg);
-G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, 33.61 * mm, 0, 13 * mm, cone_H / 2.0, 0, 360*deg);
+G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, 33.61 * mm, 0, 13 * mm, (cone_H + eps) / 2.0, 0, 360*deg);
 G4SubtractionSolid* cone_sub = new G4SubtractionSolid("Cone_Sub", cone_raw, hole_for_sub, 0, G4ThreeVector(0,0, 0));
 G4LogicalVolume* cone_log = new G4LogicalVolume(cone_sub, tmp, "Cone_Log");
 
@@ -1262,12 +1262,14 @@ G4LogicalVolume* collar_log = new G4LogicalVolume(collar_sub, tmp, "Collar_Log")
 
 // --- 3. Relative Placements inside Mother Volume ---
 // The center of the mother volume is Z=0.
-G4double rel_z_base   = -PEEK_total_height/2.0 + base_thick/2.0;                // -3.75 + 1.0 = -2.75
-G4double rel_z_cone   = rel_z_base + base_thick/2.0 + cone_H/2.0;               // -2.75 + 1.0 + 1.655 = -0.095
-G4double rel_z_collar = rel_z_cone + cone_H/2.0 + collar_H/2.0;                 // -0.095 + 1.655 + 1.095 = 2.655
+G4double rel_z_base   = -PEEK_total_height/2.0 + base_thick/2.0;               
+G4double rel_z_cone   = rel_z_base + base_thick/2.0 + cone_H/2.0;               
+G4double rel_z_bevel   = rel_z_base + base_thick/2.0 + cone_H + bevel_H/2.0;   
+G4double rel_z_collar = rrel_z_base + base_thick/2.0 + cone_H + collar_H/2.0;                
 
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_base),   base_log,   "PEEK_Base_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_cone),   cone_log,   "PEEK_Cone_Phys",   PEEK_mother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_bevel), bevel_Log, "PEEK_bevel_Phys", PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), collar_log, "PEEK_Collar_Phys", PEEK_mother_log, false, 0, true);
 
 // --- 4. Placement of the Mother Volume in World ---
@@ -1277,6 +1279,7 @@ new G4PVPlacement(0, G4ThreeVector(0,0, z_world), PEEK_mother_log, "PEEK_Mother_
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(base_log);
 InnerRegion->AddRootLogicalVolume(cone_log);
+InnerRegion->AddRootLogicalVolume(bevel_Log);
 InnerRegion->AddRootLogicalVolume(collar_log);
 
 
