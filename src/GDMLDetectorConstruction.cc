@@ -1119,40 +1119,32 @@ IntermediateRegion->AddRootLogicalVolume(extRing_log);
 
 
 // ----------------------------------------------------------------------------------
-// ---------------- Define Support Ring with Density Adjustment --------------------
+// -------------------- Define Support Ring ------------------------------------
 // ----------------------------------------------------------------------------------
 
-// --- 1. Material definition with density adjustment for the support Ring ---
-G4double V_true_supRing = 40384.998 * mm3; //
-G4double V_simp_supRing = 98687.845 * mm3; //
-G4double density_supRing_base = tmp->GetDensity(); 
-G4double density_supRing_adj = density_supRing_base * (V_true_supRing / V_simp_supRing);
+// --- 2. Geometry Parameters (G4Tubs) ---
+ 
+G4double SupRing_height   = 6.10 * mm;   // Height 
+G4double SupRing_R_in     = 29.10 * mm;  // Inner radius 
+G4double SupRing_thick    = 4.40 * mm;   // Radial thickness
+G4double SupRing_R_out    = SupRing_R_in + SupRing_thick;
 
-G4Material* tmp_supRing = new G4Material("tmp_supRing", density_supRing_adj, 1);
-tmp_supRing->AddElement(elAl, 100*perCent);
-
-// --- 2. Geometry Parameters ---
-G4double supRing_z_center = -36.70667 * mm; // Specified Z center
-G4double supRing_height   = 62.70 * mm;     //
-G4double supRing_R_in     = 33.50 * mm;     //
-G4double supRing_thick    = 6.79 * mm;      //
-G4double supRing_R_out    = supRing_R_in + supRing_thick;
+G4double SupRing_z_center = extRing_z_center + extRing_height * 0.5 - SupRing_height * 0.5;
 
 // --- 3. Solid and Logical Volume ---
-// G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
-G4Tubs* supRing_solid = new G4Tubs("supernalRing_Solid",
-                                   supRing_R_in,
-                                   supRing_R_out,
-                                   supRing_height / 2.0,
+G4Tubs* SupRing_solid = new G4Tubs("SupportRing_Solid",
+                                   SupRing_R_in,
+                                   SupRing_R_out,
+                                   SupRing_height / 2.0,
                                    0.0 * deg,
                                    360.0 * deg);
 
-G4LogicalVolume* supRing_log = new G4LogicalVolume(supRing_solid, tmp_supRing, "SupportRing_Log");
+G4LogicalVolume* SupRing_log = new G4LogicalVolume(SupRing_solid, tmp, "SupportRing_Log"); //volumi molto simili densità inalterata
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, supRing_z_center), 
-                  supRing_log, 
+                  G4ThreeVector(0, 0, SupRing_z_center), 
+                  SupRing_log, 
                   "SupportRing_Phys", 
                   WorldLogVol, 
                   false, 
@@ -1160,44 +1152,7 @@ new G4PVPlacement(0,
                   true); // Overlap check ENABLED
 
 // --- 5. Region Assignment ---
-IntermediateRegion->AddRootLogicalVolume(supRing_log);
-
-
-// ----------------------------------------------------------------------------------
-// -------------------- Define Intermediate Ring ------------------------------------
-// ----------------------------------------------------------------------------------
-
-// --- 2. Geometry Parameters (G4Tubs) ---
- 
-G4double intRing_height   = 6.10 * mm;   // Height 
-G4double intRing_R_in     = 29.10 * mm;  // Inner radius 
-G4double intRing_thick    = 4.40 * mm;   // Radial thickness
-G4double intRing_R_out    = intRing_R_in + intRing_thick;
-
-G4double intRing_z_center = extRing_z_center + extRing_height * 0.5 - intRing_height * 0.5;
-
-// --- 3. Solid and Logical Volume ---
-G4Tubs* intRing_solid = new G4Tubs("IntermediateRing_Solid",
-                                   intRing_R_in,
-                                   intRing_R_out,
-                                   intRing_height / 2.0,
-                                   0.0 * deg,
-                                   360.0 * deg);
-
-G4LogicalVolume* intRing_log = new G4LogicalVolume(intRing_solid, tmp, "IntermediateRing_Log"); //volumi molto simili densità inalterata
-
-// --- 4. Physical Placement ---
-new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, intRing_z_center), 
-                  intRing_log, 
-                  "IntermediateRing_Phys", 
-                  WorldLogVol, 
-                  false, 
-                  0, 
-                  true); // Overlap check ENABLED
-
-// --- 5. Region Assignment ---
-IntermediateRegion->AddRootLogicalVolume(intRing_log);
+IntermediateRegion->AddRootLogicalVolume(SupRing_log);
 
 
 // ----------------------------------------------------------------------------------
