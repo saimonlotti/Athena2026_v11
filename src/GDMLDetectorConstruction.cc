@@ -842,8 +842,10 @@ G4LogicalVolume* Board_Log = new G4LogicalVolume(Board_Solid,
 
 G4double BoardPos_z = TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5; // Position just above the TES support
 
-for (G4int i = 0; i < 3; i++) {
-    G4double angle = 60 * deg + (i * 120 * deg);
+G4double angles[] = {0*deg, 60*deg, 180*deg, 240*deg};
+
+for (G4int i = 0; i < 4; i++) {
+    G4double angle = angles[i];
     
     // Create a unique rotation matrix for each copy
     G4RotationMatrix* rot = new G4RotationMatrix();
@@ -862,6 +864,8 @@ for (G4int i = 0; i < 3; i++) {
                       i,                  // Copy number
                       true);              // Geometric overlap check ENABLED
 }
+
+InnerRegion->AddRootLogicalVolume(Board_Log);
 
 
 // ----------------------------------------------------------------------------------
@@ -890,8 +894,8 @@ G4LogicalVolume* BoardTop_Log = new G4LogicalVolume(BoardTop_Solid,
 // The new Z position is: original board Z + original board half-thickness + gap + top board half-thickness
 G4double BoardTopPos_z = BoardPos_z + (BoardThickness * 0.5) + VerticalGap + (TopBoardThickness * 0.5);
 
-for (G4int i = 0; i < 3; i++) {
-    G4double angle = 60 * deg + (i * 120 * deg);
+for (G4int i = 0; i < 4; i++) {
+    G4double angle = angles[i];
     
     G4RotationMatrix* rotTop = new G4RotationMatrix();
     rotTop->rotateZ(angle);
@@ -908,6 +912,11 @@ for (G4int i = 0; i < 3; i++) {
                       i,
                       true); // Geometric overlap check ENABLED
 }
+
+
+
+InnerRegion->AddRootLogicalVolume(BoardTop_Log);
+
 
 
 // ----------------------------------------------------------------------------------
@@ -958,6 +967,153 @@ new G4PVPlacement(0,
                   false, 
                   0, 
                   true); // Overlap check ENABLED
+
+
+
+IntermediateRegion->AddRootLogicalVolume(solid_log);
+
+
+
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define Hexagonal Shield 2 with Density Adjustment -----------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Material definition with density adjustment ---
+G4double baseDensity3 = tmp->GetDensity();
+G4double V_true_sh2 = 18732.909 * mm3;
+G4double V_simp_sh2 = 34736.1619 * mm3;
+G4double densityratio3 = V_true_sh2 / V_simp_sh2;
+G4double density_sh2_adj = baseDensity3 * densityratio3; // Adjusted density to keep mass constant
+
+G4Material* tmp_adjusted3 = new G4Material("tmp_shield2_adj", density_sh2_adj, 1);
+tmp_adjusted3->AddElement(elAl, 100*perCent);
+
+// --- 2. Geometry Parameters ---
+G4double sh2_z_center = -37.58 * mm;
+G4double sh2_height   = 60.45 * mm;
+G4double sh2_apo_in   = 40.47 * mm;
+G4double sh2_wall     = 2.00 * mm;
+G4double sh2_apo_out  = sh2_apo_in + sh2_wall;
+G4double zPlanes_sh2[2] = {-sh2_height/2, sh2_height/2}; // Z-planes relative to the center
+
+// Define internal and external apothems (Polyhedra uses apothem directly)
+G4double rInner_sh2[2] = {sh2_apo_in, sh2_apo_in};
+G4double rOuter_sh2[2] = {sh2_apo_out, sh2_apo_out};
+
+// --- 3. Solid and Logical Volume ---
+G4Polyhedra* sh2_solid = new G4Polyhedra("shield2_Hex_Solid",
+                                          0*deg, 360*deg, // Full rotation
+                                          6,              // 6 sides (Hexagon)
+                                          2,              // 2 Z-planes
+                                          zPlanes_sh2,
+                                          rInner_sh2,
+                                          rOuter_sh2);
+
+G4LogicalVolume* sh2_log = new G4LogicalVolume(sh2_solid, tmp_adjusted3, "shield2_Hex_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, sh2_z_center), 
+                  sh2_log, 
+                  "shield2_Hex_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+IntermediateRegion->AddRootLogicalVolume(sh2_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define Ring with Density Adjustment -------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Material definition with density adjustment for the Ring ---
+G4double V_true_ring = 3301.293 * mm3;
+G4double V_simp_ring = 6203.0697 * mm3;
+G4double density_ring_base = tmp->GetDensity();// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
+G4double density_ring_adj = density_ring_base * (V_true_ring / V_simp_ring);
+
+G4Material* tmp_ring = new G4Material("tmp_ring", density_ring_adj, 1);
+tmp_ring->AddElement(elAl, 100*perCent);
+
+// --- 2. Geometry Parameters (G4Tubs) ---
+G4double ring_z_center = -20.86 * mm;
+G4double ring_height   = 13.35 * mm;
+G4double ring_R_in     = 20.40 * mm;
+G4double ring_thick    = 3.35 * mm;
+G4double ring_R_out    = ring_R_in + ring_thick;
+
+// --- 3. Solid and Logical Volume ---
+// G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
+G4Tubs* ring_solid = new G4Tubs("Ring_Solid",
+                               ring_R_in,
+                               ring_R_out,
+                               ring_height / 2.0,
+                               0.0 * deg,
+                               360.0 * deg);
+
+G4LogicalVolume* ring_log = new G4LogicalVolume(ring_solid, tmp_ring, "Ring_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, ring_z_center), 
+                  ring_log, 
+                  "Ring_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+
+IntermediateRegion->AddRootLogicalVolume(ring_log);
+
+
+// ----------------------------------------------------------------------------------
+// ---------------- Define External Ring with Density Adjustment --------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Material definition with density adjustment for the External Ring ---
+G4double V_true_extRing = 40384.998 * mm3; //
+G4double V_simp_extRing = 98687.845 * mm3; //
+G4double density_extRing_base = tmp->GetDensity(); 
+G4double density_extRing_adj = density_extRing_base * (V_true_extRing / V_simp_extRing);
+
+G4Material* tmp_extRing = new G4Material("tmp_extRing", density_extRing_adj, 1);
+tmp_extRing->AddElement(elAl, 100*perCent);
+
+// --- 2. Geometry Parameters ---
+G4double extRing_z_center = -36.70667 * mm; // Specified Z center
+G4double extRing_height   = 62.70 * mm;     //
+G4double extRing_R_in     = 33.50 * mm;     //
+G4double extRing_thick    = 6.79 * mm;      //
+G4double extRing_R_out    = extRing_R_in + extRing_thick;
+
+// --- 3. Solid and Logical Volume ---
+// G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
+G4Tubs* extRing_solid = new G4Tubs("ExternalRing_Solid",
+                                   extRing_R_in,
+                                   extRing_R_out,
+                                   extRing_height / 2.0,
+                                   0.0 * deg,
+                                   360.0 * deg);
+
+G4LogicalVolume* extRing_log = new G4LogicalVolume(extRing_solid, tmp_extRing, "ExternalRing_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, extRing_z_center), 
+                  extRing_log, 
+                  "ExternalRing_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// --- 5. Region Assignment ---
+IntermediateRegion->AddRootLogicalVolume(extRing_log);
 
 
 

@@ -6,16 +6,18 @@ Region: InnerRegion
     Logical Volume: Au2_log, Material: G4_Au
     Logical Volume: ACDpxl, Material: G4_Si
     Logical Volume: ACD_Frame_Log, Material: G4_Si
+    Logical Volume: Board_log, Material: tmp_adjusted
+    Logical Volume: BoardTop_log, Material: tmp_adjusted
 
 Region: IntermediateRegion
     Logical Volume: inACDpxl, Material: G4_Si
+    Logical Volume: solid_Hex_Log, Material: tmp_adjusted
+    Logical Volume: shield2_Hex_Log, Material: tmp_shield2_adj
+    Logical Volume: Ring_Log, Material: tmp_ring
 
 Region: No Region Assigned
     Logical Volume: SiMembrane_log, Material: SiliconNitride
     Logical Volume: Si2_log, Material: G4_Si
     Logical Volume: Si2_coating_log, Material: G4_Au
     Logical Volume: Au_log, Material: G4_Au
-    Logical Volume: Board_log, Material: tmp_adjusted
-    Logical Volume: BoardTop_log, Material: tmp_adjusted
-    Logical Volume: solid_Hex_Log, Material: tmp_adjusted
 
