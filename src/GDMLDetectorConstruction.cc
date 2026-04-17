@@ -1804,16 +1804,16 @@ G4double fin_z_base = cap_z_center + (cap_height * 0.5);
     // Ruotiamo il triangolo per farlo stare in piedi (attorno a X)
     G4RotationMatrix* rotFin = new G4RotationMatrix();
     rotFin->rotateX(90*deg); 
+    G4ThreeVector posFin(fin_dist, 0, fin_z_base);
 
 for (G4int i = 0; i < 4; i++) {
-    G4double angle = i * 90 * deg;
-    
 
+
+    G4double angle = i * 90 * deg;
     // Ruotiamo attorno a Z per la posizione orbitale
     rotFin->rotateZ(-angle); 
     
     // Calcolo della posizione: il bordo verticale (X locale 0) deve stare a fin_dist
-    G4ThreeVector posFin(fin_dist, 0, fin_z_base);
     posFin.rotateZ(angle);
 
     new G4PVPlacement(rotFin, 
