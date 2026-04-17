@@ -1287,6 +1287,7 @@ InnerRegion->AddRootLogicalVolume(collar_log);
 
 G4double nbTube1_height = 24.00 * mm;
 G4double nb_mother_Rout = 14.15 * mm; // Maximum radius of the assembly (from flared top)
+G4double flare_height = 3.98 * mm;
 G4double nb_mother_H    = nbTube1_height + flare_height; // Total height
 
 // Mother Volume Solid
@@ -1307,7 +1308,6 @@ G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
 
 G4double nbTube1_R_in = 10.00 * mm;
 G4double nbTube1_R_out = 10.50 * mm;
-G4double nbTube1_height = 24.00 * mm;
 G4double nbTube1_z_center = -104.4 * mm;
 
 
@@ -1323,7 +1323,6 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube1_rel_z),
                   nb_mother_log, false, 0, true);
 
 // --- 3. Piece 2: Flared Ring ---
-G4double flare_height = 3.98 * mm;
 G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
 
 // --- 1. Geometry Parameters ---
