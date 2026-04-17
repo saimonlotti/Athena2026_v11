@@ -1225,7 +1225,7 @@ G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid,
                                                        G4_Galactic, 
                                                        "PEEK_Mother_Log");
 
-// --- 2. base disk  ---
+// --- 2. base disk  --- ok
 G4double sub_R_bot = 42.77 * mm; 
 G4double sub_R_top = 33.83 * mm; 
 G4double sub_H     = 2 * mm + eps; 
@@ -1238,15 +1238,20 @@ G4Tubs* base_raw = new G4Tubs("BaseRaw", 33.83*mm, 49.00*mm, base_thick/2., 0, 3
 G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole_for_sub_base, 0, G4ThreeVector(0,0,0));
 G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
 
-
-G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
-
-// Conical Section
-G4double cone_H = 5.31 * mm; 
-G4Cons* cone_raw = new G4Cons("ConeRaw", 0, 38.28*mm, 0, 14*mm, cone_H/2., 0, 360*deg);
-G4double off_cone = -0.405 * mm;
-G4SubtractionSolid* cone_sub = new G4SubtractionSolid("Cone_Sub", cone_raw, hole_for_sub, 0, G4ThreeVector(0,0, off_cone));
+// Conical Section -- ok
+G4double cone_H = 4.5 * mm; 
+G4Cons* cone_raw = new G4Cons("ConeRaw", 0, 38.28*mm, 0, 17.68*mm, cone_H/2., 0, 360*deg);
+G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, 33.61 * mm, 0, 13 * mm, cone_H / 2.0, 0, 360*deg);
+G4SubtractionSolid* cone_sub = new G4SubtractionSolid("Cone_Sub", cone_raw, hole_for_sub, 0, G4ThreeVector(0,0, 0));
 G4LogicalVolume* cone_log = new G4LogicalVolume(cone_sub, tmp, "Cone_Log");
+
+// bevel
+G4double bevel_H = 0.81 * mm; 
+G4Cons* bevel = new G4Cons("bevelRaw", 14.* mm, 17.68*mm, 14.* mm, 14.* mm, bevel_H/2., 0, 360*deg);
+G4LogicalVolume* bevel_log = new G4LogicalVolume(bevel, tmp, "bevel_Log");
+
+
+
 
 // Top Collar
 G4double collar_H = 2.19 * mm;
