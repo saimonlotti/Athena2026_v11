@@ -205,7 +205,6 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
   G4double hexPlate_apo_in = 17.31 * mm;
   G4double hexPlate_thick = 25.86 * mm;
   G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
-  G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
   G4double expHall_x = 3*m;
   G4double expHall_y = 3*m;
   G4double expHall_z = 3*m;
@@ -363,7 +362,6 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double ACDarrayPos3_y = -ACDarrayPos1_y;
     G4double ACDarrayPos4_x = -ACDarrayPos1_x;
     G4double ACDarrayPos4_y = ACDarrayPos1_y;
-    G4double angle = i * 120 * deg;
     G4double TES_support_R_ext = 43.25 * mm;
     G4double TES_support_thick = 0.32 * mm;
     G4double TES_support_z_pos = -TES_support_thick*0.4;
@@ -418,6 +416,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double SupRing_thick = 4.40 * mm;
     G4double SupRing_R_out = SupRing_R_in + SupRing_thick;
     G4double SupRing_z_center = extRing_z_center + extRing_height * 0.5 - SupRing_height * 0.5;
+    G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
     G4double V_true_hexPlate = 9794.5468 * mm3;
     G4double V_simp_hexPlate = 19692.9638 * mm3;
     G4double density_hexPlate_base = tmp->GetDensity();
@@ -793,7 +792,7 @@ G4LogicalVolume* SM1bracket_3_log = new G4LogicalVolume(SM1bracket_3, tmp, "SM1b
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, hexPlate_z_center - hexPlate_thickness * 0.5 - SM1bracket_3_thickness * 0.5), 
+                  G4ThreeVector(0, 0, hexPlate_z_center - hexPlate_thick * 0.5 - SM1bracket_3_thickness * 0.5), 
                   SM1bracket_3_log, 
                   "SM1bracket_3_Phys", 
                   WorldLogVol, 
@@ -812,29 +811,28 @@ G4LogicalVolume* SM1bracket_4_log = new G4LogicalVolume(SM1bracket_box, tmp, "SM
 G4ThreeVector pos0(0, -SM1bracket_2_apothem_int+SM1bracket_box_y*0.5, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_box_z * 0.5);
 
 for (G4int i = 0; i < 3; i++) {
-    // Calculate rotation angle: 0, 120, 240 degrees
+  // Calculate rotation angle: 0, 120, 240 degrees
+  G4double localAngle = i * 120 * deg;
 
+  // Create a rotation matrix
+  G4RotationMatrix* rot = new G4RotationMatrix();
+  rot->rotateZ(localAngle); // Rotate around Z axis
 
-    
-    // Create a rotation matrix
-    G4RotationMatrix* rot = new G4RotationMatrix();
-    rot->rotateZ(angle); // Rotate around Z axis
-    
-    // Rotate the position vector as well to maintain symmetry around the center
-    G4ThreeVector movedPos = pos0;
-    movedPos.rotateZ(-angle);
-    
-    G4String physName = "SM1bracket_Phys";
-    
-    // Placement
-    new G4PVPlacement(rot,            // Rotation
-                      movedPos,       // Position
-                      SM1bracket_4_log, // Logical volume
-                      physName,       // Name
-                      WorldLogVol,    // Mother volume
-                      false,          // No boolean operation
-                      i,              // Copy number
-                      true);          // Overlap check
+  // Rotate the position vector as well to maintain symmetry around the center
+  G4ThreeVector movedPos = pos0;
+  movedPos.rotateZ(-localAngle);
+
+  G4String physName = "SM1bracket_Phys";
+
+  // Placement
+  new G4PVPlacement(rot,            // Rotation
+            movedPos,       // Position
+            SM1bracket_4_log, // Logical volume
+            physName,       // Name
+            WorldLogVol,    // Mother volume
+            false,          // No boolean operation
+            i,              // Copy number
+            true);          // Overlap check
 }
 
 InnerRegion->AddRootLogicalVolume(SM1bracket_4_log);// --- Parameters for the TES Surround TES_support ---
@@ -925,7 +923,7 @@ G4double angles[] = {0*deg, 60*deg, 180*deg, 240*deg};
 for (G4int i = 0; i < 4; i++) {    
     // Create a unique rotation matrix for each copy
     G4RotationMatrix* rot = new G4RotationMatrix();
-    rot->rotateZ(angle); // Rotate the solid on its axis
+  rot->rotateZ(angles[i]); // Rotate the solid on its axis
     
     // Create a unique physical volume name
     G4String physName = "Board_Phys";
@@ -970,7 +968,7 @@ G4LogicalVolume* BoardTop_Log = new G4LogicalVolume(BoardTop_Solid,
 
 for (G4int i = 0; i < 4; i++) {    
     G4RotationMatrix* rotTop = new G4RotationMatrix();
-    rotTop->rotateZ(angle);
+  rotTop->rotateZ(angles[i]);
     
     G4String physNameTop = "BoardTop_Phys";
     
@@ -1676,23 +1674,24 @@ G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
 // 3. Posizionamento delle 4 alette
 
 for (G4int i = 0; i < 4; i++) {    
-    // 1. Definiamo la rotazione partendo da zero ad ogni ciclo
-    G4RotationMatrix rot; 
-    rot.rotateX(90.0 * deg); // Alza la pinna nel piano XZ
-    rot.rotateZ(angle);      // Ruota la pinna per l'orientamento radiale (segno +)
+  // 1. Definiamo la rotazione partendo da zero ad ogni ciclo
+  G4RotationMatrix rot; 
+  rot.rotateX(90.0 * deg); // Alza la pinna nel piano XZ
+  G4double localAngle = i * 90 * deg;
+  rot.rotateZ(localAngle);      // Ruota la pinna per l'orientamento radiale (segno +)
     
-    // 2. Definiamo la posizione partendo dall'asse X ad ogni ciclo
-    G4ThreeVector pos(fin_dist, 0, fin_z_base);
-    pos.rotateZ(angle);      // Ruota il punto di piazzamento
+  // 2. Definiamo la posizione partendo dall'asse X ad ogni ciclo
+  G4ThreeVector pos(fin_dist, 0, fin_z_base);
+  pos.rotateZ(localAngle);      // Ruota il punto di piazzamento
 
-    // 3. Usiamo G4Transform3D per combinare rotazione e posizione in modo sicuro
-    new G4PVPlacement(G4Transform3D(rot, pos),
-                      fin_log, 
-                      "Nb_Fin_Phys", 
-                      nb_mother_log, 
-                      false, 
-                      i, 
-                      true);
+  // 3. Usiamo G4Transform3D per combinare rotazione e posizione in modo sicuro
+  new G4PVPlacement(G4Transform3D(rot, pos),
+            fin_log, 
+            "Nb_Fin_Phys", 
+            nb_mother_log, 
+            false, 
+            i, 
+            true);
 }
 // Assegnazione alla regione
 InnerRegion->AddRootLogicalVolume(fin_log);
