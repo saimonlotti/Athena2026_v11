@@ -1742,9 +1742,89 @@ InnerRegion->AddRootLogicalVolume(nb_triple_log);
 InnerRegion->AddRootLogicalVolume(au_triple_log);
 InnerRegion->AddRootLogicalVolume(peek_triple_log);
 
+// last segment
 
+// Parametri 
+G4double lastNbTube_H    = 5.00 * mm;  //
+G4double lastNbTube_Rin  = 19.35 * mm; //
+G4double lastNbTube_Rout = 26.85 * mm; //
 
+// Creazione del solido
+G4Tubs* lastNbTube_solid = new G4Tubs("LastNbTube_Solid",
+                                      lastNbTube_Rin, lastNbTube_Rout,
+                                      lastNbTube_H / 2.0,
+                                      0.0 * deg, 360.0 * deg);
 
+G4LogicalVolume* lastNbTube_log = new G4LogicalVolume(lastNbTube_solid, Nb, "LastNbTube_Log");
+
+// Posizionamento sopra il segmento a triplo strato (triple_triple)
+G4double lastNbTube_z_center = triple_z_center + triple_H/2.0 + lastNbTube_H/2.0;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, lastNbTube_z_center), 
+                  lastNbTube_log, 
+                  "LastNbTube_Phys", 
+                  nb_mother_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// Assegnazione alla regione interna
+InnerRegion->AddRootLogicalVolume(lastNbTube_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Niobium Triangular Supports (Fins) -------------------------
+// ----------------------------------------------------------------------------------
+
+// Dimensioni
+G4double fin_base   = 24.43 * mm; //
+G4double fin_height = 22.48 * mm; //
+G4double fin_thick  = 1.50 * mm;  //
+G4double fin_dist   = 17.34 * mm; //
+
+// 1. Definizione del profilo 2D (Triangolo rettangolo nel piano XY)
+std::vector<G4TwoVector> finVertices;
+finVertices.push_back(G4TwoVector(0, 0));
+finVertices.push_back(G4TwoVector(fin_base, 0));
+finVertices.push_back(G4TwoVector(0, fin_height));
+
+// 2. Definizione dell'estrusione (spessore lungo Z)
+std::vector<G4ExtrudedSolid::ZSection> finZSections;
+finZSections.push_back(G4ExtrudedSolid::ZSection(-fin_thick/2.0, G4TwoVector(0,0), 1.0));
+finZSections.push_back(G4ExtrudedSolid::ZSection( fin_thick/2.0, G4TwoVector(0,0), 1.0));
+
+G4ExtrudedSolid* fin_solid = new G4ExtrudedSolid("Nb_Fin_Solid", finVertices, finZSections);
+G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
+
+// 3. Posizionamento delle 4 alette
+// La base poggia sul top del closing disk (cap_z_center + cap_height/2)
+G4double fin_z_base = cap_z_center + (cap_height * 0.5); 
+
+for (G4int i = 0; i < 4; i++) {
+    G4double angle = i * 90 * deg;
+    
+    G4RotationMatrix* rotFin = new G4RotationMatrix();
+    // Ruotiamo il triangolo per farlo stare in piedi (attorno a X)
+    rotFin->rotateX(90*deg); 
+    // Ruotiamo attorno a Z per la posizione orbitale
+    rotFin->rotateZ(-angle); 
+    
+    // Calcolo della posizione: il bordo verticale (X locale 0) deve stare a fin_dist
+    G4ThreeVector posFin(fin_dist, 0, fin_z_base);
+    posFin.rotateZ(angle);
+
+    new G4PVPlacement(rotFin, 
+                      posFin, 
+                      fin_log, 
+                      "Nb_Fin_Phys", 
+                      nb_mother_log, 
+                      false, 
+                      i, 
+                      true);
+}
+
+// Assegnazione alla regione
+InnerRegion->AddRootLogicalVolume(fin_log);
 
 
 
