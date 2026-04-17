@@ -1497,7 +1497,7 @@ G4Polycone* upperJoint_solid = new G4Polycone("UpperJointRing_Solid",
 
 G4LogicalVolume* upperJoint_log = new G4LogicalVolume(upperJoint_solid, Nb, "UpperJointRing_Log");
 
-// Posizionamento sopra l'anello di giunzione precedente (joint_log)
+// Posizionamento 
 G4double upperJoint_z_center = joint_z_center + joint_HTotal/2.0 + upperJoint_HTotal/2.0;
 
 new G4PVPlacement(0, 
@@ -1515,7 +1515,7 @@ InnerRegion->AddRootLogicalVolume(upperJoint_log);
 // -------------------- Define Niobium Tube Segment (G4Tubs) ------------------------
 // ----------------------------------------------------------------------------------
 
-// Parametri estratti dall'immagine image_63f9ed.png
+// Parametri 
 G4double nbTube_seg_height = 5.58 * mm;
 G4double nbTube_seg_Rin    = 51.50 * mm;
 G4double nbTube_seg_Rout   = 54.52 * mm;
@@ -1526,7 +1526,6 @@ G4Tubs* nbTube_seg_solid = new G4Tubs("NbTube_Seg_Solid",
                                      nbTube_seg_height / 2.0,
                                      0.0 * deg, 360.0 * deg);
 
-// Materiale impostato su Nb come richiesto
 G4LogicalVolume* nbTube_seg_log = new G4LogicalVolume(nbTube_seg_solid, Nb, "NbTube_Seg_Log");
 
 // Posizionamento sopra l'anello svasato precedente (UpperJointRing)
@@ -1544,10 +1543,100 @@ new G4PVPlacement(0,
 // Assegnazione alla regione interna
 InnerRegion->AddRootLogicalVolume(nbTube_seg_log);
 
+// --- Segment 2 ---
+
+G4double nbTube_seg2_height = 2.00 * mm; 
+G4double nbTube_seg2_Rin    = 51.52 * mm; 
+G4double nbTube_seg2_Rout   = 53.27 * mm; 
+
+G4Tubs* nbTube_seg2_solid = new G4Tubs("NbTube_Seg2_Solid",
+                                       nbTube_seg2_Rin, nbTube_seg2_Rout,
+                                       nbTube_seg2_height / 2.0,
+                                       0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* nbTube_seg2_log = new G4LogicalVolume(nbTube_seg2_solid, Nb, "NbTube_Seg2_Log");
+
+// Posizionamento sopra il segmento precedente (nbTube_seg)
+G4double nbTube_seg2_z_center = nbTube_seg_z_center + nbTube_seg_height/2.0 + nbTube_seg2_height/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg2_z_center), 
+                  nbTube_seg2_log, "NbTube_Seg2_Phys", 
+                  nb_mother_log, false, 0, true);
+
+// --- Segment 3 ---
+G4double nbTube_seg3_height = 5.15 * mm; 
+G4double nbTube_seg3_Rin    = 52.02 * mm; 
+G4double nbTube_seg3_Rout   = 54.52 * mm; 
+
+G4Tubs* nbTube_seg3_solid = new G4Tubs("NbTube_Seg3_Solid",
+                                       nbTube_seg3_Rin, nbTube_seg3_Rout,
+                                       nbTube_seg3_height / 2.0,
+                                       0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* nbTube_seg3_log = new G4LogicalVolume(nbTube_seg3_solid, Nb, "NbTube_Seg3_Log");
+
+// Posizionamento sopra il segmento appena creato (nbTube_seg2)
+G4double nbTube_seg3_z_center = nbTube_seg2_z_center + nbTube_seg2_height/2.0 + nbTube_seg3_height/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg3_z_center), 
+                  nbTube_seg3_log, "NbTube_Seg3_Phys", 
+                  nb_mother_log, false, 0, true);
+
+// Assegnazione alla regione interna
+InnerRegion->AddRootLogicalVolume(nbTube_seg2_log);
+InnerRegion->AddRootLogicalVolume(nbTube_seg3_log);
 
 
+// segment 4
+
+G4double nbTube_seg4_height = 76.96 * mm; //
+G4double nbTube_seg4_Rin    = 51.52 * mm; //
+G4double nbTube_seg4_Rout   = 52.02 * mm; //
+
+G4Tubs* nbTube_seg4_solid = new G4Tubs("NbTube_Seg4_Solid",
+                                       nbTube_seg4_Rin, nbTube_seg4_Rout,
+                                       nbTube_seg4_height / 2.0,
+                                       0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* nbTube_seg4_log = new G4LogicalVolume(nbTube_seg4_solid, Nb, "NbTube_Seg4_Log");
+
+// Posizionamento sopra il segmento nbTube_seg3
+G4double nbTube_seg4_z_center = nbTube_seg3_z_center + nbTube_seg3_height/2.0 + nbTube_seg4_height/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg4_z_center), 
+                  nbTube_seg4_log, "NbTube_Seg4_Phys", 
+                  nb_mother_log, false, 0, true);
 
 
+// --- 2. Second Flared Ring (from image_646688.jpg) ---
+G4double flare2_height = 5.0 * mm; // QUOTA MANCANTE: Inserire valore corretto
+G4double flare2_Rin_bot = 51.52 * mm; //
+G4double flare2_Rout_bot = 52.02 * mm; //
+G4double flare2_Rin_top = 49.50 * mm; //
+G4double flare2_Rout_top = 50.24 * mm; //
+
+const G4int nZ_flare2 = 2;
+G4double zFlare2[nZ_flare2] = {-flare2_height/2.0, flare2_height/2.0};
+G4double rInFlare2[nZ_flare2] = {flare2_Rin_bot, flare2_Rin_top};
+G4double rOutFlare2[nZ_flare2] = {flare2_Rout_bot, flare2_Rout_top};
+
+G4Polycone* flare2_solid = new G4Polycone("FlaredRing2_Solid", 
+                                          0*deg, 360*deg, 
+                                          nZ_flare2, zFlare2, 
+                                          rInFlare2, rOutFlare2);
+
+G4LogicalVolume* flare2_log = new G4LogicalVolume(flare2_solid, Nb, "FlaredRing2_Log");
+
+// Posizionamento sopra il tubo appena creato (nbTube_seg4)
+G4double flare2_z_center = nbTube_seg4_z_center + nbTube_seg4_height/2.0 + flare2_height/2.0;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, flare2_z_center), 
+                  flare2_log, "FlaredRing2_Phys", 
+                  nb_mother_log, false, 0, true);
+
+// Assegnazione Region
+InnerRegion->AddRootLogicalVolume(nbTube_seg4_log);
+InnerRegion->AddRootLogicalVolume(flare2_log);
 
 
 
