@@ -1184,7 +1184,7 @@ G4Tubs* intRing_solid = new G4Tubs("IntermediateRing_Solid",
                                    0.0 * deg,
                                    360.0 * deg);
 
-G4LogicalVolume* intRing_log = new G4LogicalVolume(intRing_solid, tmp_intRing, "IntermediateRing_Log");
+G4LogicalVolume* intRing_log = new G4LogicalVolume(intRing_solid, tmp, "IntermediateRing_Log"); //volumi molto simili densità inalterata
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
