@@ -1253,7 +1253,7 @@ G4UnionSolid* union_1 = new G4UnionSolid("Base+Cone", base_disk, cone_part, 0, G
 // Offset: center of base (1.0) to center of collar (5.31 + 1.095) = 5.405 mm
 G4UnionSolid* grey_parts = new G4UnionSolid("GreyParts", union_1, top_collar, 0, G4ThreeVector(0, 0, 5.405*mm));
 
-// Final Subtraction: GreyParts - BlueHole
+// Subtraction: GreyParts - BlueHole
 // Offset: center of base (1.0) to center of total height (3.75) = 2.75 mm
 G4double z_offset_sub = (subtraction_H * 0.5) - (base_thick * 0.5);
 G4SubtractionSolid* final_PEEKlowShield_solid = new G4SubtractionSolid("PEEKlowShield_Solid", 
