@@ -14,10 +14,7 @@
 #include "Mesh2Parameterisation.hh"
 #include "Mesh3Parameterisation.hh"
 #include "Mesh4Parameterisation.hh"
-#include "Mesh5Parameterisation.hh"
-
-
-#include "G4Material.hh"
+#include "Mesh5Parameterisation.hh"#include "G4Material.hh"
 #include "G4NistManager.hh"
 #include "G4GeometryManager.hh"
 #include "G4UserLimits.hh"
@@ -68,10 +65,7 @@ GDMLDetectorConstruction::GDMLDetectorConstruction()
 {;}
 
 GDMLDetectorConstruction::~GDMLDetectorConstruction() {
-}
-
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+}//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 void PrintLogicalVolumesAndRegions() {
     std::ofstream outFile("LogicalVolumesAndRegions.txt");
@@ -126,10 +120,7 @@ void PrintLogicalVolumesAndRegions() {
     }
 
     outFile.close();
-}
-
-
-// --- Colorazione Automatica basata sul Materiale ---
+}// --- Colorazione Automatica basata sul Materiale ---
 
 void ColorizeByMaterial() {
     G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
@@ -171,21 +162,63 @@ void ColorizeByMaterial() {
 
         lv->SetVisAttributes(visAtt);
     }
-}
-
-
-
-
-
-
-
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+}//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 {
-
-// -------------------------------------------------------------------------------------------
+  G4double Au1_thickness = 0.02 * um;
+  G4double Bi_thickness = 5.5 * um;
+  G4double Au2_thickness = 1.07 * um;
+  G4double SiMembrane_thickness = 0.5 * um;
+  G4double wafer_thickness = 0.3*mm;
+  G4double AuCoating_thickness = 3.5 *um;
+  G4double Si2_thickness = 300*um;
+  G4double Si2_hole_size = 209 * um;
+  G4double bottom_z_absorbers_position = Au1_thickness+Au2_thickness+Bi_thickness;
+  G4double ACDthickness = 500*um;
+  G4double ACD_distance = 1*mm;
+  G4double ACDarrayPos_z = -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2);
+  G4double ACDpxlGAP = 20*um;
+  G4double pxlheight = 10.05 * mm;
+  G4double pxlwideside = pxlheight * 2 * pow(3,-0.5) * mm;
+  G4double pxlshortside = pxlwideside*0.5;
+  G4double inACDthickness = 450*um;
+  G4double inpxlheight = pxlheight-50*um;
+  G4double inpxlwideside = pxlwideside-50*um;
+  G4double inpxlshortside = inpxlwideside*0.5;
+  G4double frame_apothem_ext = pxlheight + 1 * mm + 2.8 * mm;
+  G4double frame_apothem_int = pxlheight + 1 * mm;
+  G4double frame_thickness = ACDthickness;
+  G4double SM1bracket_apothem_ext = 10.55 * mm;
+  G4double SM1bracket_thickness = 0.41 * mm;
+  G4double SM1bracket_cryoacdistance = 2.5 * mm;
+  G4double SM1bracket_2_apothem_int = 16.35 * mm;
+  G4double SM1bracket_2_apothem_ext = 17.31 * mm;
+  G4double SM1bracket_2_thickness = 4.83 * mm;
+  G4double SM1bracket_3_apothem_int = SM1bracket_2_apothem_ext;
+  G4double SM1bracket_3_apothem_ext = SM1bracket_3_apothem_int + 1 * mm;
+  G4double SM1bracket_3_thickness = 1 * mm;
+  G4double SM1bracket_box_x = 16.17 * mm;
+  G4double SM1bracket_box_y = 1.95  * mm;
+  G4double SM1bracket_box_z = 2.5   * mm;
+  G4double hexPlate_height = 3.70 * mm;
+  G4double hexPlate_apo_in = 17.31 * mm;
+  G4double hexPlate_thick = 25.86 * mm;
+  G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
+  G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
+  G4double expHall_x = 3*m;
+  G4double expHall_y = 3*m;
+  G4double expHall_z = 3*m;
+  G4double arrayelement_size = 317 * um;
+  G4double arrayelement_thickness = Au1_thickness + Bi_thickness + Au2_thickness + Si2_thickness + AuCoating_thickness;
+  G4double absorber_size = 310.6 * um;
+  G4double array_HalfThickness = arrayelement_thickness * 0.5;
+  G4double phiStart = 0;
+  G4double phiTotal = 0;
+  G4double XifuPos_x = 0.0*mm;
+  G4double XifuPos_y = 0.0*mm;
+  G4double XifuPos_z = -array_HalfThickness;
+  G4double z_position = arrayelement_thickness * 0.5;// -------------------------------------------------------------------------------------------
 // --------------- Material Definitions --------------------------------------
 // -------------------------------------------------------------------------------------------
 /*
@@ -304,9 +337,6 @@ G4Material* cryophy = new G4Material("Cryophy", 8.72*g/cm3, 3);
 cryophy->AddElement(elNi, 81.0*perCent);
 cryophy->AddElement(elMo, 5.0*perCent);
 cryophy->AddElement(elFe, 14.0*perCent);
-
-
-
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////// regions declaration /////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -319,77 +349,182 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 //////////////////////////////////////////////////////
   // Parameters
-  G4double Au1_thickness = 0.02 * um;
-  G4double Bi_thickness = 5.5 * um;
-  G4double Au2_thickness = 1.07 * um;
-  G4double SiMembrane_thickness = 0.5 * um; //ok
-  G4double wafer_thickness=0.3*mm; //ok
-  G4double AuCoating_thickness = 3.5 *um;
-  G4double Si2_thickness = 300*um;
-  G4double Si2_hole_size = 209 * um;
-  G4double bottom_z_absorbers_position = Au1_thickness+Au2_thickness+Bi_thickness;
-
-
-
-
-  G4double ACDthickness = 500*um;
-  G4double ACD_distance=1*mm; //è la distanza dalla superficie inferiore del TES array
-  G4double ACDarrayPos_z = -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2);
-  G4double ACDpxlGAP=20*um;
-  G4double pxlheight = 10.05 * mm; // apothem dell'esagono cryoac
-  G4double pxlwideside = pxlheight * 2 * pow(3,-0.5) * mm; // lato esagono cryoac = raggio
-  G4double pxlshortside = pxlwideside*0.5;
-
-  G4double inACDthickness = 450*um;
-  G4double inpxlheight = pxlheight-50*um;
-  G4double inpxlwideside = pxlwideside-50*um;
-  G4double inpxlshortside = inpxlwideside*0.5;
-
-
-    // Dimensioni del Frame
-    G4double frame_apothem_ext = pxlheight + 1 * mm + 2.8 * mm; // apothem + gap + spessore cornice
-    G4double frame_apothem_int = pxlheight + 1 * mm; // apothem + gap
-    G4double frame_thickness = ACDthickness; // Stesso spessore dell'ACD (500 um)
-
-    G4double SM1bracket_apothem_ext = 10.55 * mm;
-    G4double SM1bracket_thickness = 0.41 * mm;
-    G4double SM1bracket_cryoacdistance = 2.5 * mm;
- 
-    G4double SM1bracket_2_apothem_int = 16.35 * mm;
-    G4double SM1bracket_2_apothem_ext = 17.31 * mm;
-    G4double SM1bracket_2_thickness = 4.83 * mm;
-
-    G4double SM1bracket_3_apothem_int = SM1bracket_2_apothem_ext;
-    G4double SM1bracket_3_apothem_ext = SM1bracket_3_apothem_int + 1 * mm;
-    G4double SM1bracket_3_thickness = 1 * mm;
-
-    // Box dimensions (Half-offsets as required by G4Box)
-    G4double SM1bracket_box_x = 16.17 * mm;
-    G4double SM1bracket_box_y = 1.95  * mm;
-    G4double SM1bracket_box_z = 2.5   * mm;
-
-
-// --- Geometry Parameters (G4Polyhedra) ---
-G4double hexPlate_height = 3.70 * mm; //
-G4double hexPlate_apo_in = 17.31 * mm; //
-G4double hexPlate_thick  = 25.86 * mm; //
-G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
-
-// Calculate Z position to rest on top of Intermediate Ring
-G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPlate_height * 0.5);
-
-
+  
+    G4double TES_z = z_position;
+    G4double ACD_Mother_apothem = frame_apothem_ext;
+    G4double ACD_Mother_Z_Half = ACDthickness * 0.5;
+    G4double phiStart_ACD = 0;
+    G4double phiTotal_ACD = 360*deg;
+    G4double ACDarrayPos1_x = (pxlshortside+ACDpxlGAP+pxlheight/(2*sqrt(3)))*0.5;
+    G4double ACDarrayPos1_y = (pxlheight+ACDpxlGAP)*0.5;
+    G4double ACDarrayPos2_x = -ACDarrayPos1_x;
+    G4double ACDarrayPos2_y = -ACDarrayPos1_y;
+    G4double ACDarrayPos3_x = ACDarrayPos1_x;
+    G4double ACDarrayPos3_y = -ACDarrayPos1_y;
+    G4double ACDarrayPos4_x = -ACDarrayPos1_x;
+    G4double ACDarrayPos4_y = ACDarrayPos1_y;
+    G4double angle = i * 120 * deg;
+    G4double TES_support_R_ext = 43.25 * mm;
+    G4double TES_support_thick = 0.32 * mm;
+    G4double TES_support_z_pos = -TES_support_thick*0.4;
+    G4double TES_support_inner_apothem = 6.8 * mm;
+    G4double baseDensity = tmp->GetDensity();
+    G4double densityratio = 0.7056;
+    G4double BoardThickness = 1 * mm;
+    G4double BoardPos_z = - TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5;
+    G4double TopBoardThickness = 0.52 * mm;
+    G4double VerticalGap = 1.27 * mm;
+    G4double BoardTopPos_z = BoardPos_z + (BoardThickness * 0.5) + VerticalGap + (TopBoardThickness * 0.5);
+    G4double baseDensity2 = tmp->GetDensity();
+    G4double V_true_solid = 18428.7496 * mm3;
+    G4double V_simp_solid = 38542.1738 * mm3;
+    G4double densityratio2 = V_true_solid / V_simp_solid;
+    G4double density_solid_adj = baseDensity2 * densityratio2;
+    G4double solid_z_center = -40.68 * mm;
+    G4double solid_height = 70.25 * mm;
+    G4double solid_apo_in = 43.86 * mm;
+    G4double solid_wall = 1.77 * mm;
+    G4double solid_apo_out = solid_apo_in + solid_wall;
+    G4double baseDensity3 = tmp->GetDensity();
+    G4double V_true_sh2 = 18732.909 * mm3;
+    G4double V_simp_sh2 = 34736.1619 * mm3;
+    G4double densityratio3 = V_true_sh2 / V_simp_sh2;
+    G4double density_sh2_adj = baseDensity3 * densityratio3;
+    G4double sh2_z_center = -37.58 * mm;
+    G4double sh2_height = 60.45 * mm;
+    G4double sh2_apo_in = 40.47 * mm;
+    G4double sh2_wall = 2.00 * mm;
+    G4double sh2_apo_out = sh2_apo_in + sh2_wall;
+    G4double V_true_ring = 3301.293 * mm3;
+    G4double V_simp_ring = 6203.0697 * mm3;
+    G4double density_ring_base = tmp->GetDensity();
+    G4double density_ring_adj = density_ring_base * (V_true_ring / V_simp_ring);
+    G4double ring_z_center = -20.86 * mm;
+    G4double ring_height = 13.35 * mm;
+    G4double ring_R_in = 20.40 * mm;
+    G4double ring_thick = 3.35 * mm;
+    G4double ring_R_out = ring_R_in + ring_thick;
+    G4double V_true_extRing = 40384.998 * mm3;
+    G4double V_simp_extRing = 98687.845 * mm3;
+    G4double density_extRing_base = tmp->GetDensity();
+    G4double density_extRing_adj = density_extRing_base * (V_true_extRing / V_simp_extRing);
+    G4double extRing_z_center = -36.70667 * mm;
+    G4double extRing_height = 62.70 * mm;
+    G4double extRing_R_in = 33.50 * mm;
+    G4double extRing_thick = 6.79 * mm;
+    G4double extRing_R_out = extRing_R_in + extRing_thick;
+    G4double SupRing_height = 6.10 * mm;
+    G4double SupRing_R_in = 29.10 * mm;
+    G4double SupRing_thick = 4.40 * mm;
+    G4double SupRing_R_out = SupRing_R_in + SupRing_thick;
+    G4double SupRing_z_center = extRing_z_center + extRing_height * 0.5 - SupRing_height * 0.5;
+    G4double V_true_hexPlate = 9794.5468 * mm3;
+    G4double V_simp_hexPlate = 19692.9638 * mm3;
+    G4double density_hexPlate_base = tmp->GetDensity();
+    G4double density_hexPlate_adj = density_hexPlate_base * (V_true_hexPlate / V_simp_hexPlate);
+    G4double eps = 0.01 * mm;
+    G4double PEEK_total_height = 7.50 * mm;
+    G4double PEEK_mother_Rout = 49.00 * mm;
+    G4double sub_R_bot = 42.77 * mm;
+    G4double sub_R_top = 33.83 * mm;
+    G4double sub_H = 2 * mm + eps;
+    G4double base_thick = 2.00 * mm;
+    G4double cone_H = 4.5 * mm;
+    G4double bevel_H = 0.81 * mm;
+    G4double collar_H = 3* mm;
+    G4double rel_z_base = -PEEK_total_height/2.0 + base_thick/2.0;
+    G4double rel_z_cone = rel_z_base + base_thick/2.0 + cone_H/2.0;
+    G4double rel_z_bevel = rel_z_base + base_thick/2.0 + cone_H + bevel_H/2.0;
+    G4double rel_z_collar = rel_z_base + base_thick/2.0 + cone_H + collar_H/2.0;
+    G4double z_world = 10.0 * mm;
+    G4double nbTube1_height = 24.00 * mm;
+    G4double nb_mother_Rout = 54.48 * mm;
+    G4double flare_height = 3.98 * mm;
+    G4double nb_mother_H = 220.0 * mm;
+    G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
+    G4double nbTube1_R_in = 10.00 * mm;
+    G4double nbTube1_R_out = 10.50 * mm;
+    G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
+    G4double nb_assembly_z_world = -104.4 * mm + (nb_mother_H/2.0 - nbTube1_height/2.0);
+    G4double funnel_Rin = 14.13 * mm;
+    G4double funnel_Rout = 46.96 * mm;
+    G4double funnel_H = 2.87 * mm;
+    G4double funnel_t = 0.50 * mm;
+    G4double m_funnel = (funnel_Rout - funnel_Rin) / (funnel_H - funnel_t);
+    G4double z_p0 = -funnel_H/2.0;
+    G4double z_p1 = -funnel_H/2.0 + funnel_t;
+    G4double z_p2 = funnel_H/2.0 - funnel_t;
+    G4double z_p3 = funnel_H/2.0;
+    G4double funnel_z_center = flare_rel_z + flare_height/2.0 + funnel_H/2.0;
+    G4double joint_HTotal = 4.25 * mm;
+    G4double joint_HBase = 0.50 * mm;
+    G4double joint_Rin_bot = 47.00 * mm;
+    G4double joint_Rin_top = 51.48 * mm;
+    G4double joint_Rout_top = 52.62 * mm;
+    G4double joint_thick = joint_Rout_top - joint_Rin_top;
+    G4double joint_z_center = funnel_z_center + funnel_H/2.0 + joint_HTotal/2.0;
+    G4double upperJoint_HTotal = 4.52 * mm;
+    G4double upperJoint_Rin_bot = 51.52 * mm;
+    G4double upperJoint_Rout_bot = 52.66 * mm;
+    G4double upperJoint_Rout_top = 54.52 * mm;
+    G4double upperJoint_thick = upperJoint_Rout_bot - upperJoint_Rin_bot;
+    G4double upperJoint_Rin_top = upperJoint_Rout_top - upperJoint_thick;
+    G4double upperJoint_z_center = joint_z_center + joint_HTotal/2.0 + upperJoint_HTotal/2.0;
+    G4double nbTube_seg_height = 5.58 * mm;
+    G4double nbTube_seg_Rin = 51.50 * mm;
+    G4double nbTube_seg_Rout = 54.52 * mm;
+    G4double nbTube_seg_z_center = upperJoint_z_center + upperJoint_HTotal/2.0 + nbTube_seg_height/2.0;
+    G4double nbTube_seg2_height = 2.00 * mm;
+    G4double nbTube_seg2_Rin = 51.52 * mm;
+    G4double nbTube_seg2_Rout = 53.27 * mm;
+    G4double nbTube_seg2_z_center = nbTube_seg_z_center + nbTube_seg_height/2.0 + nbTube_seg2_height/2.0;
+    G4double nbTube_seg3_height = 5.15 * mm;
+    G4double nbTube_seg3_Rin = 52.02 * mm;
+    G4double nbTube_seg3_Rout = 54.52 * mm;
+    G4double nbTube_seg3_z_center = nbTube_seg2_z_center + nbTube_seg2_height/2.0 + nbTube_seg3_height/2.0;
+    G4double nbTube_seg4_height = 76.96 * mm;
+    G4double nbTube_seg4_Rin = 51.52 * mm;
+    G4double nbTube_seg4_Rout = 52.02 * mm;
+    G4double nbTube_seg4_z_center = nbTube_seg3_z_center + nbTube_seg3_height/2.0 + nbTube_seg4_height/2.0;
+    G4double flare2_height = 4.05 * mm;
+    G4double flare2_Rin_bot = 51.52 * mm;
+    G4double flare2_Rout_bot = 52.02 * mm;
+    G4double flare2_Rin_top = 49.50 * mm;
+    G4double flare2_Rout_top = 50.24 * mm;
+    G4double flare2_z_center = nbTube_seg4_z_center + nbTube_seg4_height/2.0 + flare2_height/2.0;
+    G4double flare3_height = 6.65 * mm;
+    G4double flare3_Rin_bot = 49.50 * mm;
+    G4double flare3_Rout_bot = 50.24 * mm;
+    G4double flare3_Rin_top = 42.25 * mm;
+    G4double flare3_Rout_top = 42.99 * mm;
+    G4double flare3_z_center = flare2_z_center + flare2_height/2.0 + flare3_height/2.0;
+    G4double cap_height = 1.00 * mm;
+    G4double cap_Rin = 13.67 * mm;
+    G4double cap_Rout_bot = 42.99 * mm;
+    G4double cap_Rout_top = 41.90 * mm;
+    G4double cap_z_center = flare3_z_center + flare3_height/2.0 + cap_height/2.0;
+    G4double triple_H = 39.00 * mm;
+    G4double nb_Rin_bot = 14.05 * mm;
+    G4double nb_Rout_bot = 14.40 * mm;
+    G4double nb_Rin_top = 18.98 * mm;
+    G4double nb_Rout_top = 19.31 * mm;
+    G4double au_thickness = 0.01 * mm;
+    G4double peek_thickness = 0.25 * mm;
+    G4double triple_z_center = cap_z_center + cap_height/2.0 + triple_H/2.0;
+    G4double lastNbTube_H = 5.00 * mm;
+    G4double lastNbTube_Rin = 19.35 * mm;
+    G4double lastNbTube_Rout = 26.85 * mm;
+    G4double lastNbTube_z_center = triple_z_center + triple_H/2.0 + lastNbTube_H/2.0;
+    G4double fin_base = 24.43 * mm;
+    G4double fin_height = 22.48 * mm;
+    G4double fin_thick = 1.50 * mm;
+    G4double fin_dist = 17.34 * mm;
+    G4double fin_z_base = cap_z_center + (cap_height * 0.5);
 
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
   //G4LogicalVolume* WorldLogVol = fParser.GetVolume("worldVOL");
-
-
-  G4double expHall_x = 3*m;
-  G4double expHall_y = 3*m;
-  G4double expHall_z = 3*m;
-
 
     G4Box* WorldVol_box = new G4Box("WorldVol",expHall_x,expHall_y,expHall_z);
     WorldLogVol = new G4LogicalVolume(WorldVol_box, G4_Galactic,"WorldVol",0,0,0);
@@ -397,19 +532,6 @@ G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPla
 
   //------------------ Detector parameterisation ----------------------------------------
 
-  
-
-  // Dimensions
-  G4double arrayelement_size = 317 * um;
-  //G4double arrayelement_thickness = 310.6 * um;
-  G4double arrayelement_thickness = Au1_thickness + Bi_thickness + Au2_thickness + Si2_thickness + AuCoating_thickness;
-  G4double absorber_size = 310.6 * um;
-
-
-    G4double array_HalfThickness = arrayelement_thickness * 0.5;
-
-    G4double phiStart=0;
-    G4double phiTotal=0;
     G4int numSide=6;
     G4int numZPlanes=2;
     G4String pName="XifuAu";
@@ -426,16 +548,7 @@ G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPla
 	numZPlanes,
 	zPlane,
 	rInner,
-	rOuter );
-
-
-   Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");
-
-   G4double XifuPos_x = 0.0*mm;
-   G4double XifuPos_y = 0.0*mm;
-   G4double XifuPos_z = -array_HalfThickness;
-
-   Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",WorldLogVol, false, 0);
+	rOuter );   Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",WorldLogVol, false, 0);
 
  
  
@@ -444,7 +557,8 @@ G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPla
   G4LogicalVolume* arrayelement_log = new G4LogicalVolume(arrayelement_box, G4_Galactic, "arrayelement");
 
   // Initial position for stacking
-  G4double z_position = arrayelement_thickness * 0.5;
+
+
 
   // Create and place the Au layer (top)
   G4Box* Au1_box = new G4Box("Au1_box", absorber_size * 0.5, absorber_size * 0.5, Au1_thickness * 0.5);
@@ -467,8 +581,6 @@ G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPla
  
   new G4PVPlacement(nullptr, G4ThreeVector(0, 0, z_position), Au2_log, "Au2_phys", arrayelement_log, false, 0);
   z_position += -Au2_thickness * 0.5;
-  G4double TES_z=z_position;
-
 //G4cout << "\n\n\n\n\nFondo dell'assorbitore: Z = " << TES_z <<endl<<endl<<endl;
 
  
@@ -517,19 +629,11 @@ G4double hexPlate_z_center = SupRing_z_center + (SupRing_height * 0.5) + (hexPla
       param->GetNumberOfCopies(), // Number of copies based on input file
       param                 // Parameterization instance
   );
-
-
+  
 // ----------------------------------------------------------------------------------
 // ------------------------- Define  ACD inner array --------------------------------
 // ----------------------------------------------------------------------------------
 
-
-// --- Parametri del Volume Madre ACD ---
-G4double ACD_Mother_apothem = frame_apothem_ext; 
-G4double ACD_Mother_Z_Half = ACDthickness * 0.5;
-
-G4double phiStart_ACD = 0;
-G4double phiTotal_ACD = 360*deg;
 G4int numSide_ACD = 6;
 G4int numZPlanes_ACD = 2;
 
@@ -552,9 +656,6 @@ G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galac
 new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", WorldLogVol, false, 0);
 ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
-
-
-
 //pixel cryoac
   G4Trap* inACDpxl = new G4Trap("inACDpxl", 
 			  inACDthickness, 
@@ -564,50 +665,29 @@ ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
   inACDpxl_log =new G4LogicalVolume(inACDpxl,Si,"inACDpxl");
 
-  G4RotationMatrix rotm  = G4RotationMatrix();
+  G4RotationMatrix rotm  = G4RotationMatrix();//pxl1
 
 
-//pxl1
-
-   G4double ACDarrayPos1_x = (pxlshortside+ACDpxlGAP+pxlheight/(2*sqrt(3)))*0.5;
-   G4double ACDarrayPos1_y = (pxlheight+ACDpxlGAP)*0.5;
 
    inACDpxl_phys=new G4PVPlacement(0, G4ThreeVector(ACDarrayPos1_x,ACDarrayPos1_y,0),inACDpxl_log,"1",ACD_Mother_Log, false, 0);
 
 //pxl2
 
-    rotm.rotateZ(180*deg); 
-   G4double ACDarrayPos2_x = -ACDarrayPos1_x;
-   G4double ACDarrayPos2_y = -ACDarrayPos1_y;
-
-    G4ThreeVector position2 = G4ThreeVector(ACDarrayPos2_x,ACDarrayPos2_y,0);
+    rotm.rotateZ(180*deg);     G4ThreeVector position2 = G4ThreeVector(ACDarrayPos2_x,ACDarrayPos2_y,0);
     G4Transform3D transform2 = G4Transform3D(rotm,position2);
- 
-
-   inACDpxl_phys=new G4PVPlacement(transform2,inACDpxl_log,"2",ACD_Mother_Log, false, 0);
+  inACDpxl_phys=new G4PVPlacement(transform2,inACDpxl_log,"2",ACD_Mother_Log, false, 0);
 
 //pxl3
-    rotm.rotateY(180*deg); 
-   G4double ACDarrayPos3_x = ACDarrayPos1_x;
-   G4double ACDarrayPos3_y = -ACDarrayPos1_y;
-
-    G4ThreeVector position3 = G4ThreeVector(ACDarrayPos3_x,ACDarrayPos3_y,0);
+    rotm.rotateY(180*deg);     G4ThreeVector position3 = G4ThreeVector(ACDarrayPos3_x,ACDarrayPos3_y,0);
     G4Transform3D transform3 = G4Transform3D(rotm,position3);
 
    inACDpxl_phys=new G4PVPlacement(transform3,inACDpxl_log,"3",ACD_Mother_Log, false, 0);
 
 //pxl4
-    rotm.rotateZ(180*deg); 
-   G4double ACDarrayPos4_x = -ACDarrayPos1_x;
-   G4double ACDarrayPos4_y = ACDarrayPos1_y;
-
-    G4ThreeVector position4 = G4ThreeVector(ACDarrayPos4_x,ACDarrayPos4_y,0);
+    rotm.rotateZ(180*deg);     G4ThreeVector position4 = G4ThreeVector(ACDarrayPos4_x,ACDarrayPos4_y,0);
     G4Transform3D transform4 = G4Transform3D(rotm,position4);
 
    inACDpxl_phys=new G4PVPlacement(transform4,inACDpxl_log,"4",ACD_Mother_Log, false, 0);
-
-
-
 // ----------------------------------------------------------------------------------
 // -------------------- Define  ACD outer array ------------------------------------------
 // ----------------------------------------------------------------------------------
@@ -617,10 +697,7 @@ G4Trap* ACDpxl = new G4Trap("ACDpxl",
 			ACDthickness, 
 			pxlheight,
 			pxlwideside, 
-			pxlshortside);
-
-
-   G4SubtractionSolid* ACDsub=new G4SubtractionSolid("ACDsubtraction",ACDpxl, inACDpxl);
+			pxlshortside);   G4SubtractionSolid* ACDsub=new G4SubtractionSolid("ACDsubtraction",ACDpxl, inACDpxl);
 
   ACDpxl_log =new G4LogicalVolume(ACDsub,Si,"ACDpxl");
 
@@ -639,9 +716,6 @@ G4Trap* ACDpxl = new G4Trap("ACDpxl",
 //pxl4
 
    ACDpxl_phys=new G4PVPlacement(transform4,ACDpxl_log,"4",ACD_Mother_Log, false, 0);
-
-
-
 // CryoAC frame
 G4double r_ext[2] = {frame_apothem_ext, frame_apothem_ext};
 G4double r_int[2] = {frame_apothem_int, frame_apothem_int};
@@ -662,10 +736,7 @@ new G4PVPlacement(0,
                   0,
                   true);
 
-InnerRegion->AddRootLogicalVolume(frame_log);
-
-
-// SM1 bracket
+InnerRegion->AddRootLogicalVolume(frame_log);// SM1 bracket
 
 G4double SM1bracket_r_ext[2] = {SM1bracket_apothem_ext, SM1bracket_apothem_ext};
 G4double SM1bracket_r_int[2] = {0, 0};
@@ -709,10 +780,7 @@ new G4PVPlacement(0,
                   0,
                   true);
 
-InnerRegion->AddRootLogicalVolume(SM1bracket_2_log);
-
-
-// piece 3
+InnerRegion->AddRootLogicalVolume(SM1bracket_2_log);// piece 3
 
 G4double SM1bracket_3_r_ext[2] = {SM1bracket_3_apothem_ext, SM1bracket_3_apothem_ext};
 G4double SM1bracket_3_r_int[2] = {SM1bracket_3_apothem_int, SM1bracket_3_apothem_int};
@@ -745,7 +813,8 @@ G4ThreeVector pos0(0, -SM1bracket_2_apothem_int+SM1bracket_box_y*0.5, ACDarrayPo
 
 for (G4int i = 0; i < 3; i++) {
     // Calculate rotation angle: 0, 120, 240 degrees
-    G4double angle = i * 120 * deg;
+
+
     
     // Create a rotation matrix
     G4RotationMatrix* rot = new G4RotationMatrix();
@@ -768,14 +837,9 @@ for (G4int i = 0; i < 3; i++) {
                       true);          // Overlap check
 }
 
-InnerRegion->AddRootLogicalVolume(SM1bracket_4_log);
+InnerRegion->AddRootLogicalVolume(SM1bracket_4_log);// --- Parameters for the TES Surround TES_support ---
 
-
-// --- Parameters for the TES Surround TES_support ---
-G4double TES_support_R_ext = 43.25 * mm;
-G4double TES_support_thick = 0.32 * mm;
-G4double TES_support_z_pos = -TES_support_thick*0.4;
-G4double TES_support_inner_apothem = 6.8 * mm; // Matches Xifu_hex apothem
+ // Matches Xifu_hex apothem
 
 // --- 1. Create the outer circular plate ---
 G4Tubs* outer_disk = new G4Tubs("TES_support", 
@@ -815,8 +879,10 @@ InnerRegion->AddRootLogicalVolume(TES_support_log);
 // ----------------------------------------------------------------------------------
 // ------------------------- Define  Irregular Solids --------------------------------
 // ----------------------------------------------------------------------------------
-G4double baseDensity = tmp->GetDensity();// base material
-G4double densityratio = 0.7056; // Adjusted density ratio for the material to account for holes and gaps in the board structure
+
+// base material
+
+ // Adjusted density ratio for the material to account for holes and gaps in the board structure
 G4Material* tmp_adjusted  = new G4Material("tmp_adjusted", baseDensity * densityratio, 1);;
 tmp_adjusted->AddElement(elAl, 100*perCent);
 
@@ -834,7 +900,8 @@ polygonVertices.push_back(G4TwoVector(24.14 * mm, -35.52 * mm));
 polygonVertices.push_back(G4TwoVector(20.33 * mm, -33.69 * mm));
 
 // --- 2. Define the extrusion parameters ---
-G4double BoardThickness = 1 * mm; 
+
+ 
 
 // Define z-planes (offset and scale can be used for tapered shapes, not needed here)
 std::vector<G4ExtrudedSolid::ZSection> zSections;
@@ -851,15 +918,11 @@ G4LogicalVolume* Board_Log = new G4LogicalVolume(Board_Solid,
                                                      tmp_adjusted, 
                                                      "Board_log");
 
-// --- 5. Place the copies with specific rotations  ---
-
-G4double BoardPos_z = - TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5; // Position just above the TES support
+// --- 5. Place the copies with specific rotations  --- // Position just above the TES support
 
 G4double angles[] = {0*deg, 60*deg, 180*deg, 240*deg};
 
-for (G4int i = 0; i < 4; i++) {
-    G4double angle = angles[i];
-    
+for (G4int i = 0; i < 4; i++) {    
     // Create a unique rotation matrix for each copy
     G4RotationMatrix* rot = new G4RotationMatrix();
     rot->rotateZ(angle); // Rotate the solid on its axis
@@ -878,16 +941,13 @@ for (G4int i = 0; i < 4; i++) {
                       true);              // Geometric overlap check ENABLED
 }
 
-InnerRegion->AddRootLogicalVolume(Board_Log);
-
-
-// ----------------------------------------------------------------------------------
+InnerRegion->AddRootLogicalVolume(Board_Log);// ----------------------------------------------------------------------------------
 // -------------------- Define Top Board Solids (0.52 mm) ---------------------------
 // ----------------------------------------------------------------------------------
 
 // --- 6. Define the extrusion parameters for the Top Boards ---
-G4double TopBoardThickness = 0.52 * mm; 
-G4double VerticalGap = 1.27 * mm; // Offset relative to the bottom boards
+
+// Offset relative to the bottom boards
 
 std::vector<G4ExtrudedSolid::ZSection> topZSections;
 topZSections.push_back(G4ExtrudedSolid::ZSection(-TopBoardThickness*0.5, G4TwoVector(0,0), 1.0));
@@ -905,11 +965,10 @@ G4LogicalVolume* BoardTop_Log = new G4LogicalVolume(BoardTop_Solid,
 // --- 8. Place the Top copies rotated and shifted along Z ---
 
 // The new Z position is: original board Z + original board half-thickness + gap + top board half-thickness
-G4double BoardTopPos_z = BoardPos_z + (BoardThickness * 0.5) + VerticalGap + (TopBoardThickness * 0.5);
 
-for (G4int i = 0; i < 4; i++) {
-    G4double angle = angles[i];
-    
+
+
+for (G4int i = 0; i < 4; i++) {    
     G4RotationMatrix* rotTop = new G4RotationMatrix();
     rotTop->rotateZ(angle);
     
@@ -925,36 +984,19 @@ for (G4int i = 0; i < 4; i++) {
                       i,
                       true); // Geometric overlap check ENABLED
 }
-
-
-
 InnerRegion->AddRootLogicalVolume(BoardTop_Log);
-
-
-
 // ----------------------------------------------------------------------------------
 // -------------------- Define Hexagonal solid with Density Adjustment -------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment ---
-G4double baseDensity2 = tmp->GetDensity();// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
-G4double V_true_solid = 18428.7496 * mm3;
-G4double V_simp_solid = 38542.1738 * mm3;
-G4double densityratio2 = V_true_solid / V_simp_solid;
-G4double density_solid_adj = baseDensity2 * densityratio2;// Adjusted density to account for the difference between the simplified solid and the actual volume of the structure
 
-
+// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
+// Adjusted density to account for the difference between the simplified solid and the actual volume of the structure
 
 G4Material* tmp_adjusted2  = new G4Material("tmp_adjusted", density_solid_adj, 1);;
-tmp_adjusted2->AddElement(elAl, 100*perCent);
+tmp_adjusted2->AddElement(elAl, 100*perCent);// --- 2. Geometry Parameters ---
 
-
-// --- 2. Geometry Parameters ---
-G4double solid_z_center = -40.68 * mm;
-G4double solid_height   = 70.25 * mm;
-G4double solid_apo_in   = 43.86 * mm;
-G4double solid_wall     = 1.77 * mm;
-G4double solid_apo_out  = solid_apo_in + solid_wall;
 G4double zPlanes_solid[2] = {-solid_height/2, solid_height/2}; // Z-planes positions relative to the center of the solid
 // Define internal and external apothems 
 G4double rInner_solid[2] = {solid_apo_in, solid_apo_in};
@@ -983,32 +1025,18 @@ new G4PVPlacement(0,
 
 
 
-IntermediateRegion->AddRootLogicalVolume(solid_log);
-
-
-
-
-
-// ----------------------------------------------------------------------------------
+IntermediateRegion->AddRootLogicalVolume(solid_log);// ----------------------------------------------------------------------------------
 // -------------------- Define Hexagonal Shield 2 with Density Adjustment -----------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment ---
-G4double baseDensity3 = tmp->GetDensity();
-G4double V_true_sh2 = 18732.909 * mm3;
-G4double V_simp_sh2 = 34736.1619 * mm3;
-G4double densityratio3 = V_true_sh2 / V_simp_sh2;
-G4double density_sh2_adj = baseDensity3 * densityratio3; // Adjusted density to keep mass constant
+ // Adjusted density to keep mass constant
 
 G4Material* tmp_adjusted3 = new G4Material("tmp_shield2_adj", density_sh2_adj, 1);
 tmp_adjusted3->AddElement(elAl, 100*perCent);
 
 // --- 2. Geometry Parameters ---
-G4double sh2_z_center = -37.58 * mm;
-G4double sh2_height   = 60.45 * mm;
-G4double sh2_apo_in   = 40.47 * mm;
-G4double sh2_wall     = 2.00 * mm;
-G4double sh2_apo_out  = sh2_apo_in + sh2_wall;
+
 G4double zPlanes_sh2[2] = {-sh2_height/2, sh2_height/2}; // Z-planes relative to the center
 
 // Define internal and external apothems (Polyhedra uses apothem directly)
@@ -1036,30 +1064,18 @@ new G4PVPlacement(0,
                   0, 
                   true); // Overlap check ENABLED
 
-IntermediateRegion->AddRootLogicalVolume(sh2_log);
-
-
-// ----------------------------------------------------------------------------------
+IntermediateRegion->AddRootLogicalVolume(sh2_log);// ----------------------------------------------------------------------------------
 // -------------------- Define Ring with Density Adjustment -------------------------
 // ----------------------------------------------------------------------------------
 
-// --- 1. Material definition with density adjustment for the Ring ---
-G4double V_true_ring = 3301.293 * mm3;
-G4double V_simp_ring = 6203.0697 * mm3;
-G4double density_ring_base = tmp->GetDensity();// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
-G4double density_ring_adj = density_ring_base * (V_true_ring / V_simp_ring);
+// --- 1. Material definition with density adjustment for the Ring ---// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
+
+
 
 G4Material* tmp_ring = new G4Material("tmp_ring", density_ring_adj, 1);
 tmp_ring->AddElement(elAl, 100*perCent);
 
-// --- 2. Geometry Parameters (G4Tubs) ---
-G4double ring_z_center = -20.86 * mm;
-G4double ring_height   = 13.35 * mm;
-G4double ring_R_in     = 20.40 * mm;
-G4double ring_thick    = 3.35 * mm;
-G4double ring_R_out    = ring_R_in + ring_thick;
-
-// --- 3. Solid and Logical Volume ---
+// --- 2. Geometry Parameters (G4Tubs) ---// --- 3. Solid and Logical Volume ---
 // G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
 G4Tubs* ring_solid = new G4Tubs("Ring_Solid",
                                ring_R_in,
@@ -1081,28 +1097,16 @@ new G4PVPlacement(0,
                   true); // Overlap check ENABLED
 
 
-IntermediateRegion->AddRootLogicalVolume(ring_log);
-
-
-// ----------------------------------------------------------------------------------
+IntermediateRegion->AddRootLogicalVolume(ring_log);// ----------------------------------------------------------------------------------
 // ---------------- Define External Ring with Density Adjustment (very simplified) --------------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment for the External Ring ---
-G4double V_true_extRing = 40384.998 * mm3; //
-G4double V_simp_extRing = 98687.845 * mm3; //
-G4double density_extRing_base = tmp->GetDensity(); 
-G4double density_extRing_adj = density_extRing_base * (V_true_extRing / V_simp_extRing);
-
+ 
 G4Material* tmp_extRing = new G4Material("tmp_extRing", density_extRing_adj, 1);
 tmp_extRing->AddElement(elAl, 100*perCent);
 
 // --- 2. Geometry Parameters ---
-G4double extRing_z_center = -36.70667 * mm; // Specified Z center
-G4double extRing_height   = 62.70 * mm;     //
-G4double extRing_R_in     = 33.50 * mm;     //
-G4double extRing_thick    = 6.79 * mm;      //
-G4double extRing_R_out    = extRing_R_in + extRing_thick;
 
 // --- 3. Solid and Logical Volume ---
 // G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
@@ -1128,20 +1132,14 @@ new G4PVPlacement(0,
 // --- 5. Region Assignment ---
 IntermediateRegion->AddRootLogicalVolume(extRing_log);
 
-
-
 // ----------------------------------------------------------------------------------
 // -------------------- Define Support Ring ------------------------------------
 // ----------------------------------------------------------------------------------
 
 // --- 2. Geometry Parameters (G4Tubs) ---
- 
-G4double SupRing_height   = 6.10 * mm;   // Height 
-G4double SupRing_R_in     = 29.10 * mm;  // Inner radius 
-G4double SupRing_thick    = 4.40 * mm;   // Radial thickness
-G4double SupRing_R_out    = SupRing_R_in + SupRing_thick;
+  // Height // Inner radius  // Radial thickness
 
-G4double SupRing_z_center = extRing_z_center + extRing_height * 0.5 - SupRing_height * 0.5;
+
 
 // --- 3. Solid and Logical Volume ---
 G4Tubs* SupRing_solid = new G4Tubs("SupportRing_Solid",
@@ -1166,17 +1164,12 @@ new G4PVPlacement(0,
 // --- 5. Region Assignment ---
 IntermediateRegion->AddRootLogicalVolume(SupRing_log);
 
-
 // ----------------------------------------------------------------------------------
 // ---------------- Define Hexagonal Plate with Density Adjustment ------------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment ---
-G4double V_true_hexPlate = 9794.5468 * mm3; //
-G4double V_simp_hexPlate = 19692.9638 * mm3; //
-G4double density_hexPlate_base = tmp->GetDensity(); 
-G4double density_hexPlate_adj = density_hexPlate_base * (V_true_hexPlate / V_simp_hexPlate);
-
+ 
 G4Material* tmp_hexPlate = new G4Material("tmp_hexPlate", density_hexPlate_adj, 1);
 tmp_hexPlate->AddElement(elAl, 100*perCent);
 
@@ -1208,17 +1201,13 @@ new G4PVPlacement(0,
 // --- 5. Region Assignment ---
 IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 
-
 // ----------------------------------------------------------------------------------
 // -------------------- Define PEEKlowShield  --------------------------
 // ----------------------------------------------------------------------------------
 
-G4double eps = 0.01 * mm;
-
 // --- 1. Mother Volume Dimensions ---
-G4double PEEK_total_height = 7.50 * mm; 
-G4double PEEK_mother_Rout  = 49.00 * mm;
 
+ 
 G4Tubs* PEEK_mother_solid = new G4Tubs("PEEK_Mother_Solid", 
                                         0, PEEK_mother_Rout, 
                                         PEEK_total_height/2.0, 
@@ -1229,41 +1218,44 @@ G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid,
                                                        "PEEK_Mother_Log");
 
 // --- 2. base disk  --- ok
-G4double sub_R_bot = 42.77 * mm; 
-G4double sub_R_top = 33.83 * mm; 
-G4double sub_H     = 2 * mm + eps; 
+
+
+
+ 
 G4Cons* hole_for_sub_base = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
 
 // Base Plate
-G4double base_thick = 2.00 * mm;
+
+
 G4Tubs* base_raw = new G4Tubs("BaseRaw", 33.83*mm, 49.00*mm, base_thick/2., 0, 360*deg);
 
 G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole_for_sub_base, 0, G4ThreeVector(0,0,0));
 G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
 
 // Conical Section -- ok
-G4double cone_H = 4.5 * mm; 
+
+ 
 G4Cons* cone_raw = new G4Cons("ConeRaw", 0, 38.28*mm, 0, 17.68*mm, cone_H/2., 0, 360*deg);
 G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, 33.61 * mm, 0, 13 * mm, (cone_H + eps) / 2.0, 0, 360*deg);
 G4SubtractionSolid* cone_sub = new G4SubtractionSolid("Cone_Sub", cone_raw, hole_for_sub, 0, G4ThreeVector(0,0, 0));
 G4LogicalVolume* cone_log = new G4LogicalVolume(cone_sub, tmp, "Cone_Log");
 
 // bevel -- ok
-G4double bevel_H = 0.81 * mm; 
+
+ 
 G4Cons* bevel = new G4Cons("bevelRaw", 14.* mm, 17.68*mm, 14.* mm, 14.* mm, bevel_H/2., 0, 360*deg);
 G4LogicalVolume* bevel_log = new G4LogicalVolume(bevel, tmp, "bevel_Log");
 
 // Top Collar -- ok
-G4double collar_H = 3* mm;
+
+
 G4Tubs* collar_raw = new G4Tubs("CollarRaw", 13.00*mm, 14.00*mm, collar_H/2., 0, 360*deg);
 G4LogicalVolume* collar_log = new G4LogicalVolume(collar_raw, tmp, "collar_Log");
 
 // --- 3. Relative Placements inside Mother Volume ---
 // The center of the mother volume is Z=0.
-G4double rel_z_base   = -PEEK_total_height/2.0 + base_thick/2.0;               
-G4double rel_z_cone   = rel_z_base + base_thick/2.0 + cone_H/2.0;               
-G4double rel_z_bevel   = rel_z_base + base_thick/2.0 + cone_H + bevel_H/2.0;   
-G4double rel_z_collar = rel_z_base + base_thick/2.0 + cone_H + collar_H/2.0;                
+
+                                           
 
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_base),   base_log,   "PEEK_Base_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_cone),   cone_log,   "PEEK_Cone_Phys",   PEEK_mother_log, false, 0, true);
@@ -1271,7 +1263,8 @@ new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_bevel), bevel_log, "PEEK_bevel_Phy
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), collar_log, "PEEK_Collar_Phys", PEEK_mother_log, false, 0, true);
 
 // --- 4. Placement of the Mother Volume in World ---
-G4double z_world = 10.0 * mm; // Valore da inserire una volta inserito il niobio
+
+ // Valore da inserire una volta inserito il niobio
 new G4PVPlacement(0, G4ThreeVector(0,0, z_world), PEEK_mother_log, "PEEK_Mother_Phys", WorldLogVol, false, 0, true);
 
 // --- 5. Region Assignment ---
@@ -1280,19 +1273,11 @@ InnerRegion->AddRootLogicalVolume(cone_log);
 InnerRegion->AddRootLogicalVolume(bevel_log);
 InnerRegion->AddRootLogicalVolume(collar_log);
 
-
-
 // ----------------------------------------------------------------------------------
 // -------------------- Niobium Screen Assembly (Mother Volume) --------------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Assembly Parameters ---
-
-G4double nbTube1_height = 24.00 * mm;
-G4double nb_mother_Rout = 54.48 * mm; // Maximum radius of the assembly
-G4double flare_height = 3.98 * mm;
-// Increased mother height to ensure all niobium segments fit inside
-G4double nb_mother_H    = 220.0 * mm; // was 179.85 mm
 
 // Mother Volume Solid
 G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
@@ -1306,14 +1291,6 @@ G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid,
 
 // --- 2. Piece 1: Niobium Tube ---
 // Positioned at the bottom of the mother volume
-G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
-
-// --- Geometry Parameters ---
-
-G4double nbTube1_R_in = 10.00 * mm;
-G4double nbTube1_R_out = 10.50 * mm;
-// nbTube1_z_center is unused; world placement uses literal -104.4 mm below
-
 
 G4Tubs* nbTube1_solid = new G4Tubs("Nb_Screen_1_Solid",
                                    nbTube1_R_in, nbTube1_R_out,
@@ -1327,10 +1304,6 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube1_rel_z),
                   nb_mother_log, false, 0, true);
 
 // --- 3. Piece 2: Flared Ring ---
-G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
-
-// --- 1. Geometry Parameters ---
-// flare_height already defined above; flare_z_center was unused and removed
 
 // Z-planes relative to the center of the solid
 const G4int numZPlanesFlare = 3;
@@ -1356,8 +1329,6 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z),
                   nb_mother_log, false, 0, true);
 
 // --- 4. Assembly Placement in World ---
-G4double nb_assembly_z_world = -104.4 * mm + (nb_mother_H/2.0 - nbTube1_height/2.0);
-
 new G4PVPlacement(0, G4ThreeVector(0, 0, nb_assembly_z_world), 
                   nb_mother_log, "Nb_Assembly_Phys", 
                   WorldLogVol, false, 0, true);
@@ -1369,21 +1340,6 @@ InnerRegion->AddRootLogicalVolume(flare_log);
 // ----------------------------------------------------------------------------------
 // -------------------- Define Funnel Shield (Polycone) -----------------------------
 // ----------------------------------------------------------------------------------
-
-// Dimensions 
-G4double funnel_Rin  = 14.13 * mm;
-G4double funnel_Rout = 46.96 * mm;
-G4double funnel_H    = 2.87 * mm;
-G4double funnel_t    = 0.50 * mm;
-
-// Slope calculation for intermediate radii
-G4double m_funnel = (funnel_Rout - funnel_Rin) / (funnel_H - funnel_t);
-
-// Z positions relative to the center of the solid
-G4double z_p0 = -funnel_H/2.0;
-G4double z_p1 = -funnel_H/2.0 + funnel_t;
-G4double z_p2 =  funnel_H/2.0 - funnel_t;
-G4double z_p3 =  funnel_H/2.0;
 
 const G4int nZ_funnel = 4;
 G4double zFunnel[nZ_funnel] = {z_p0, z_p1, z_p2, z_p3};
@@ -1412,8 +1368,6 @@ G4Polycone* funnel_solid = new G4Polycone("Funnel_Solid",
 G4LogicalVolume* funnel_log = new G4LogicalVolume(funnel_solid, Nb, "Funnel_Log");
 
 // Placement: Sits on top of the flared ring 
-G4double funnel_z_center = flare_rel_z + flare_height/2.0 + funnel_H/2.0;
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, funnel_z_center), 
                   funnel_log, 
@@ -1429,13 +1383,7 @@ InnerRegion->AddRootLogicalVolume(funnel_log);
 // ----------------------------------------------------------------------------------
 // -------------------- Define Outer Flanged Ring (Polycone) ------------------------
 // ----------------------------------------------------------------------------------
-
-G4double joint_HTotal = 4.25 * mm;
-G4double joint_HBase  = 0.50 * mm;
-G4double joint_Rin_bot = 47.00 * mm;
-G4double joint_Rin_top = 51.48 * mm;
-G4double joint_Rout_top = 52.62 * mm;
-G4double joint_thick = joint_Rout_top - joint_Rin_top; // 1.14 mm
+ // 1.14 mm
 
 const G4int nZ_joint = 3;
 G4double zJoint[nZ_joint] = {
@@ -1459,7 +1407,8 @@ G4Polycone* joint_solid = new G4Polycone("JointRing_Solid",
 G4LogicalVolume* joint_log = new G4LogicalVolume(joint_solid, Nb, "JointRing_Log");
 
 // Posizionamento sopra lo scudo a imbuto
-G4double joint_z_center = funnel_z_center + funnel_H/2.0 + joint_HTotal/2.0;
+
+
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, joint_z_center), 
@@ -1475,13 +1424,6 @@ InnerRegion->AddRootLogicalVolume(joint_log);
 // ----------------------------------------------------------------------------------
 // -------------------- Define Upper Flanged Ring (Polycone) ------------------------
 // ----------------------------------------------------------------------------------
-
-G4double upperJoint_HTotal = 4.52 * mm; //
-G4double upperJoint_Rin_bot = 51.52 * mm; //
-G4double upperJoint_Rout_bot = 52.66 * mm; //
-G4double upperJoint_Rout_top = 54.52 * mm; //
-G4double upperJoint_thick = upperJoint_Rout_bot - upperJoint_Rin_bot; // 1.14 mm
-G4double upperJoint_Rin_top = upperJoint_Rout_top - upperJoint_thick; // 53.38 mm
 
 const G4int nZ_upperJoint = 2;
 G4double zUpperJoint[nZ_upperJoint] = {
@@ -1502,8 +1444,6 @@ G4Polycone* upperJoint_solid = new G4Polycone("UpperJointRing_Solid",
 G4LogicalVolume* upperJoint_log = new G4LogicalVolume(upperJoint_solid, Nb, "UpperJointRing_Log");
 
 // Posizionamento 
-G4double upperJoint_z_center = joint_z_center + joint_HTotal/2.0 + upperJoint_HTotal/2.0;
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, upperJoint_z_center), 
                   upperJoint_log, 
@@ -1520,9 +1460,6 @@ InnerRegion->AddRootLogicalVolume(upperJoint_log);
 // ----------------------------------------------------------------------------------
 
 // Parametri 
-G4double nbTube_seg_height = 5.58 * mm;
-G4double nbTube_seg_Rin    = 51.50 * mm;
-G4double nbTube_seg_Rout   = 54.52 * mm;
 
 // Creazione del solido cilindrico
 G4Tubs* nbTube_seg_solid = new G4Tubs("NbTube_Seg_Solid",
@@ -1533,8 +1470,6 @@ G4Tubs* nbTube_seg_solid = new G4Tubs("NbTube_Seg_Solid",
 G4LogicalVolume* nbTube_seg_log = new G4LogicalVolume(nbTube_seg_solid, Nb, "NbTube_Seg_Log");
 
 // Posizionamento sopra l'anello svasato precedente (UpperJointRing)
-G4double nbTube_seg_z_center = upperJoint_z_center + upperJoint_HTotal/2.0 + nbTube_seg_height/2.0;
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, nbTube_seg_z_center), 
                   nbTube_seg_log, 
@@ -1549,9 +1484,7 @@ InnerRegion->AddRootLogicalVolume(nbTube_seg_log);
 
 // --- Segment 2 ---
 
-G4double nbTube_seg2_height = 2.00 * mm; 
-G4double nbTube_seg2_Rin    = 51.52 * mm; 
-G4double nbTube_seg2_Rout   = 53.27 * mm; 
+ 
 
 G4Tubs* nbTube_seg2_solid = new G4Tubs("NbTube_Seg2_Solid",
                                        nbTube_seg2_Rin, nbTube_seg2_Rout,
@@ -1561,16 +1494,12 @@ G4Tubs* nbTube_seg2_solid = new G4Tubs("NbTube_Seg2_Solid",
 G4LogicalVolume* nbTube_seg2_log = new G4LogicalVolume(nbTube_seg2_solid, Nb, "NbTube_Seg2_Log");
 
 // Posizionamento sopra il segmento precedente (nbTube_seg)
-G4double nbTube_seg2_z_center = nbTube_seg_z_center + nbTube_seg_height/2.0 + nbTube_seg2_height/2.0;
-
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg2_z_center), 
                   nbTube_seg2_log, "NbTube_Seg2_Phys", 
                   nb_mother_log, false, 0, true);
 
 // --- Segment 3 ---
-G4double nbTube_seg3_height = 5.15 * mm; 
-G4double nbTube_seg3_Rin    = 52.02 * mm; 
-G4double nbTube_seg3_Rout   = 54.52 * mm; 
+ 
 
 G4Tubs* nbTube_seg3_solid = new G4Tubs("NbTube_Seg3_Solid",
                                        nbTube_seg3_Rin, nbTube_seg3_Rout,
@@ -1580,22 +1509,14 @@ G4Tubs* nbTube_seg3_solid = new G4Tubs("NbTube_Seg3_Solid",
 G4LogicalVolume* nbTube_seg3_log = new G4LogicalVolume(nbTube_seg3_solid, Nb, "NbTube_Seg3_Log");
 
 // Posizionamento sopra il segmento appena creato (nbTube_seg2)
-G4double nbTube_seg3_z_center = nbTube_seg2_z_center + nbTube_seg2_height/2.0 + nbTube_seg3_height/2.0;
-
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg3_z_center), 
                   nbTube_seg3_log, "NbTube_Seg3_Phys", 
                   nb_mother_log, false, 0, true);
 
 // Assegnazione alla regione interna
 InnerRegion->AddRootLogicalVolume(nbTube_seg2_log);
-InnerRegion->AddRootLogicalVolume(nbTube_seg3_log);
+InnerRegion->AddRootLogicalVolume(nbTube_seg3_log);// segment 4
 
-
-// segment 4
-
-G4double nbTube_seg4_height = 76.96 * mm; //
-G4double nbTube_seg4_Rin    = 51.52 * mm; //
-G4double nbTube_seg4_Rout   = 52.02 * mm; //
 
 G4Tubs* nbTube_seg4_solid = new G4Tubs("NbTube_Seg4_Solid",
                                        nbTube_seg4_Rin, nbTube_seg4_Rout,
@@ -1605,19 +1526,10 @@ G4Tubs* nbTube_seg4_solid = new G4Tubs("NbTube_Seg4_Solid",
 G4LogicalVolume* nbTube_seg4_log = new G4LogicalVolume(nbTube_seg4_solid, Nb, "NbTube_Seg4_Log");
 
 // Posizionamento sopra il segmento nbTube_seg3
-G4double nbTube_seg4_z_center = nbTube_seg3_z_center + nbTube_seg3_height/2.0 + nbTube_seg4_height/2.0;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg4_z_center), 
                   nbTube_seg4_log, "NbTube_Seg4_Phys", 
-                  nb_mother_log, false, 0, true);
-
-
-// --- 2. Second Flared Ring ---
-G4double flare2_height = 4.05 * mm; // 
-G4double flare2_Rin_bot = 51.52 * mm; //
-G4double flare2_Rout_bot = 52.02 * mm; //
-G4double flare2_Rin_top = 49.50 * mm; //
-G4double flare2_Rout_top = 50.24 * mm; //
+                  nb_mother_log, false, 0, true);// --- 2. Second Flared Ring ---
 
 const G4int nZ_flare2 = 2;
 G4double zFlare2[nZ_flare2] = {-flare2_height/2.0, flare2_height/2.0};
@@ -1632,8 +1544,6 @@ G4Polycone* flare2_solid = new G4Polycone("FlaredRing2_Solid",
 G4LogicalVolume* flare2_log = new G4LogicalVolume(flare2_solid, Nb, "FlaredRing2_Log");
 
 // Posizionamento sopra il tubo appena creato (nbTube_seg4)
-G4double flare2_z_center = nbTube_seg4_z_center + nbTube_seg4_height/2.0 + flare2_height/2.0;
-
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare2_z_center), 
                   flare2_log, "FlaredRing2_Phys", 
                   nb_mother_log, false, 0, true);
@@ -1643,12 +1553,6 @@ InnerRegion->AddRootLogicalVolume(nbTube_seg4_log);
 InnerRegion->AddRootLogicalVolume(flare2_log);
 
 // segment 5
-
-G4double flare3_height   = 6.65 * mm;  //
-G4double flare3_Rin_bot  = 49.50 * mm; //
-G4double flare3_Rout_bot = 50.24 * mm; //
-G4double flare3_Rin_top  = 42.25 * mm; //
-G4double flare3_Rout_top = 42.99 * mm; //
 
 const G4int nZ_flare3 = 2;
 G4double zFlare3[nZ_flare3]    = {-flare3_height/2.0, flare3_height/2.0};
@@ -1663,19 +1567,12 @@ G4Polycone* flare3_solid = new G4Polycone("FlaredRing3_Solid",
 G4LogicalVolume* flare3_log = new G4LogicalVolume(flare3_solid, Nb, "FlaredRing3_Log");
 
 // Posizionamento sopra flare2
-G4double flare3_z_center = flare2_z_center + flare2_height/2.0 + flare3_height/2.0;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare3_z_center), 
                   flare3_log, "FlaredRing3_Phys", 
-                  nb_mother_log, false, 0, true);
+                  nb_mother_log, false, 0, true);// --- 2. Beveled Closing Disk  ---
 
-
-// --- 2. Beveled Closing Disk  ---
-G4double cap_height   = 1.00 * mm;  //
-G4double cap_Rin      = 13.67 * mm; //
-G4double cap_Rout_bot = 42.99 * mm; //
-G4double cap_Rout_top = 41.90 * mm; //
-
+ 
 const G4int nZ_cap = 2;
 G4double zCap[nZ_cap]    = {-cap_height/2.0, cap_height/2.0};
 G4double rInCap[nZ_cap]  = {cap_Rin, cap_Rin};
@@ -1689,7 +1586,6 @@ G4Polycone* cap_solid = new G4Polycone("ClosingDisk_Solid",
 G4LogicalVolume* cap_log = new G4LogicalVolume(cap_solid, Nb, "ClosingDisk_Log");
 
 // Posizionamento sopra flare3
-G4double cap_z_center = flare3_z_center + flare3_height/2.0 + cap_height/2.0;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, cap_z_center), 
                   cap_log, "ClosingDisk_Phys", 
@@ -1704,15 +1600,6 @@ InnerRegion->AddRootLogicalVolume(cap_log);
 // ----------------------------------------------------------------------------------
 
 // segment 6: Triple Layer (Niobium + Gold + PEEK)
-G4double triple_H = 39.00 * mm;
-G4double nb_Rin_bot = 14.05 * mm;
-G4double nb_Rout_bot = 14.40 * mm;
-G4double nb_Rin_top = 18.98 * mm;
-G4double nb_Rout_top = 19.31 * mm;
-
-G4double au_thickness = 0.01 * mm;   // 10 um
-G4double peek_thickness = 0.25 * mm; // 250 um
-
 G4double zPlanes_triple[2] = {-triple_H/2.0, triple_H/2.0};
 
 // --- 1. Niobium Shell (Esterno) ---
@@ -1735,7 +1622,6 @@ G4LogicalVolume* peek_triple_log = new G4LogicalVolume(peek_triple_solid, peek, 
 
 // --- Posizionamento ---
 // Sopra il disco di chiusura (ClosingDisk_Phys)
-G4double triple_z_center = cap_z_center + cap_height/2.0 + triple_H/2.0;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), nb_triple_log, "Nb_Triple_Phys", nb_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), au_triple_log, "Au_Triple_Phys", nb_mother_log, false, 0, true);
@@ -1748,11 +1634,6 @@ InnerRegion->AddRootLogicalVolume(peek_triple_log);
 
 // last segment
 
-// Parametri 
-G4double lastNbTube_H    = 5.00 * mm;  //
-G4double lastNbTube_Rin  = 19.35 * mm; //
-G4double lastNbTube_Rout = 26.85 * mm; //
-
 // Creazione del solido
 G4Tubs* lastNbTube_solid = new G4Tubs("LastNbTube_Solid",
                                       lastNbTube_Rin, lastNbTube_Rout,
@@ -1762,8 +1643,6 @@ G4Tubs* lastNbTube_solid = new G4Tubs("LastNbTube_Solid",
 G4LogicalVolume* lastNbTube_log = new G4LogicalVolume(lastNbTube_solid, Nb, "LastNbTube_Log");
 
 // Posizionamento sopra il segmento a triplo strato (triple_triple)
-G4double lastNbTube_z_center = triple_z_center + triple_H/2.0 + lastNbTube_H/2.0;
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, lastNbTube_z_center), 
                   lastNbTube_log, 
@@ -1780,12 +1659,6 @@ InnerRegion->AddRootLogicalVolume(lastNbTube_log);
 // -------------------- Niobium Triangular Supports (Fins) -------------------------
 // ----------------------------------------------------------------------------------
 
-// Dimensioni
-G4double fin_base   = 24.43 * mm; //
-G4double fin_height = 22.48 * mm; //
-G4double fin_thick  = 1.50 * mm;  //
-G4double fin_dist   = 17.34 * mm; //
-
 // 1. Definizione del profilo 2D (Triangolo rettangolo nel piano XY)
 std::vector<G4TwoVector> finVertices;
 finVertices.push_back(G4TwoVector(0, 0));
@@ -1801,12 +1674,8 @@ G4ExtrudedSolid* fin_solid = new G4ExtrudedSolid("Nb_Fin_Solid", finVertices, fi
 G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
 
 // 3. Posizionamento delle 4 alette
-// Calcolo posizione Z di base
-G4double fin_z_base = cap_z_center + (cap_height * 0.5); 
 
-for (G4int i = 0; i < 4; i++) {
-    G4double angle = i * 90.0 * deg;
-    
+for (G4int i = 0; i < 4; i++) {    
     // 1. Definiamo la rotazione partendo da zero ad ogni ciclo
     G4RotationMatrix rot; 
     rot.rotateX(90.0 * deg); // Alza la pinna nel piano XZ
@@ -1828,21 +1697,10 @@ for (G4int i = 0; i < 4; i++) {
 // Assegnazione alla regione
 InnerRegion->AddRootLogicalVolume(fin_log);
 
-
-
-
-
-
-
-
-
-
-
-
-
 //------------------------------------------------------------------------------------------------------
 //--------------------------  Sensitive Detectors  -------------------------------------------------
 //------------------------------------------------------------------------------------------------------
+
 // Get the pointer to the sensitive detector manager.
 G4SDManager* SDman = G4SDManager::GetSDMpointer();
 
@@ -1853,10 +1711,7 @@ SDman->AddNewDetector(aTESSD);
 // Set the sensitive detector for pixel volumes
 Bi_log->SetSensitiveDetector(aTESSD);
 Au1_log->SetSensitiveDetector(aTESSD);
-Au2_log->SetSensitiveDetector(aTESSD);
-
-
-// Create ACD sensitive detector.
+Au2_log->SetSensitiveDetector(aTESSD);// Create ACD sensitive detector.
 G4VSensitiveDetector* ACDarraySD = new ACDSD("ACDSD");
 SDman->AddNewDetector(ACDarraySD);
 ACDpxl_log->SetSensitiveDetector(ACDarraySD);
@@ -1890,9 +1745,6 @@ VisAtt = new G4VisAttributes(G4Colour(1.0, 1.0, 0.0)); // yellow
 Au1_log->SetVisAttributes(VisAtt);
 Au2_log->SetVisAttributes(VisAtt);
 Au_log->SetVisAttributes(VisAtt);*/
-
-
-
 //------------------------------------------------------------------------------------------------------
   //---------------------    regions assignment: closer to the detector, lower the Ecut     --------------
   //------------------------------------------------------------------------------------------------------
@@ -1905,10 +1757,7 @@ Au_log->SetVisAttributes(VisAtt);*/
 
     IntermediateRegion->AddRootLogicalVolume(inACDpxl_log);
     
-//    ExternalRegion->AddRootLogicalVolume(logicVG3_pz2_Solid);
-
-
-   ColorizeByMaterial();
+//    ExternalRegion->AddRootLogicalVolume(logicVG3_pz2_Solid);   ColorizeByMaterial();
    PrintLogicalVolumesAndRegions();
 
   return WorldVol_phys;
