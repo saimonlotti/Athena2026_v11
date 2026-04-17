@@ -1207,7 +1207,7 @@ IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 
 
 // ----------------------------------------------------------------------------------
-// -------------------- Define PEEKlowShield Solid using Boolean Ops ----------------------
+// -------------------- Define PEEKlowShield Solid  ----------------------
 // ----------------------------------------------------------------------------------
 
 G4double eps = 0.01 * mm; // Small epsilon to avoid co-planar surfaces
@@ -1232,55 +1232,52 @@ G4double collar_Rin = 13.00 * mm;
 G4double collar_height = 2.19 * mm;
 G4Tubs* top_collar = new G4Tubs("TopCollar", collar_Rin, collar_Rout, collar_height/2., 0, 360*deg);
 
-// --- 1. Define the Conical subtraction (Blue Solid) ---
-G4double subtraction_R_bot = 42.77 * mm; //
-G4double subtraction_R_top = 13.00 * mm; //
-G4double subtraction_H     = 6.50 * mm; //
 
-// G4Cons: name, pRmin1, pRmax1, pRmin2, pRmax2, pDz, pSPhi, pDPhi
-G4Cons* central_subtraction_conical = new G4Cons("Centralsubtraction_Conical",
-                                          0.0, subtraction_R_bot, // Bottom surface
-                                          0.0, subtraction_R_top, // Top surface
-                                        (subtraction_H + eps) / 2.0, // Taller by eps
-                                          0.0 * deg, 360.0 * deg);
+// --- 1. The Subtraction Solid (Conical Hole) ---
+G4double sub_R_bot = 42.77 * mm; 
+G4double sub_R_top = 13.00 * mm; 
+G4double sub_H     = 6.50 * mm; 
 
+G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
 
-// --- 2. Boolean Operations ---
+// --- 2. Base Plate (Subtracted) ---
+G4double base_thick = 2.00 * mm;
+G4Tubs* base_raw = new G4Tubs("BaseRaw", 38.28*mm, 49.00*mm, base_thick/2., 0, 360*deg);
+// Offset: center of base (1.0) to center of hole (3.25)
+G4double off_base = (sub_H * 0.5) - (base_thick * 0.5); 
+G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole_for_sub, 0, G4ThreeVector(0,0, -off_base));
+G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
 
-// Union 1: Base + Cone
-// Offset: center of base (1.0) to center of cone (2.0 + 1.655) = 2.655 mm
-G4UnionSolid* union_1 = new G4UnionSolid("Base+Cone", base_disk, cone_part, 0, G4ThreeVector(0, 0, 2.655*mm));
+// --- 3. Conical Section (Subtracted) ---
+G4double cone_H = 3.31 * mm; 
+G4Cons* cone_raw = new G4Cons("ConeRaw", 0, 38.28*mm, 0, 17.68*mm, cone_H/2., 0, 360*deg);
+// Offset: center of cone (2.0 + 1.655 = 3.655) to center of hole (3.25) -> 3.25 - 3.655 = -0.405
+G4double off_cone = -0.405 * mm;
+G4SubtractionSolid* cone_sub = new G4SubtractionSolid("Cone_Sub", cone_raw, hole_for_sub, 0, G4ThreeVector(0,0, off_cone));
+G4LogicalVolume* cone_log = new G4LogicalVolume(cone_sub, tmp, "Cone_Log");
 
-// Union 2: (Base+Cone) + Top Collar
-// Offset: center of base (1.0) to center of collar (5.31 + 1.095) = 5.405 mm
-G4UnionSolid* grey_parts = new G4UnionSolid("GreyParts", union_1, top_collar, 0, G4ThreeVector(0, 0, 5.405*mm));
+// --- 4. Top Collar (Subtracted) ---
+G4double collar_H = 2.19 * mm;
+G4Tubs* collar_raw = new G4Tubs("CollarRaw", 13.00*mm, 14.00*mm, collar_H/2., 0, 360*deg);
+// Offset: center of collar (5.31 + 1.095 = 6.405) to center of hole (3.25) -> 3.25 - 6.405 = -3.155
+G4double off_collar = -3.155 * mm;
+G4SubtractionSolid* collar_sub = new G4SubtractionSolid("Collar_Sub", collar_raw, hole_for_sub, 0, G4ThreeVector(0,0, off_collar));
+G4LogicalVolume* collar_log = new G4LogicalVolume(collar_sub, tmp, "Collar_Log");
 
-// Subtraction: GreyParts - BlueHole
-// Offset: center of base (1.0) to center of total height (3.75) = 2.75 mm
-G4double z_offset_sub = ((subtraction_H) * 0.5) - (base_thick * 0.5) - (eps * 0.5);
-G4SubtractionSolid* final_PEEKlowShield_solid = new G4SubtractionSolid("PEEKlowShield_Solid", 
-                                                                  grey_parts, 
-                                                                  central_subtraction_conical, 
-                                                                  0, 
-                                                                  G4ThreeVector(0, 0, z_offset_sub));
+// --- 5. Placements in World ---
+// PEEKlowShield_z_pos is the base reference (center of the 2mm disk)
+G4double z_base = PEEKlowShield_z_pos; 
+G4double z_cone = z_base + (base_thick * 0.5) + (cone_H * 0.5);
+G4double z_collar = z_cone + (cone_H * 0.5) + (collar_H * 0.5);
 
-// --- 3. Logical Volume and Placement ---
-G4LogicalVolume* PEEKlowShield_log = new G4LogicalVolume(final_PEEKlowShield_solid, tmp, "PEEKlowShield_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0, z_base),   base_log,   "PEEK_Base_Phys",   WorldLogVol, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, z_cone),   cone_log,   "PEEK_Cone_Phys",   WorldLogVol, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, z_collar), collar_log, "PEEK_Collar_Phys", WorldLogVol, false, 0, true);
 
-// Placement resting on the HexPlate created before
-G4double PEEKlowShield_z_pos = hexPlate_z_center + (hexPlate_height * 0.5) + (base_thick * 0.5);
-
-new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, PEEKlowShield_z_pos), 
-                  PEEKlowShield_log, 
-                  "PEEKlowShield_Phys", 
-                  WorldLogVol, 
-                  false, 
-                  0, 
-                  true); // Overlap check ENABLED
-
-InnerRegion->AddRootLogicalVolume(PEEKlowShield_log);
-
+// --- 6. Region Assignment ---
+InnerRegion->AddRootLogicalVolume(base_log);
+InnerRegion->AddRootLogicalVolume(cone_log);
+InnerRegion->AddRootLogicalVolume(collar_log);
 
 
 
