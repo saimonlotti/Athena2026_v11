@@ -336,6 +336,7 @@ G4Material* cryophy = new G4Material("Cryophy", 8.72*g/cm3, 3);
 cryophy->AddElement(elNi, 81.0*perCent);
 cryophy->AddElement(elMo, 5.0*perCent);
 cryophy->AddElement(elFe, 14.0*perCent);
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////// regions declaration /////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -529,7 +530,21 @@ cryophy->AddElement(elFe, 14.0*perCent);
     WorldLogVol = new G4LogicalVolume(WorldVol_box, G4_Galactic,"WorldVol",0,0,0);
     WorldVol_phys = new G4PVPlacement(0,G4ThreeVector(),WorldLogVol,"WorldVol",0,false,0);
 
-  //------------------ Detector parameterisation ----------------------------------------
+// --- 1. Assembly Parameters ---
+
+// Mother Volume Solid
+G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
+                                      0.0, nb_mother_Rout, 
+                                      nb_mother_H/2.0, 
+                                      0.0*deg, 360.0*deg);
+
+G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid, 
+                                                     G4_Galactic, 
+                                                     "Nb_Assembly_Log");
+
+
+
+    //------------------ Detector parameterisation ----------------------------------------
 
     G4int numSide=6;
     G4int numZPlanes=2;
@@ -1275,18 +1290,6 @@ InnerRegion->AddRootLogicalVolume(collar_log);
 // ----------------------------------------------------------------------------------
 // -------------------- Niobium Screen Assembly (Mother Volume) --------------------
 // ----------------------------------------------------------------------------------
-
-// --- 1. Assembly Parameters ---
-
-// Mother Volume Solid
-G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
-                                      0.0, nb_mother_Rout, 
-                                      nb_mother_H/2.0, 
-                                      0.0*deg, 360.0*deg);
-
-G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid, 
-                                                     G4_Galactic, 
-                                                     "Nb_Assembly_Log");
 
 // --- 2. Piece 1: Niobium Tube ---
 // Positioned at the bottom of the mother volume
