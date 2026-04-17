@@ -1228,7 +1228,7 @@ G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid,
 // --- 2. base disk  ---
 G4double sub_R_bot = 42.77 * mm; 
 G4double sub_R_top = 33.83 * mm; 
-G4double sub_H     = 2 * mm; 
+G4double sub_H     = 2 * mm + eps; 
 G4Cons* hole_for_sub_base = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
 
 // Base Plate
