@@ -39,6 +39,7 @@
 #include "G4ThreeVector.hh"
 #include "G4Transform3D.hh"
 #include "G4SubtractionSolid.hh"
+#include "G4UnionSolid.hh"
 #include "G4RotationMatrix.hh"
 #include "G4PVReplica.hh"
 #include "G4ExtrudedSolid.hh"
@@ -1122,44 +1123,44 @@ IntermediateRegion->AddRootLogicalVolume(extRing_log);
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment for the support Ring ---
-G4double V_true_extRing = 40384.998 * mm3; //
-G4double V_simp_extRing = 98687.845 * mm3; //
-G4double density_extRing_base = tmp->GetDensity(); 
-G4double density_extRing_adj = density_extRing_base * (V_true_extRing / V_simp_extRing);
+G4double V_true_supRing = 40384.998 * mm3; //
+G4double V_simp_supRing = 98687.845 * mm3; //
+G4double density_supRing_base = tmp->GetDensity(); 
+G4double density_supRing_adj = density_supRing_base * (V_true_supRing / V_simp_supRing);
 
-G4Material* tmp_extRing = new G4Material("tmp_extRing", density_extRing_adj, 1);
-tmp_extRing->AddElement(elAl, 100*perCent);
+G4Material* tmp_supRing = new G4Material("tmp_supRing", density_supRing_adj, 1);
+tmp_supRing->AddElement(elAl, 100*perCent);
 
 // --- 2. Geometry Parameters ---
-G4double extRing_z_center = -36.70667 * mm; // Specified Z center
-G4double extRing_height   = 62.70 * mm;     //
-G4double extRing_R_in     = 33.50 * mm;     //
-G4double extRing_thick    = 6.79 * mm;      //
-G4double extRing_R_out    = extRing_R_in + extRing_thick;
+G4double supRing_z_center = -36.70667 * mm; // Specified Z center
+G4double supRing_height   = 62.70 * mm;     //
+G4double supRing_R_in     = 33.50 * mm;     //
+G4double supRing_thick    = 6.79 * mm;      //
+G4double supRing_R_out    = supRing_R_in + supRing_thick;
 
 // --- 3. Solid and Logical Volume ---
 // G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
-G4Tubs* extRing_solid = new G4Tubs("ExternalRing_Solid",
-                                   extRing_R_in,
-                                   extRing_R_out,
-                                   extRing_height / 2.0,
+G4Tubs* supRing_solid = new G4Tubs("supernalRing_Solid",
+                                   supRing_R_in,
+                                   supRing_R_out,
+                                   supRing_height / 2.0,
                                    0.0 * deg,
                                    360.0 * deg);
 
-G4LogicalVolume* extRing_log = new G4LogicalVolume(extRing_solid, tmp_extRing, "ExternalRing_Log");
+G4LogicalVolume* supRing_log = new G4LogicalVolume(supRing_solid, tmp_supRing, "SupportRing_Log");
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, extRing_z_center), 
-                  extRing_log, 
-                  "ExternalRing_Phys", 
+                  G4ThreeVector(0, 0, supRing_z_center), 
+                  supRing_log, 
+                  "SupportRing_Phys", 
                   WorldLogVol, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
 
 // --- 5. Region Assignment ---
-IntermediateRegion->AddRootLogicalVolume(extRing_log);
+IntermediateRegion->AddRootLogicalVolume(supRing_log);
 
 
 // ----------------------------------------------------------------------------------
@@ -1251,7 +1252,7 @@ IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 
 
 // ----------------------------------------------------------------------------------
-// -------------------- Define PEEKlowwhield Solid using Boolean Ops ----------------------
+// -------------------- Define PEEKlowShield Solid using Boolean Ops ----------------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Constituent Solids ---
@@ -1297,29 +1298,29 @@ G4UnionSolid* grey_parts = new G4UnionSolid("GreyParts", union_1, top_collar, 0,
 
 // Final Subtraction: GreyParts - BlueHole
 // Offset: center of base (1.0) to center of total height (3.75) = 2.75 mm
-G4double z_offset_sub = (hole_H * 0.5) - (base_thick * 0.5);
-G4SubtractionSolid* final_PEEKlowwhield_solid = new G4SubtractionSolid("PEEKlowwhield_Solid", 
+G4double z_offset_sub = (subtraction_H * 0.5) - (base_thick * 0.5);
+G4SubtractionSolid* final_PEEKlowShield_solid = new G4SubtractionSolid("PEEKlowShield_Solid", 
                                                                   grey_parts, 
                                                                   central_subtraction_conical, 
                                                                   0, 
                                                                   G4ThreeVector(0, 0, z_offset_sub));
 
 // --- 3. Logical Volume and Placement ---
-G4LogicalVolume* PEEKlowwhield_log = new G4LogicalVolume(final_PEEKlowwhield_solid, tmp, "PEEKlowwhield_Log");
+G4LogicalVolume* PEEKlowShield_log = new G4LogicalVolume(final_PEEKlowShield_solid, tmp, "PEEKlowShield_Log");
 
 // Placement resting on the HexPlate created before
-G4double PEEKlowwhield_z_pos = hexPlate_z_center + (hexPlate_height * 0.5) + (base_thick * 0.5);
+G4double PEEKlowShield_z_pos = hexPlate_z_center + (hexPlate_height * 0.5) + (base_thick * 0.5);
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, PEEKlowwhield_z_pos), 
-                  PEEKlowwhield_log, 
-                  "PEEKlowwhield_Phys", 
+                  G4ThreeVector(0, 0, PEEKlowShield_z_pos), 
+                  PEEKlowShield_log, 
+                  "PEEKlowShield_Phys", 
                   WorldLogVol, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
 
-InternalRegion->AddRootLogicalVolume(PEEKlowwhield_log);
+InnerRegion->AddRootLogicalVolume(PEEKlowShield_log);
 
 
 
