@@ -1072,7 +1072,7 @@ IntermediateRegion->AddRootLogicalVolume(ring_log);
 
 
 // ----------------------------------------------------------------------------------
-// ---------------- Define External Ring with Density Adjustment --------------------
+// ---------------- Define External Ring with Density Adjustment (very simplified) --------------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment for the External Ring ---
@@ -1114,6 +1114,232 @@ new G4PVPlacement(0,
 
 // --- 5. Region Assignment ---
 IntermediateRegion->AddRootLogicalVolume(extRing_log);
+
+
+
+// ----------------------------------------------------------------------------------
+// ---------------- Define Support Ring with Density Adjustment --------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Material definition with density adjustment for the support Ring ---
+G4double V_true_extRing = 40384.998 * mm3; //
+G4double V_simp_extRing = 98687.845 * mm3; //
+G4double density_extRing_base = tmp->GetDensity(); 
+G4double density_extRing_adj = density_extRing_base * (V_true_extRing / V_simp_extRing);
+
+G4Material* tmp_extRing = new G4Material("tmp_extRing", density_extRing_adj, 1);
+tmp_extRing->AddElement(elAl, 100*perCent);
+
+// --- 2. Geometry Parameters ---
+G4double extRing_z_center = -36.70667 * mm; // Specified Z center
+G4double extRing_height   = 62.70 * mm;     //
+G4double extRing_R_in     = 33.50 * mm;     //
+G4double extRing_thick    = 6.79 * mm;      //
+G4double extRing_R_out    = extRing_R_in + extRing_thick;
+
+// --- 3. Solid and Logical Volume ---
+// G4Tubs: name, inner radius, outer radius, half-z, start angle, spanning angle
+G4Tubs* extRing_solid = new G4Tubs("ExternalRing_Solid",
+                                   extRing_R_in,
+                                   extRing_R_out,
+                                   extRing_height / 2.0,
+                                   0.0 * deg,
+                                   360.0 * deg);
+
+G4LogicalVolume* extRing_log = new G4LogicalVolume(extRing_solid, tmp_extRing, "ExternalRing_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, extRing_z_center), 
+                  extRing_log, 
+                  "ExternalRing_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// --- 5. Region Assignment ---
+IntermediateRegion->AddRootLogicalVolume(extRing_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define Intermediate Ring ------------------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Geometry Parameters (G4Tubs) ---
+ 
+G4double intRing_height   = 6.10 * mm;   // Height 
+G4double intRing_R_in     = 29.10 * mm;  // Inner radius 
+G4double intRing_thick    = 4.40 * mm;   // Radial thickness
+G4double intRing_R_out    = intRing_R_in + intRing_thick;
+
+G4double intRing_z_center = extRing_z_center + extRing_height * 0.5 - intRing_height * 0.5;
+
+// --- 3. Solid and Logical Volume ---
+G4Tubs* intRing_solid = new G4Tubs("IntermediateRing_Solid",
+                                   intRing_R_in,
+                                   intRing_R_out,
+                                   intRing_height / 2.0,
+                                   0.0 * deg,
+                                   360.0 * deg);
+
+G4LogicalVolume* intRing_log = new G4LogicalVolume(intRing_solid, tmp_intRing, "IntermediateRing_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, intRing_z_center), 
+                  intRing_log, 
+                  "IntermediateRing_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// --- 5. Region Assignment ---
+IntermediateRegion->AddRootLogicalVolume(intRing_log);
+
+
+// ----------------------------------------------------------------------------------
+// ---------------- Define Hexagonal Plate with Density Adjustment ------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Material definition with density adjustment ---
+G4double V_true_hexPlate = 9794.5468 * mm3; //
+G4double V_simp_hexPlate = 19692.9638 * mm3; //
+G4double density_hexPlate_base = tmp->GetDensity(); 
+G4double density_hexPlate_adj = density_hexPlate_base * (V_true_hexPlate / V_simp_hexPlate);
+
+G4Material* tmp_hexPlate = new G4Material("tmp_hexPlate", density_hexPlate_adj, 1);
+tmp_hexPlate->AddElement(elAl, 100*perCent);
+
+// --- 2. Geometry Parameters (G4Polyhedra) ---
+G4double hexPlate_height = 3.70 * mm; //
+G4double hexPlate_apo_in = 16.77 * mm; //
+G4double hexPlate_thick  = 25.86 * mm; //
+G4double hexPlate_apo_out = hexPlate_apo_in + hexPlate_thick;
+
+// Calculate Z position to rest on top of Intermediate Ring
+G4double hexPlate_z_center = intRing_z_center + (intRing_height * 0.5) + (hexPlate_height * 0.5);
+
+G4double zPlanes_hexPlate[2] = {-hexPlate_height * 0.5, hexPlate_height * 0.5};
+G4double rInner_hexPlate[2]  = {hexPlate_apo_in, hexPlate_apo_in};
+G4double rOuter_hexPlate[2]  = {hexPlate_apo_out, hexPlate_apo_out};
+
+// --- 3. Solid and Logical Volume ---
+G4Polyhedra* hexPlate_solid = new G4Polyhedra("HexPlate_Solid",
+                                              0*deg, 360*deg,
+                                              6,              // 6 sides
+                                              2,              // 2 Z-planes
+                                              zPlanes_hexPlate,
+                                              rInner_hexPlate,
+                                              rOuter_hexPlate);
+
+G4LogicalVolume* hexPlate_log = new G4LogicalVolume(hexPlate_solid, tmp_hexPlate, "HexPlate_Log");
+
+// --- 4. Physical Placement ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, hexPlate_z_center), 
+                  hexPlate_log, 
+                  "HexPlate_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// --- 5. Region Assignment ---
+IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define PEEKlowwhield Solid using Boolean Ops ----------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Constituent Solids ---
+
+// Base Disk
+G4double base_Rout = 49.00 * mm;
+G4double base_thick = 2.00 * mm;
+G4Tubs* base_disk = new G4Tubs("BaseDisk", 0, base_Rout, base_thick/2., 0, 360*deg);
+
+// Conical Section
+G4double cone_Rbot = 38.28 * mm;
+G4double cone_Rtop = 17.68 * mm;
+G4double cone_height = 3.31 * mm; // 5.31 - 2.00
+G4Cons* cone_part = new G4Cons("ConePart", 0, cone_Rbot, 0, cone_Rtop, cone_height/2., 0, 360*deg);
+
+// Top Collar
+G4double collar_Rout = 14.00 * mm;
+G4double collar_height = 2.19 * mm;
+G4Tubs* top_collar = new G4Tubs("TopCollar", 0, collar_Rout, collar_height/2., 0, 360*deg);
+
+// --- 1. Define the Conical subtraction (Blue Solid) ---
+G4double subtraction_R_bot = 42.77 * mm; //
+G4double subtraction_R_top = 13.00 * mm; //
+G4double subtraction_H     = 6.50 * mm; //
+
+// G4Cons: name, pRmin1, pRmax1, pRmin2, pRmax2, pDz, pSPhi, pDPhi
+G4Cons* central_subtraction_conical = new G4Cons("Centralsubtraction_Conical",
+                                          0.0, subtraction_R_bot, // Bottom surface
+                                          0.0, subtraction_R_top, // Top surface
+                                          subtraction_H / 2.0,    // Half-height
+                                          0.0 * deg, 360.0 * deg);
+
+
+// --- 2. Boolean Operations ---
+
+// Union 1: Base + Cone
+// Offset: center of base (1.0) to center of cone (2.0 + 1.655) = 2.655 mm
+G4UnionSolid* union_1 = new G4UnionSolid("Base+Cone", base_disk, cone_part, 0, G4ThreeVector(0, 0, 2.655*mm));
+
+// Union 2: (Base+Cone) + Top Collar
+// Offset: center of base (1.0) to center of collar (5.31 + 1.095) = 5.405 mm
+G4UnionSolid* grey_parts = new G4UnionSolid("GreyParts", union_1, top_collar, 0, G4ThreeVector(0, 0, 5.405*mm));
+
+// Final Subtraction: GreyParts - BlueHole
+// Offset: center of base (1.0) to center of total height (3.75) = 2.75 mm
+G4double z_offset_sub = (hole_H * 0.5) - (base_thick * 0.5);
+G4SubtractionSolid* final_PEEKlowwhield_solid = new G4SubtractionSolid("PEEKlowwhield_Solid", 
+                                                                  grey_parts, 
+                                                                  central_subtraction_conical, 
+                                                                  0, 
+                                                                  G4ThreeVector(0, 0, z_offset_sub));
+
+// --- 3. Logical Volume and Placement ---
+G4LogicalVolume* PEEKlowwhield_log = new G4LogicalVolume(final_PEEKlowwhield_solid, tmp, "PEEKlowwhield_Log");
+
+// Placement resting on the HexPlate created before
+G4double PEEKlowwhield_z_pos = hexPlate_z_center + (hexPlate_height * 0.5) + (base_thick * 0.5);
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, PEEKlowwhield_z_pos), 
+                  PEEKlowwhield_log, 
+                  "PEEKlowwhield_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+InternalRegion->AddRootLogicalVolume(PEEKlowwhield_log);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
