@@ -1239,6 +1239,8 @@ G4SubtractionSolid* base_sub = new G4SubtractionSolid("Base_Sub", base_raw, hole
 G4LogicalVolume* base_log = new G4LogicalVolume(base_sub, tmp, "Base_Log");
 
 
+G4Cons* hole_for_sub = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
+
 // Conical Section
 G4double cone_H = 5.31 * mm; 
 G4Cons* cone_raw = new G4Cons("ConeRaw", 0, 38.28*mm, 0, 14*mm, cone_H/2., 0, 360*deg);
