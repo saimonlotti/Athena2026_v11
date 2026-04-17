@@ -399,7 +399,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double density_ring_adj = density_ring_base * (V_true_ring / V_simp_ring);
     G4double ring_z_center = -20.86 * mm;
     G4double ring_height = 13.35 * mm;
-    G4double ring_R_in = 20.40 * mm;
+    G4double ring_R_in = 21.20 * mm;
     G4double ring_thick = 3.35 * mm;
     G4double ring_R_out = ring_R_in + ring_thick;
     G4double V_true_extRing = 40384.998 * mm3;
@@ -930,7 +930,7 @@ for (G4int i = 0; i < 4; i++) {
     
     // Placement
     new G4PVPlacement(rot,                // Rotation
-                      G4ThreeVector(0,0,0), // Position remains at center
+                      G4ThreeVector(0,0,TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5), // Position remains at center
                       Board_Log,      // Logical volume
                       physName,           // Name
                       WorldLogVol,        // Mother volume
@@ -939,7 +939,9 @@ for (G4int i = 0; i < 4; i++) {
                       true);              // Geometric overlap check ENABLED
 }
 
-InnerRegion->AddRootLogicalVolume(Board_Log);// ----------------------------------------------------------------------------------
+InnerRegion->AddRootLogicalVolume(Board_Log);
+
+// ----------------------------------------------------------------------------------
 // -------------------- Define Top Board Solids (0.52 mm) ---------------------------
 // ----------------------------------------------------------------------------------
 
@@ -1062,14 +1064,13 @@ new G4PVPlacement(0,
                   0, 
                   true); // Overlap check ENABLED
 
-IntermediateRegion->AddRootLogicalVolume(sh2_log);// ----------------------------------------------------------------------------------
+IntermediateRegion->AddRootLogicalVolume(sh2_log);
+
+// ----------------------------------------------------------------------------------
 // -------------------- Define Ring with Density Adjustment -------------------------
 // ----------------------------------------------------------------------------------
 
 // --- 1. Material definition with density adjustment for the Ring ---// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
-
-
-
 G4Material* tmp_ring = new G4Material("tmp_ring", density_ring_adj, 1);
 tmp_ring->AddElement(elAl, 100*perCent);
 
