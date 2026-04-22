@@ -2230,8 +2230,8 @@ outerVertices.push_back(G4TwoVector(100.2 * mm,  127.1 * mm));  // Top-Right
 std::vector<G4TwoVector> holeVertices;
 holeVertices.push_back(G4TwoVector(-78.8 * mm,  67.1 * mm));  // Top-Left
 holeVertices.push_back(G4TwoVector(-101.7 * mm,  4.2 * mm));  // Left
-holeVertices.push_back(G4TwoVector(-47.2 * mm, -90.2 * mm));  // Bottom-Left
 holeVertices.push_back(G4TwoVector(-13.5 * mm, -100.9 * mm)); // Bottom-Right
+holeVertices.push_back(G4TwoVector(47.2 * mm, -90.2 * mm));  // Bottom-Left
 holeVertices.push_back(G4TwoVector( 94.1 * mm,  38.7 * mm));  // Right
 holeVertices.push_back(G4TwoVector( 51.0 * mm,  90.0 * mm));  // Top-Right
 
