@@ -2284,6 +2284,10 @@ IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
 // ----------------------------------------------------------------------------------
 // -------------------- FPA Triangular Frame ---------------------------
 // ----------------------------------------------------------------------------------
+// --- 1. Definizione Materiali ---
+G4double box_ratio = 31468.0375 / 28579.8824; //
+G4Material* tmp_FPABoxMat = new G4Material("tmp_FPABoxMat", Al->GetDensity() * box_ratio, 1);
+tmp_FPABoxMat->AddElement(elAl, 100*perCent);
 
 // 1. Vertici ESTERNI in ordine Antiorario (partendo dal basso-sinistra)
 std::vector<G4TwoVector> triOuter;
