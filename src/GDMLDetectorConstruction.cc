@@ -612,6 +612,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaBase_H    = 22.0 * mm; 
     G4double fpaBase_Rin  = 22.0 * mm; 
     G4double fpaBase_Rout = 140.0 * mm; 
+    G4double fpaBase_z_rel = fpaPlate_z_rel + plateThick/2.0 + fpaBase_H/2.0; // Posizione Z relativa a extMother_log
     G4double triThick = 10.0 * mm; 
     G4double frame_radial_dist = 85.48 * mm; // Distanza dal centro per i telai
     G4double box_radial_dist   = - 99.13 * mm; // Distanza per le scatole
@@ -620,7 +621,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaBaseThick = 4.6 * mm;
     G4double fpaTopThick = 2.0 * mm;
     G4double topHoleRadius = 30.0 * mm;
-    G4double fpaHexBase_z_rel = 91.93 * mm; 
+    G4double fpaHexBase_z_rel = fpaBase_z_rel + fpaBase_H/2.0 + fpaBaseThick/2.0; //Posizione Z relativa a extMother_log
     G4double fpaTop_z_rel = fpaHexBase_z_rel + 197.7 * mm; 
     G4double fpaNeck_H    = 37.7 * mm; //
     G4double fpaNeck_Rin  = 30.0 * mm; //
@@ -2259,7 +2260,7 @@ IntermediateRegion->AddRootLogicalVolume(plate_log);
 
 
 // ----------------------------------------------------------------------------------
-// -------------------- FPA Circular Base Plate (IntermediateRegion) ----------------
+// -------------------- FPA Circular Base Plate ----------------
 // ----------------------------------------------------------------------------------
 
 // 1. Definizione Materiale tmp con densità corretta
@@ -2278,8 +2279,6 @@ G4Tubs* fpaBase_solid = new G4Tubs("FPABasePlate_Solid",
 G4LogicalVolume* fpaBase_log = new G4LogicalVolume(fpaBase_solid, tmp_FPABasePlate, "FPABasePlate_Log");
 
 // 3. Posizionamento: Poggiata sulla piastra irregolare 
-G4double fpaBase_z_rel = fpaPlate_z_rel + plateThick/2.0 + fpaBase_H/2.0; // Posizione Z relativa a extMother_log
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, fpaBase_z_rel), 
                   fpaBase_log, 
@@ -2380,7 +2379,7 @@ IntermediateRegion->AddRootLogicalVolume(fpaBox_log);
 
 
 // ----------------------------------------------------------------------------------
-// -------------------- FPA Hexagonal Base Plate (IntermediateRegion) ---------------
+// -------------------- FPA Hexagonal Base Plate ---------------
 // ----------------------------------------------------------------------------------
 
 // 1. Vertici ESTERNI (Antiorario)
@@ -2431,7 +2430,7 @@ new G4PVPlacement(0,
 IntermediateRegion->AddRootLogicalVolume(fpaHexBase_log);
 
 // ----------------------------------------------------------------------------------
-// -------------------- FPA Top Hexagonal Plate (IntermediateRegion) ----------------
+// -------------------- FPA Top Hexagonal Plate ----------------
 // ----------------------------------------------------------------------------------
 
 // 1. Vertici del poligono esterno (Antiorario - CCW)
