@@ -448,7 +448,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
     G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - nbTube1_height/2.0);
     G4double Nb_Assembly_z_world = 0 * mm;
-    G4double extMother_Z_world = -7.0 * mm; 
+    G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
+    G4double extMother_Z_world = -7.0 * mm + fpa_z_shift; 
     G4double extMother_H    = 254.00 * mm; 
     G4double extMother_Rout = 87.50 * mm; 
     G4double cryoTube1_H    = 33.00 * mm; 
@@ -590,7 +591,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaMother_Rout = 262.50 * mm; 
     G4double z_shift_internal = 159.237 * mm; 
     G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
-    G4double fpa_z_world = -150.0 * mm; // posizione FPA 
+    G4double fpa_z_world = 0.0 * mm; // posizione mother FPA 
     G4double plateThick = 8.0 * mm;
     G4double fpaPlate_z_rel = 60.03 * mm; // Centro a -137.5 rispetto a madre -197.53
 
