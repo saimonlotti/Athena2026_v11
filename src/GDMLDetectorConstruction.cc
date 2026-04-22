@@ -631,7 +631,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaNeck_Rout = 39.0 * mm; //
     G4double fpaNeck_z_rel = fpaTop_z_rel + fpaTopThick/2.0 + fpaNeck_H/2.0;
     G4double shell_halfH = 194.4 / 2.0 * mm;
-
+    G4double shell_z_rel = fpaHexBase_z_rel + fpaBase_H/2.0 + shell_halfH;
 
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
