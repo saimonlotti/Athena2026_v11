@@ -2334,20 +2334,24 @@ G4LogicalVolume* fpaBox_log = new G4LogicalVolume(fpaBox_solid, tmp_FPABoxMat, "
 for (G4int i = 0; i < 3; i++) {
     G4double angle = i * 120.0 * deg;
     
-    // Posizionamento Frame
+    // --- 1. Posizionamento Frame ---
     G4RotationMatrix rotF;
-    rotF.rotateX(90*deg); // Mette in piedi il solido
-    rotF.rotateY(angle + 90*deg);
+    rotF.rotateX(90*deg); // Mette in piedi
+    rotF.rotateZ(angle);  // Ruota verso il settore corretto
+    
     G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
     posF.rotateZ(angle);
     
     new G4PVPlacement(G4Transform3D(rotF, posF), fpaFrame_log, "FPAFrame_Phys", fpaMother_log, false, i, true);
 
-    // Posizionamento Box 
+    // --- 2. Posizionamento Box ---
+    G4double boxAngle = angle + 60*deg; // Le mette esattamente tra i telai
+    
     G4RotationMatrix rotB;
-    rotB.rotateZ(angle + 60*deg); // Offset di 60 gradi rispetto ai telai
+    rotB.rotateZ(boxAngle); 
+    
     G4ThreeVector posB(box_radial_dist, 0, box_z_center);
-    posB.rotateZ(angle + 60*deg);
+    posB.rotateZ(boxAngle);
     
     new G4PVPlacement(G4Transform3D(rotB, posB), fpaBox_log, "FPABox_Phys", fpaMother_log, false, i, true);
 }
