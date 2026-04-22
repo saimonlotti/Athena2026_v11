@@ -638,6 +638,11 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double shell_R2in  = 108.9 * mm; // Raggio interno cima
     G4double shell_R2out = 111.7 * mm; // Raggio esterno cima
 
+
+
+
+
+
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
   //G4LogicalVolume* WorldLogVol = fParser.GetVolume("worldVOL");
@@ -2311,8 +2316,8 @@ G4Cons* shell_cone_solid = new G4Cons("ShellCone_Solid",
 // 3. Creazione della finestra triangolare per la sottrazione
 // Usiamo un trapezio (G4Trd) per simulare la finestra triangolare rastremata
 G4double win_base = 195.7 * mm;
-G4double win_top  = 10.0 * mm; 
-G4double win_H    = (shell_H - 15.4 * mm); 
+G4double win_top  = 1.0 * mm; 
+G4double win_H    = (win_base /2. * pow(3,0.5)); 
 
 G4Trd* window_cut = new G4Trd("Window_Cut", 
                                win_base / 2.0, win_top / 2.0, 
