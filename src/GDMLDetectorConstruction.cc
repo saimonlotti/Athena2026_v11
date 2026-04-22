@@ -551,10 +551,23 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fin_thick = 1.50 * mm;
     G4double fin_dist = 17.34 * mm;
     G4double fin_z_base = cap_z_center + (cap_height * 0.5);
-
-
-
-
+    G4double V_true_ringShield = 125800.54 * mm3; 
+    G4double V_simp_ringShield = 363262.99 * mm3; 
+    G4double ringShield_H    = 48.3 * mm;  //
+    G4double ringShield_Rin  = 53.5 * mm;  //
+    G4double ringShield_Rout = 72.5 * mm;  //
+    G4double supTube_H    = 64.5 * mm;
+    G4double supTube_Rin  = 12.0 * mm;
+    G4double supTube_Rout = 13.3 * mm;
+    G4double flare_bottom_world = nb_assembly_z_world + flare_rel_z - (flare_height * 0.5);
+    G4double contact_Z_rel = flare_bottom_world - extMother_Z_world;
+    G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm;
+    G4double supTube_z_center = contact_Z_rel - (supTube_H * 0.5) - 2.4 *mm;
+    G4double arm_L = 58.2 * mm;
+    G4double arm_W = 14.3 * mm;
+    G4double arm_T = 2.9 * mm; 
+    G4double tube_ratio = 6987.4949 / 6485.116; //
+    G4double arm_ratio = 2593.7789 / 2434.93758; //
 
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
@@ -1962,9 +1975,87 @@ new G4PVPlacement(0,
 // 5. Assegnazione alla Regione Intermedia
 IntermediateRegion->AddRootLogicalVolume(cryoTopTube_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- RingShield  -----------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Definizione Materiale con densità corretta ---
+// Rapporto tra volume reale e semplificato 
+G4double density_ringShield = Al->GetDensity() * (V_true_ringShield / V_simp_ringShield);
+
+G4Material* tmp_RingShield = new G4Material("tmp_RingShield", density_ringShield, 1);
+tmp_RingShield->AddElement(elAl, 100*perCent);
+
+G4Tubs* ringShield_solid = new G4Tubs("RingShield_Solid",
+                                      ringShield_Rin, ringShield_Rout,
+                                      ringShield_H / 2.0,
+                                      0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* ringShield_log = new G4LogicalVolume(ringShield_solid, tmp_RingShield, "RingShield_Log");
+
+// --- 3. Posizionamento ---
+// L'anello è posizionato a 59.4 mm dal fondo dell'assembly di niobio
+// Per calcolare la Z locale in extMother_log, allineiamo i riferimenti:
+G4double nb_bottom_in_extMother = -104.4 * mm - extMother_Z_world; 
+G4double ringShield_z_rel = nb_bottom_in_extMother + 59.4 * mm + ringShield_H / 2.0;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, ringShield_z_rel), 
+                  ringShield_log, 
+                  "RingShield_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// --- 4. Assegnazione Regione ---
+IntermediateRegion->AddRootLogicalVolume(ringShield_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Bottom Support Structure (Tube + 3 Arms) --------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Definizione Materiali (tmp_SupportTube e tmp_SupportArm) ---
+G4Material* tmp_SupportTube = new G4Material("tmp_SupportTube", Al->GetDensity() * tube_ratio, 1);
+tmp_SupportTube->AddElement(elAl, 100*perCent);
+
+G4Material* tmp_SupportArm = new G4Material("tmp_SupportArm", Al->GetDensity() * arm_ratio, 1);
+tmp_SupportArm->AddElement(elAl, 100*perCent);
+
+// --- 2. Central Support Tube ---
+
+G4Tubs* supTube_solid = new G4Tubs("SupportTube_Solid", supTube_Rin, supTube_Rout, 
+                                   supTube_H/2.0, 0*deg, 360*deg);
+G4LogicalVolume* supTube_log = new G4LogicalVolume(supTube_solid, tmp_SupportTube, "SupportTube_Log");
 
 
+new G4PVPlacement(0, G4ThreeVector(0, 0, supTube_z_center), supTube_log, 
+                  "SupportTube_Phys", extMother_log, false, 0, true);
 
+// --- 3. Radial Arms (Fins) ---
+G4Box* arm_solid = new G4Box("SupportArm_Solid", arm_L/2.0, arm_W/2.0, arm_T/2.0);
+G4LogicalVolume* arm_log = new G4LogicalVolume(arm_solid, tmp_SupportArm, "SupportArm_Log");
+
+// Posizionamento dei 3 bracci a 120 gradi
+// Allineati con la sommità del tubo centrale
+for (G4int i = 0; i < 3; i++) {
+    G4double angle = i * 120.0 * deg;
+    
+    G4RotationMatrix rot;
+    rot.rotateZ(angle);
+    
+    // Distanza radiale del centro del braccio: R_out_tubo + L/2
+    G4double arm_dist = supTube_Rout + arm_L/2.0;
+    G4ThreeVector pos(arm_dist, 0, arm_z_center);
+    pos.rotateZ(angle);
+    
+    new G4PVPlacement(G4Transform3D(rot, pos), arm_log, "SupportArm_Phys", 
+                      extMother_log, false, i, true);
+}
+
+// Assegnazione Region
+IntermediateRegion->AddRootLogicalVolume(supTube_log);
+IntermediateRegion->AddRootLogicalVolume(arm_log);
 
 
 
