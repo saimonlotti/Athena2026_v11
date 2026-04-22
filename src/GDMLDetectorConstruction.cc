@@ -1835,34 +1835,27 @@ finZSections.push_back(G4ExtrudedSolid::ZSection( fin_thick/2.0, G4TwoVector(0,0
 G4ExtrudedSolid* fin_solid = new G4ExtrudedSolid("Nb_Fin_Solid", finVertices, finZSections);
 G4LogicalVolume* fin_log = new G4LogicalVolume(fin_solid, Nb, "Nb_Fin_Log");
 
-for (G4int i = 0; i < 3; i++) {
-    G4double localAngle = i * 120.0 * deg; //
+// 3. Posizionamento delle 4 alette
 
-    // --- A. Posizionamento Telai (Frames) ---
-    G4RotationMatrix rotF; 
-    rotF.rotateX(90.0 * deg);    // Alza il telaio dal piano XY al piano XZ
-    rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
+for (G4int i = 0; i < 4; i++) {    
+  // 1. Definiamo la rotazione partendo da zero ad ogni ciclo
+  G4RotationMatrix rot; 
+  rot.rotateX(90.0 * deg); // Alza la pinna nel piano XZ
+  G4double localAngle = i * 90 * deg;
+  rot.rotateZ(localAngle);      // Ruota la pinna per l'orientamento radiale (segno +)
+    
+  // 2. Definiamo la posizione partendo dall'asse X ad ogni ciclo
+  G4ThreeVector pos(fin_dist, 0, fin_z_base);
+  pos.rotateZ(localAngle);      // Ruota il punto di piazzamento
 
-    G4ThreeVector posF(frame_radial_dist, 0, frame_z_pos);
-    posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
-
-    new G4PVPlacement(G4Transform3D(rotF, posF), 
-                      fpaFrame_log, "FPAFrame_Phys", 
-                      fpaMother_log, false, i, true);
-
-    // --- B. Posizionamento Scatole (Boxes) ---
-    // Le scatole sono sfasate di 60 gradi rispetto ai telai
-    G4double boxAngle = localAngle + 60.0 * deg;
-
-    G4RotationMatrix rotB;
-    rotB.rotateZ(boxAngle);       // Orientamento tangenziale/radiale della scatola
-
-    G4ThreeVector posB(box_radial_dist, 0, box_z_pos);
-    posB.rotateZ(boxAngle);       // Ruota il punto di piazzamento
-
-    new G4PVPlacement(G4Transform3D(rotB, posB), 
-                      fpaBox_log, "FPABox_Phys", 
-                      fpaMother_log, false, i, true);
+  // 3. Usiamo G4Transform3D per combinare rotazione e posizione in modo sicuro
+  new G4PVPlacement(G4Transform3D(rot, pos),
+            fin_log, 
+            "Nb_Fin_Phys", 
+            Nb_Assembly_log, 
+            false, 
+            i, 
+            true);
 }
 // Assegnazione alla regione
 InnerRegion->AddRootLogicalVolume(fin_log);
@@ -2339,28 +2332,33 @@ G4LogicalVolume* fpaBox_log = new G4LogicalVolume(fpaBox_solid, tmp_FPABoxMat, "
 // --- 4. Posizionamento con simmetria a 120 gradi ---
 
 for (G4int i = 0; i < 3; i++) {
-    G4double angle = i * 120.0 * deg;
-    
-    // --- 1. Posizionamento Frame ---
-    G4RotationMatrix rotF;
-    rotF.rotateX(90*deg); // Mette in piedi
-    rotF.rotateZ(angle);  // Ruota 
-    
-    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
-    posF.rotateZ(angle);
-    
-    new G4PVPlacement(G4Transform3D(rotF, posF), fpaFrame_log, "FPAFrame_Phys", fpaMother_log, false, i, true);
+    G4double localAngle = i * 120.0 * deg; //
 
-    // --- 2. Posizionamento Box ---
-    G4double boxAngle = angle + 60*deg; // Le mette esattamente tra i telai
-    
+    // --- A. Posizionamento Telai ---
+    G4RotationMatrix rotF; 
+    rotF.rotateX(90.0 * deg);    // Alza il telaio dal piano XY al piano XZ
+    rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
+
+    G4ThreeVector posF(frame_radial_dist, 0, frame_z_pos);
+    posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
+
+    new G4PVPlacement(G4Transform3D(rotF, posF), 
+                      fpaFrame_log, "FPAFrame_Phys", 
+                      fpaMother_log, false, i, true);
+
+    // --- B. Posizionamento Scatole (Boxes) ---
+    // Le scatole sono sfasate di 60 gradi rispetto ai telai
+    G4double boxAngle = localAngle + 60.0 * deg;
+
     G4RotationMatrix rotB;
-    rotB.rotateZ(boxAngle); 
-    
-    G4ThreeVector posB(box_radial_dist, 0, box_z_center);
-    posB.rotateZ(boxAngle);
-    
-    new G4PVPlacement(G4Transform3D(rotB, posB), fpaBox_log, "FPABox_Phys", fpaMother_log, false, i, true);
+    rotB.rotateZ(boxAngle);       // Orientamento tangenziale/radiale della scatola
+
+    G4ThreeVector posB(box_radial_dist, 0, box_z_pos);
+    posB.rotateZ(boxAngle);       // Ruota il punto di piazzamento
+
+    new G4PVPlacement(G4Transform3D(rotB, posB), 
+                      fpaBox_log, "FPABox_Phys", 
+                      fpaMother_log, false, i, true);
 }
 
 // Assegnazione Region
