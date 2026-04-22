@@ -630,7 +630,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaNeck_Rin  = 30.0 * mm; //
     G4double fpaNeck_Rout = 39.0 * mm; //
     G4double fpaNeck_z_rel = fpaTop_z_rel + fpaTopThick/2.0 + fpaNeck_H/2.0;
-
+    G4double shell_halfH = 194.4 / 2.0 * mm;
 
 
 
@@ -2297,7 +2297,7 @@ IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
 // ----------------------------------------------------------------------------------
 // -------------------- FPA Tapered External Shell -------------
 // ----------------------------------------------------------------------------------
-G4double shell_halfH = 194.4 / 2.0 * mm;
+
 
 // --- PARTE 1: Il "Corpo" (Vertici 0, 1, 4, 5 dell'esagono) ---
 std::vector<G4TwoVector> vBody;
@@ -2333,15 +2333,52 @@ G4GenericTrap* shellNose_solid = new G4GenericTrap("ShellNose_Solid", shell_half
 // Essendo entrambi centrati in (0,0,0) e condividendo la faccia a x = 54.5/19.5, l'unione è immediata
 G4UnionSolid* fpaShell_Full_solid = new G4UnionSolid("FPAShell_Full_Solid", shellBody_solid, shellNose_solid);
 
-// --- LOGICAL E PIAZZAMENTO ---
-G4LogicalVolume* fpaShell_log = new G4LogicalVolume(fpaShell_Full_solid, Al, "FPAShell_Log");
+// 2. Definizione del Volume Interno (Inner)
+G4double shell_halfH_inner = shell_halfH + 0.1*mm;
 
-G4double fpaShell_z_rel = 186.83 * mm;
+// --- INNER PARTE 1: Il "Corpo" Interno (V0, V1, V4, V5) ---
+std::vector<G4TwoVector> vBodyInner;
+// Base Inferiore Interna (z = -halfH_inner)
+vBodyInner.push_back({-137.2*mm, -17.2*mm}); // V0_in
+vBodyInner.push_back({  53.9*mm, -127.4*mm}); // V1_in
+vBodyInner.push_back({  53.7*mm,  127.5*mm}); // V4_in
+vBodyInner.push_back({-137.3*mm,  17.1*mm}); // V5_in
+// Base Superiore Interna (z = +halfH_inner)
+vBodyInner.push_back({-102.2*mm, -37.4*mm}); // V0'_in
+vBodyInner.push_back({  18.9*mm, -107.3*mm}); // V1'_in
+vBodyInner.push_back({  18.7*mm,  107.2*mm}); // V4'_in
+vBodyInner.push_back({-102.3*mm,  37.3*mm}); // V5'_in
+
+G4GenericTrap* shellBody_Inner_solid = new G4GenericTrap("ShellBody_Inner_Solid", shell_halfH_inner, vBodyInner);
+
+// --- INNER PARTE 2: Il "Naso" Interno (V1, V2, V3, V4) ---
+std::vector<G4TwoVector> vNoseInner;
+// Base Inferiore Interna
+vNoseInner.push_back({ 53.9*mm, -127.4*mm}); // V1_in
+vNoseInner.push_back({ 83.6*mm, -110.2*mm}); // V2_in
+vNoseInner.push_back({ 83.4*mm,  110.4*mm}); // V3_in
+vNoseInner.push_back({ 53.7*mm,  127.5*mm}); // V4_in
+// Base Superiore Interna
+vNoseInner.push_back({ 18.9*mm, -107.3*mm}); // V1'_in
+vNoseInner.push_back({ 83.5*mm,  -69.8*mm}); // V2'_in
+vNoseInner.push_back({ 83.5*mm,   70.0*mm}); // V3'_in
+vNoseInner.push_back({ 18.7*mm,  107.2*mm}); // V4'_in
+
+G4GenericTrap* shellNose_Inner_solid = new G4GenericTrap("ShellNose_Inner_Solid", shell_halfH_inner, vNoseInner);
+
+// --- UNIONE DEL VOLUME INTERNO ---
+G4UnionSolid* fpaShell_Inner_solid = new G4UnionSolid("FPAShell_Inner_Solid", shellBody_Inner_solid, shellNose_Inner_solid);
+
+// --- 3. SOTTRAZIONE FINALE  ---
+G4SubtractionSolid* fpaShell_Hollow_solid = new G4SubtractionSolid("FPAShell_Hollow_Solid", 
+                                                                    fpaShell_Full_solid, 
+                                                                    fpaShell_Inner_solid);
+
+// --- LOGICAL E PIAZZAMENTO ---
+G4LogicalVolume* fpaShell_log = new G4LogicalVolume(fpaShell_Hollow_solid, Al, "FPAShell_Log");
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, 
                   "FPAShell_Phys", fpaMother_log, false, 0, true);
-
-IntermediateRegion->AddRootLogicalVolume(fpaShell_log);
 
 
 
