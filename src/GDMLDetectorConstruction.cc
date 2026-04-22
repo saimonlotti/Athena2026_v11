@@ -583,9 +583,9 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double subFunnel_Rout_top = 28.6 * mm; //
     G4double series_gap = 1.1 * mm;      
     G4double bottom_offset = 4.3 * mm;
-    G4double subBase_z_pos = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (subBase_Z / 2.0);
-    G4double subTube_z_pos = subBase_z_pos + subBase_Z/2.0 + series_gap + (subTube_H / 2.0);
-    G4double subFunnel_z_center = subTube_z_pos + subTube_H/2.0 + series_gap + subFunnel_H/2.0;
+    G4double subBase_z_center = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (subBase_Z / 2.0);
+    G4double subTube_z_center = subBase_z_center + subBase_Z/2.0 + series_gap + (subTube_H / 2.0);
+    G4double subFunnel_z_center = subTube_z_center + subTube_H/2.0 + series_gap + subFunnel_H/2.0;
 
 
 
