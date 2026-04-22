@@ -2198,12 +2198,12 @@ holeVertices.push_back(G4TwoVector(-101.7 * mm,    4.2 * mm));
 holeVertices.push_back(G4TwoVector(-78.8 * mm,   67.1 * mm));
 
 // --- 4. Creazione dei Solidi Estrusi ---
-std::vector<G4ExtrudedSolid::ZSection> zSections;
-zSections.push_back(G4ExtrudedSolid::ZSection(-plateThick/2.0, G4TwoVector(0,0), 1.0));
-zSections.push_back(G4ExtrudedSolid::ZSection( plateThick/2.0, G4TwoVector(0,0), 1.0));
+std::vector<G4ExtrudedSolid::ZSection> PlatezSections;
+PlatezSections.push_back(G4ExtrudedSolid::ZSection(-plateThick/2.0, G4TwoVector(0,0), 1.0));
+PlatezSections.push_back(G4ExtrudedSolid::ZSection( plateThick/2.0, G4TwoVector(0,0), 1.0));
 
-G4ExtrudedSolid* outerPlate_solid = new G4ExtrudedSolid("OuterPlate_Solid", outerVertices, zSections);
-G4ExtrudedSolid* hole_solid = new G4ExtrudedSolid("Hole_Solid", holeVertices, zSections);
+G4ExtrudedSolid* outerPlate_solid = new G4ExtrudedSolid("OuterPlate_Solid", outerVertices, PlatezSections);
+G4ExtrudedSolid* hole_solid = new G4ExtrudedSolid("Hole_Solid", holeVertices, PlatezSections);
 
 // Sottrazione del foro
 G4SubtractionSolid* finalPlate_solid = new G4SubtractionSolid("FPAPlate_Solid", outerPlate_solid, hole_solid);
