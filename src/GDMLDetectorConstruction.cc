@@ -2335,7 +2335,6 @@ G4VSolid* shell_final = shell_cone_solid;
     G4double angle = i * 120.0 * deg;
 
     G4RotationMatrix rotW; 
-    rotW.rotateX(90.0 * deg); 
     rotW.rotateZ(angle + 90.0 * deg); 
 
     G4ThreeVector posW(radial_dist, 0, win_z_pos);
@@ -2349,13 +2348,7 @@ G4VSolid* shell_final = shell_cone_solid;
 
     // --- PIAZZAMENTO GHOST (Solo per debug visivo) ---
     // Piazza i volumi rossi esattamente dove avvengono le sottrazioni
-    new G4PVPlacement(G4Transform3D(rotW, posW), 
-                      debugWin_log, 
-                      "DebugWin_Phys", 
-                      fpaMother_log, 
-                      false, 
-                      i, 
-                      true);
+    new G4PVPlacement(G4Transform3D(rotW, posW),  debugWin_log,  "DebugWin_Phys", fpaMother_log, false, i, true);
 }
 
 // 5. Volume Logico e Piazzamento
