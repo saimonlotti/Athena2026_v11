@@ -606,11 +606,17 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
     G4double fpa_z_world = 0.0 * mm; // posizione mother FPA 
     G4double plateThick = 8.0 * mm;
-    G4double fpaPlate_z_rel   = - 158 * mm - 17 * mm; // posizione della piastra di supporto FPA rispetto alla mother FPA 
-    //G4double fpaPlate_z_rel   = 60 * mm; // posizione della piastra di supporto FPA rispetto alla mother FPA
-
-
-
+    G4double fpaPlate_z_rel   = - 175 * mm; // posizione della piastra di supporto FPA rispetto alla mother FPA 
+    G4double V_true_fpaBase = 174844.84 * mm3; 
+    G4double V_simp_fpaBase = 1321203.1 * mm3; 
+    G4double fpaBase_H    = 22.0 * mm; 
+    G4double fpaBase_Rin  = 22.0 * mm; 
+    G4double fpaBase_Rout = 140.0 * mm; 
+    G4double triThick = 10.0 * mm; 
+    G4double frame_radial_dist = 85.48 * mm; // Distanza dal centro per i telai
+    G4double box_radial_dist   = - 99.13 * mm; // Distanza per le scatole
+    G4double frame_z_center = - 35.0 * mm; // Quota per i telai
+    G4double box_z_center   = - 24.5 * mm; // Quota per le scatole
 
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
@@ -2241,11 +2247,110 @@ new G4PVPlacement(0,
 IntermediateRegion->AddRootLogicalVolume(plate_log);
 
 
+// ----------------------------------------------------------------------------------
+// -------------------- FPA Circular Base Plate (IntermediateRegion) ----------------
+// ----------------------------------------------------------------------------------
 
+// 1. Definizione Materiale tmp con densità corretta
 
+G4double density_fpaBase = Al->GetDensity() * (V_true_fpaBase / V_simp_fpaBase);
 
+G4Material* tmp_FPABasePlate = new G4Material("tmp_FPABasePlate", density_fpaBase, 1);
+tmp_FPABasePlate->AddElement(elAl, 100*perCent);
 
+// 2. Definizione Geometria (G4Tubs)
+G4Tubs* fpaBase_solid = new G4Tubs("FPABasePlate_Solid",
+                                   fpaBase_Rin, fpaBase_Rout,
+                                   fpaBase_H / 2.0,
+                                   0.0 * deg, 360.0 * deg);
 
+G4LogicalVolume* fpaBase_log = new G4LogicalVolume(fpaBase_solid, tmp_FPABasePlate, "FPABasePlate_Log");
+
+// 3. Posizionamento: Poggiata sulla piastra irregolare 
+G4double fpaBase_z_rel = fpaPlate_z_rel - plateThick/2.0 - fpaBase_H/2.0; // Posizione Z relativa a extMother_log
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, fpaBase_z_rel), 
+                  fpaBase_log, 
+                  "FPABasePlate_Phys", 
+                  fpaMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 4. Assegnazione Regione
+IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- FPA Triangular Frame ---------------------------
+// ----------------------------------------------------------------------------------
+
+// 1. Vertici ESTERNI in ordine Antiorario (partendo dal basso-sinistra)
+std::vector<G4TwoVector> triOuter;
+triOuter.push_back(G4TwoVector(-59.7 * mm, -81.6 * mm));
+triOuter.push_back(G4TwoVector(-42.2 * mm, -91.7 * mm));
+triOuter.push_back(G4TwoVector( 97.0 * mm, -11.3 * mm));
+triOuter.push_back(G4TwoVector( 97.0 * mm,  11.3 * mm));
+triOuter.push_back(G4TwoVector(-42.2 * mm,  91.7 * mm));
+triOuter.push_back(G4TwoVector(-59.7 * mm,  81.6 * mm));
+
+// 2. Vertici INTERNI (Foro) in ordine Antiorario 
+std::vector<G4TwoVector> triInner;
+triInner.push_back(G4TwoVector(-46.2 * mm, -68.0 * mm));
+triInner.push_back(G4TwoVector(-37.2 * mm, -73.2 * mm));
+triInner.push_back(G4TwoVector( 67.0 * mm, -13.0 * mm));
+triInner.push_back(G4TwoVector( 74.5 * mm,   0.0 * mm));
+triInner.push_back(G4TwoVector( 67.0 * mm,  13.0 * mm));
+triInner.push_back(G4TwoVector(-37.2 * mm,  73.2 * mm));
+triInner.push_back(G4TwoVector(-46.2 * mm,  68.0 * mm));
+
+// 3. Estrusione (Spessore 10 mm)
+std::vector<G4ExtrudedSolid::ZSection> triZ;
+triZ.push_back(G4ExtrudedSolid::ZSection(-triThick/2., G4TwoVector(0,0), 1.0));
+triZ.push_back(G4ExtrudedSolid::ZSection( triThick/2., G4TwoVector(0,0), 1.0));
+
+// Sezioni per il foro (leggermente più lunghe per la sottrazione booleana)
+std::vector<G4ExtrudedSolid::ZSection> triZ_hole;
+triZ_hole.push_back(G4ExtrudedSolid::ZSection(-triThick/2. - 0.1*mm, G4TwoVector(0,0), 1.0));
+triZ_hole.push_back(G4ExtrudedSolid::ZSection( triThick/2. + 0.1*mm, G4TwoVector(0,0), 1.0));
+
+G4ExtrudedSolid* triOuter_solid = new G4ExtrudedSolid("TriOuter_Solid", triOuter, triZ);
+G4ExtrudedSolid* triInner_solid = new G4ExtrudedSolid("TriInner_Solid", triInner, triZ_hole);
+G4SubtractionSolid* fpaFrame_solid = new G4SubtractionSolid("FPAFrame_Solid", triOuter_solid, triInner_solid);
+
+G4LogicalVolume* fpaFrame_log = new G4LogicalVolume(fpaFrame_solid, tmp, "FPAFrame_Log");
+
+// --- 3. Scatola Rettangolare ---
+G4double boxW = 60.6*mm; G4double boxT = 10.2*mm; G4double boxH = 46.0*mm; //
+G4Box* fpaBox_solid = new G4Box("FPABox_Solid", boxW/2., boxT/2., boxH/2.);
+G4LogicalVolume* fpaBox_log = new G4LogicalVolume(fpaBox_solid, tmp_FPABoxMat, "FPABox_Log");
+
+// --- 4. Posizionamento con simmetria a 120 gradi ---
+
+for (G4int i = 0; i < 3; i++) {
+    G4double angle = i * 120.0 * deg;
+    
+    // Posizionamento Frame
+    G4RotationMatrix rotF;
+    rotF.rotateX(90*deg); // Mette in piedi il solido
+    rotF.rotateY(angle + 90*deg);
+    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
+    posF.rotateZ(angle);
+    
+    new G4PVPlacement(G4Transform3D(rotF, posF), fpaFrame_log, "FPAFrame_Phys", fpaMother_log, false, i, true);
+
+    // Posizionamento Box (Tra i telai)
+    G4RotationMatrix rotB;
+    rotB.rotateZ(angle + 60*deg); // Offset di 60 gradi rispetto ai telai
+    G4ThreeVector posB(box_radial_dist, 0, box_z_center);
+    posB.rotateZ(angle + 60*deg);
+    
+    new G4PVPlacement(G4Transform3D(rotB, posB), fpaBox_log, "FPABox_Phys", fpaMother_log, false, i, true);
+}
+
+// Assegnazione Region
+IntermediateRegion->AddRootLogicalVolume(fpaFrame_log);
+IntermediateRegion->AddRootLogicalVolume(fpaBox_log);
 
 
 //------------------------------------------------------------------------------------------------------
