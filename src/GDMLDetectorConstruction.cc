@@ -2336,8 +2336,8 @@ for (G4int i = 0; i < 3; i++) {
 
     // --- A. Posizionamento Telai ---
     G4RotationMatrix rotF; 
-    rotF.rotateY(90.0 * deg);    // Alza il telaio dal piano XY al piano XZ
-   // rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
+    rotF.rotateY(-90.0 * deg);    // Alza il telaio dal piano XY al piano XZ
+    rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
 
     G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
     posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
@@ -2348,7 +2348,7 @@ for (G4int i = 0; i < 3; i++) {
 
     // --- B. Posizionamento Scatole (Boxes) ---
     // Le scatole sono sfasate di 60 gradi rispetto ai telai
-    G4double boxAngle = 60.0 * deg;
+    G4double boxAngle = localangle + 60.0 * deg;
 
     G4RotationMatrix rotB;
     rotB.rotateZ(boxAngle);       // Orientamento tangenziale/radiale della scatola
