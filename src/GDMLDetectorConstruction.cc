@@ -2299,52 +2299,49 @@ IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
 // ----------------------------------------------------------------------------------
 G4double shell_halfH = 194.4 / 2.0 * mm;
 
-// ----------------------------------------------------------------------------------
-// -------------------- FPA Tapered Irregular Shell (Polar Specs) -------------------
-// ----------------------------------------------------------------------------------
-
-// 1. Quote dai riferimenti image_6ebba3.png e precedenti
-G4double R_out_bot = 141.1 * mm; G4double R_in_bot = 138.4 * mm; //
-G4double R_out_top = 111.7 * mm; G4double R_in_top = 108.9 * mm; //
-
-// Angoli di metà faccia (Simbologia: 105/2 e 80/2)
-G4double aBot = (105.0/2.0) * deg; 
-G4double aTop = (80.0/2.0)  * deg; 
-
-// 2. Calcolo Vertici Esagono (Esempio per Guscio Esterno)
-// Usiamo la funzione G4TwoVector(R*cos(angle), R*sin(angle))
-auto getHex = [&](G4double R, G4double alpha) {
-    std::vector<G4TwoVector> v;
-    v.push_back(G4TwoVector(R*cos(-alpha),      R*sin(-alpha)));      // V1
-    v.push_back(G4TwoVector(R*cos(alpha),       R*sin(alpha)));       // V2
-    v.push_back(G4TwoVector(R*cos(120*deg-alpha), R*sin(120*deg-alpha))); // V3
-    v.push_back(G4TwoVector(R*cos(120*deg+alpha), R*sin(120*deg+alpha))); // V4
-    v.push_back(G4TwoVector(R*cos(240*deg-alpha), R*sin(240*deg-alpha))); // V5
-    v.push_back(G4TwoVector(R*cos(240*deg+alpha), R*sin(240*deg+alpha))); // V6
-    return v;
-};
-
-std::vector<G4TwoVector> vOutB = getHex(R_out_bot, aBot);
-std::vector<G4TwoVector> vOutT = getHex(R_out_top, aTop);
-
-// 3. Costruzione con GenericTrap (Split in due quadrilateri per Geant4)
-// Parte A: Vertici V6, V1, V2, V3
+// --- PARTE 1: Il "Corpo" (Vertici 0, 1, 4, 5 dell'esagono) ---
 std::vector<G4TwoVector> vBody;
-vBody.push_back(vOutB[5]); vBody.push_back(vOutB[0]); vBody.push_back(vOutB[1]); vBody.push_back(vOutB[2]);
-vBody.push_back(vOutT[5]); vBody.push_back(vOutT[0]); vBody.push_back(vOutT[1]); vBody.push_back(vOutT[2]);
+// Base Inferiore (z = -halfH)
+vBody.push_back({-140.0*mm, -17.9*mm}); // V0
+vBody.push_back({  54.5*mm, -130.2*mm}); // V1
+vBody.push_back({  54.5*mm,  130.2*mm}); // V4
+vBody.push_back({-140.0*mm,  17.9*mm}); // V5
+// Base Superiore (z = +halfH)
+vBody.push_back({-105.0*mm, -38.1*mm}); // V0'
+vBody.push_back({  19.5*mm, -110.0*mm}); // V1'
+vBody.push_back({  19.5*mm,  110.0*mm}); // V4'
+vBody.push_back({-105.0*mm,  38.1*mm}); // V5'
 
-// Parte B: Vertici V3, V4, V5, V6
+G4GenericTrap* shellBody_solid = new G4GenericTrap("ShellBody_Solid", shell_halfH, vBody);
+
+// --- PARTE 2: Il "Naso" (Vertici 1, 2, 3, 4 dell'esagono) ---
 std::vector<G4TwoVector> vNose;
-vNose.push_back(vOutB[2]); vNose.push_back(vOutB[3]); vNose.push_back(vOutB[4]); vNose.push_back(vOutB[5]);
-vNose.push_back(vOutT[2]); vNose.push_back(vOutT[3]); vNose.push_back(vOutT[4]); vNose.push_back(vOutT[5]);
+// Base Inferiore
+vNose.push_back({  54.5*mm, -130.2*mm}); // V1
+vNose.push_back({  85.5*mm, -112.3*mm}); // V2
+vNose.push_back({  85.5*mm,  112.3*mm}); // V3
+vNose.push_back({  54.5*mm,  130.2*mm}); // V4
+// Base Superiore
+vNose.push_back({  19.5*mm, -110.0*mm}); // V1'
+vNose.push_back({  85.5*mm, -71.9*mm});  // V2'
+vNose.push_back({  85.4*mm,  71.9*mm});  // V3'
+vNose.push_back({  19.5*mm,  110.0*mm}); // V4'
 
-G4GenericTrap* shellPartA = new G4GenericTrap("ShellA", shell_halfH, vBody);
-G4GenericTrap* shellPartB = new G4GenericTrap("ShellB", shell_halfH, vNose);
-G4UnionSolid* fpaShell_Full = new G4UnionSolid("FPAShell_Full", shellPartA, shellPartB);
+G4GenericTrap* shellNose_solid = new G4GenericTrap("ShellNose_Solid", shell_halfH, vNose);
 
-// 4. Volume Logico e Piazzamento
-G4LogicalVolume* fpaShell_log = new G4LogicalVolume(fpaShell_Full, Al, "FPAShell_Log");
-new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, "FPAShell_Phys", fpaMother_log, false, 0, true);
+// --- UNIONE DEI DUE PEZZI ---
+// Essendo entrambi centrati in (0,0,0) e condividendo la faccia a x = 54.5/19.5, l'unione è immediata
+G4UnionSolid* fpaShell_Full_solid = new G4UnionSolid("FPAShell_Full_Solid", shellBody_solid, shellNose_solid);
+
+// --- LOGICAL E PIAZZAMENTO ---
+G4LogicalVolume* fpaShell_log = new G4LogicalVolume(fpaShell_Full_solid, Al, "FPAShell_Log");
+
+G4double fpaShell_z_rel = 186.83 * mm;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, 
+                  "FPAShell_Phys", fpaMother_log, false, 0, true);
+
+IntermediateRegion->AddRootLogicalVolume(fpaShell_log);
 
 
 
