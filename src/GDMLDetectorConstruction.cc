@@ -437,16 +437,46 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double rel_z_bevel = rel_z_base + base_thick/2.0 + cone_H + bevel_H/2.0;
     G4double rel_z_collar = rel_z_base + base_thick/2.0 + cone_H + collar_H/2.0;
     G4double z_world = 10.0 * mm;
+    G4double z_PEEK_Mother = 2.66 * mm + PEEK_total_height / 2.0;
     G4double nbTube1_height = 24.00 * mm;
-    G4double nb_mother_Rout = 54.48 * mm;
+    G4double Nb_Assembly_Rout = 54.48 * mm;
     G4double flare_height = 3.98 * mm;
-    G4double nb_mother_H = 220.0 * mm;
-    G4double nbTube1_rel_z = -nb_mother_H/2.0 + nbTube1_height/2.0;
+    G4double Nb_Assembly_H = 220.0 * mm;
+    G4double nbTube1_rel_z = -Nb_Assembly_H/2.0 + nbTube1_height/2.0;
     G4double nbTube1_R_in = 10.00 * mm;
     G4double nbTube1_R_out = 10.50 * mm;
     G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
-    G4double nb_assembly_z_world_shift = -104.4 * mm + (nb_mother_H/2.0 - nbTube1_height/2.0);
-      G4double nb_assembly_z_world = 0 * mm;
+    G4double Nb_Assembly_z_world_shift = -104.4 * mm + (Nb_Assembly_H/2.0 - nbTube1_height/2.0);
+    G4double Nb_Assembly_z_world = 0 * mm;
+    G4double extMother_Z_world = -7.0 * mm; 
+    G4double extMother_H    = 254.00 * mm; 
+    G4double extMother_Rout = 87.50 * mm; 
+    G4double cryoTube1_H    = 33.00 * mm; 
+    G4double cryoTube1_Rin  = 17.00 * mm; 
+    G4double cryoTube1_Rout = 18.00 * mm; 
+    G4double cryoTube1_z_rel = -110.5 mm * mm; 
+    G4double cryoFlange1_H    = 1.00 * mm; 
+    G4double cryoFlange1_Rin  = 18.00 * mm; 
+    G4double cryoFlange1_Rout = 87.50 * mm; 
+    G4double cryoFlange1_z_rel = cryoTube1_z_rel + cryoTube1_H/2.0 + cryoFlange1_H/2.0; 
+    G4double cryoRing_H    = 36. * mm; 
+    G4double cryoRing_Rin  = 75.00 * mm; 
+    G4double cryoRing_Rout = 76.00 * mm; 
+    G4double cryoRing_z_rel = cryoFlange1_z_rel + (cryoFlange1_H + cryoRing_H) / 2.0; 
+    G4double cryoMainTube_H    = 121.06 * mm; //
+    G4double cryoMainTube_Rin  = 76.00 * mm;  //
+    G4double cryoMainTube_Rout = 77.21 * mm;  //
+    G4double cryoMainTube_z_rel = cryoFlange1_z_rel + (cryoFlange1_H / 2.0) + (cryoMainTube_H / 2.0);
+    G4double cryoCone_H       = 19.70 * mm; //
+    G4double cryoCone_Rin_bot = 76.00 * mm; //
+    G4double cryoCone_Rout_bot= 77.20 * mm; //
+    G4double cryoCone_Rin_top = 31.90 * mm; //
+    G4double cryoCone_Rout_top= 32.80 * mm; //
+    G4double cryoCone_z_rel = cryoMainTube_z_rel + cryoMainTube_H/2.0 + cryoCone_H/2.0; 
+    G4double cryoTopTube_H    = 78.02 * mm; 
+    G4double cryoTopTube_Rin  = 31.85 * mm; 
+    G4double cryoTopTube_Rout = 32.85 * mm; 
+    G4double cryoTopTube_z_rel = cryoCone_z_rel + (cryoCone_H / 2.0) + (cryoTopTube_H / 2.0);
     G4double funnel_Rin = 14.13 * mm;
     G4double funnel_Rout = 46.96 * mm;
     G4double funnel_H = 2.87 * mm;
@@ -523,6 +553,10 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fin_z_base = cap_z_center + (cap_height * 0.5);
 
 
+
+
+
+
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
   //G4LogicalVolume* WorldLogVol = fParser.GetVolume("worldVOL");
@@ -531,15 +565,54 @@ cryophy->AddElement(elFe, 14.0*perCent);
     WorldLogVol = new G4LogicalVolume(WorldVol_box, G4_Galactic,"WorldVol",0,0,0);
     WorldVol_phys = new G4PVPlacement(0,G4ThreeVector(),WorldLogVol,"WorldVol",0,false,0);
 
-// --- 1. Assembly Parameters ---
 
-// Mother Volume Solid
-G4Tubs* nb_mother_solid = new G4Tubs("Nb_Assembly_Solid", 
-                                      0.0, nb_mother_Rout, 
-                                      nb_mother_H/2.0, 
+    
+
+
+// Mother Cryoperm (?) Volume Solid
+
+// ----------------------------------------------------------------------------------
+// -------------------- External Shield Mother Volume -------------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido (Cilindro pieno per contenere tutto)
+G4Tubs* extMother_solid = new G4Tubs("ExternalShield_Mother_Solid",
+                                      0.0 * mm,           // Raggio interno
+                                      extMother_Rout,     // Raggio esterno (R87.50)
+                                      extMother_H / 2.0,  // Metà altezza (127.0)
+                                      0.0 * deg, 360.0 * deg);
+
+// 3. Volume Logico
+G4LogicalVolume* extMother_log = new G4LogicalVolume(extMother_solid, 
+                                                     G4_Galactic, 
+                                                     "ExternalShield_Mother_Log");
+
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, extMother_Z_world), 
+                  extMother_log, 
+                  "ExternalShield_Mother_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione 
+IntermediatelRegion->AddRootLogicalVolume(extMother_log);
+
+// Rendi il contenitore invisibile per vedere i pezzi interni
+extMother_log->SetVisAttributes(G4VisAttributes::GetInvisible());
+
+
+
+
+// Mother Nb Volume Solid
+G4Tubs* Nb_Assembly_solid = new G4Tubs("Nb_Assembly_Solid", 
+                                      0.0, Nb_Assembly_Rout, 
+                                      Nb_Assembly_H/2.0, 
                                       0.0*deg, 360.0*deg);
 
-G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid, 
+G4LogicalVolume* Nb_Assembly_log = new G4LogicalVolume(Nb_Assembly_solid, 
                                                      G4_Galactic, 
                                                      "Nb_Assembly_Log");
 
@@ -567,7 +640,7 @@ G4LogicalVolume* nb_mother_log = new G4LogicalVolume(nb_mother_solid,
     
     Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   
     
-    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",nb_mother_log, false, 0);
+    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",Nb_Assembly_log, false, 0);
 
 
   // Create the main array element box
@@ -667,7 +740,7 @@ G4Polyhedra* ACD_Mother_Solid = new G4Polyhedra("ACD_Mother_Solid",
 G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galactic, "ACD_Mother_Log");
 
 // Piazzamento nel World
-new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", nb_mother_log, false, 0);
+new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", Nb_Assembly_log, false, 0);
 ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
 //pixel cryoac
@@ -766,7 +839,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5), 
                   SM1bracket_log, 
                   "SM1bracket_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0,
                   true);
@@ -789,7 +862,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5), 
                   SM1bracket_2_log, 
                   "SM1bracket_2_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0,
                   true);
@@ -810,7 +883,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, hexPlate_z_center - hexPlate_thick * 0.5 - SM1bracket_3_thickness * 0.5), 
                   SM1bracket_3_log, 
                   "SM1bracket_3_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0,
                   true);
@@ -844,7 +917,7 @@ for (G4int i = 0; i < 3; i++) {
             movedPos,       // Position
             SM1bracket_4_log, // Logical volume
             physName,       // Name
-            nb_mother_log,    // Mother volume
+            Nb_Assembly_log,    // Mother volume
             false,          // No boolean operation
             i,              // Copy number
             true);          // Overlap check
@@ -882,7 +955,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, TES_support_z_pos), 
                   TES_support_log, 
                   "TES_support_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check enabled
@@ -948,7 +1021,7 @@ for (G4int i = 0; i < 4; i++) {
                       G4ThreeVector(0,0,TES_support_z_pos + TES_support_thick*0.5 + BoardThickness*0.5), // Position remains at center
                       Board_Log,      // Logical volume
                       physName,           // Name
-                      nb_mother_log,        // Mother volume
+                      Nb_Assembly_log,        // Mother volume
                       false,              // No boolean operation
                       i,                  // Copy number
                       true);              // Geometric overlap check ENABLED
@@ -994,7 +1067,7 @@ for (G4int i = 0; i < 4; i++) {
                       G4ThreeVector(0, 0, BoardTopPos_z), 
                       BoardTop_Log,
                       physNameTop,
-                      nb_mother_log,
+                      Nb_Assembly_log,
                       false,
                       i,
                       true); // Geometric overlap check ENABLED
@@ -1033,7 +1106,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, solid_z_center), 
                   solid_log, 
                   "solid_Hex_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1074,7 +1147,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, sh2_z_center), 
                   sh2_log, 
                   "shield2_Hex_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1105,7 +1178,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, ring_z_center), 
                   ring_log, 
                   "Ring_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1138,7 +1211,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, extRing_z_center), 
                   extRing_log, 
                   "ExternalRing_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1170,7 +1243,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, SupRing_z_center), 
                   SupRing_log, 
                   "SupportRing_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1207,7 +1280,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, hexPlate_z_center), 
                   hexPlate_log, 
                   "HexPlate_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1219,9 +1292,6 @@ IntermediateRegion->AddRootLogicalVolume(hexPlate_log);
 // -------------------- Define PEEKlowShield  --------------------------
 // ----------------------------------------------------------------------------------
 
-// --- 1. Mother Volume Dimensions ---
-
- 
 G4Tubs* PEEK_mother_solid = new G4Tubs("PEEK_Mother_Solid", 
                                         0, PEEK_mother_Rout, 
                                         PEEK_total_height/2.0, 
@@ -1232,9 +1302,6 @@ G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid,
                                                        "PEEK_Mother_Log");
 
 // --- 2. base disk  --- ok
-
-
-
  
 G4Cons* hole_for_sub_base = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
 
@@ -1278,8 +1345,8 @@ new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), collar_log, "PEEK_Collar_
 
 // --- 4. Placement of the Mother Volume in World ---
 
- // Valore da inserire una volta inserito il niobio
-new G4PVPlacement(0, G4ThreeVector(0,0, z_world), PEEK_mother_log, "PEEK_Mother_Phys", nb_mother_log, false, 0, true);
+ // Valore da inserire una volta inserito il niobio // fatto
+new G4PVPlacement(0, G4ThreeVector(0,0, z_PEEK_Mother), PEEK_mother_log, "PEEK_Mother_Phys", Nb_Assembly_log, false, 0, true);
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(base_log);
@@ -1303,7 +1370,7 @@ G4LogicalVolume* nbTube1_log = new G4LogicalVolume(nbTube1_solid, Nb, "Nb_Screen
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube1_rel_z), 
                   nbTube1_log, "Nb_Screen_1_Phys", 
-                  nb_mother_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, true);
 
 // --- 3. Piece 2: Flared Ring ---
 
@@ -1328,12 +1395,12 @@ G4LogicalVolume* flare_log = new G4LogicalVolume(flare_solid, Nb, "FlaredRing_Lo
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z), 
                   flare_log, "FlaredRing_Phys", 
-                  nb_mother_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, true);
 
 // --- 4. Assembly Placement in World ---
-new G4PVPlacement(0, G4ThreeVector(0, 0, nb_assembly_z_world), 
-                  nb_mother_log, "Nb_Assembly_Phys", 
-                  WorldLogVol, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0, 0, Nb_Assembly_z_world), 
+                  Nb_Assembly_log, "Nb_Assembly_Phys", 
+                  extMother_log, false, 0, true);
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(nbTube1_log);
@@ -1374,7 +1441,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, funnel_z_center), 
                   funnel_log, 
                   "Funnel_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true);
@@ -1416,7 +1483,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, joint_z_center), 
                   joint_log, 
                   "JointRing_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true);
@@ -1450,7 +1517,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, upperJoint_z_center), 
                   upperJoint_log, 
                   "UpperJointRing_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true);
@@ -1476,7 +1543,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, nbTube_seg_z_center), 
                   nbTube_seg_log, 
                   "NbTube_Seg_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true);
@@ -1498,7 +1565,7 @@ G4LogicalVolume* nbTube_seg2_log = new G4LogicalVolume(nbTube_seg2_solid, Nb, "N
 // Posizionamento sopra il segmento precedente (nbTube_seg)
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg2_z_center), 
                   nbTube_seg2_log, "NbTube_Seg2_Phys", 
-                  nb_mother_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, true);
 
 // --- Segment 3 ---
  
@@ -1513,7 +1580,7 @@ G4LogicalVolume* nbTube_seg3_log = new G4LogicalVolume(nbTube_seg3_solid, Nb, "N
 // Posizionamento sopra il segmento appena creato (nbTube_seg2)
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg3_z_center), 
                   nbTube_seg3_log, "NbTube_Seg3_Phys", 
-                  nb_mother_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, true);
 
 // Assegnazione alla regione interna
 InnerRegion->AddRootLogicalVolume(nbTube_seg2_log);
@@ -1531,7 +1598,7 @@ G4LogicalVolume* nbTube_seg4_log = new G4LogicalVolume(nbTube_seg4_solid, Nb, "N
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, nbTube_seg4_z_center), 
                   nbTube_seg4_log, "NbTube_Seg4_Phys", 
-                  nb_mother_log, false, 0, true);// --- 2. Second Flared Ring ---
+                  Nb_Assembly_log, false, 0, true);// --- 2. Second Flared Ring ---
 
 const G4int nZ_flare2 = 2;
 G4double zFlare2[nZ_flare2] = {-flare2_height/2.0, flare2_height/2.0};
@@ -1548,7 +1615,7 @@ G4LogicalVolume* flare2_log = new G4LogicalVolume(flare2_solid, Nb, "FlaredRing2
 // Posizionamento sopra il tubo appena creato (nbTube_seg4)
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare2_z_center), 
                   flare2_log, "FlaredRing2_Phys", 
-                  nb_mother_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, true);
 
 // Assegnazione Region
 InnerRegion->AddRootLogicalVolume(nbTube_seg4_log);
@@ -1572,7 +1639,7 @@ G4LogicalVolume* flare3_log = new G4LogicalVolume(flare3_solid, Nb, "FlaredRing3
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare3_z_center), 
                   flare3_log, "FlaredRing3_Phys", 
-                  nb_mother_log, false, 0, true);// --- 2. Beveled Closing Disk  ---
+                  Nb_Assembly_log, false, 0, true);// --- 2. Beveled Closing Disk  ---
 
  
 const G4int nZ_cap = 2;
@@ -1591,7 +1658,7 @@ G4LogicalVolume* cap_log = new G4LogicalVolume(cap_solid, Nb, "ClosingDisk_Log")
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, cap_z_center), 
                   cap_log, "ClosingDisk_Phys", 
-                  nb_mother_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, true);
 
 // Registrazione nelle Region
 InnerRegion->AddRootLogicalVolume(flare3_log);
@@ -1625,9 +1692,9 @@ G4LogicalVolume* peek_triple_log = new G4LogicalVolume(peek_triple_solid, peek, 
 // --- Posizionamento ---
 // Sopra il disco di chiusura (ClosingDisk_Phys)
 
-new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), nb_triple_log, "Nb_Triple_Phys", nb_mother_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), au_triple_log, "Au_Triple_Phys", nb_mother_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), peek_triple_log, "PEEK_Triple_Phys", nb_mother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), nb_triple_log, "Nb_Triple_Phys", Nb_Assembly_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), au_triple_log, "Au_Triple_Phys", Nb_Assembly_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), peek_triple_log, "PEEK_Triple_Phys", Nb_Assembly_log, false, 0, true);
 
 // Region Assignment
 InnerRegion->AddRootLogicalVolume(nb_triple_log);
@@ -1649,7 +1716,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, lastNbTube_z_center), 
                   lastNbTube_log, 
                   "LastNbTube_Phys", 
-                  nb_mother_log, 
+                  Nb_Assembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1692,13 +1759,217 @@ for (G4int i = 0; i < 4; i++) {
   new G4PVPlacement(G4Transform3D(rot, pos),
             fin_log, 
             "Nb_Fin_Phys", 
-            nb_mother_log, 
+            Nb_Assembly_log, 
             false, 
             i, 
             true);
 }
 // Assegnazione alla regione
 InnerRegion->AddRootLogicalVolume(fin_log);
+
+
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield Segment 1 (G4Tubs) --------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido
+G4Tubs* cryoTube1_solid = new G4Tubs("CryoTube1_Solid",
+                                     cryoTube1_Rin, 
+                                     cryoTube1_Rout,
+                                     cryoTube1_H / 2.0, 
+                                     0.0 * deg, 
+                                     360.0 * deg);
+
+// 3. Volume Logico (Materiale Cryophy/Cryoperm)
+G4LogicalVolume* cryoTube1_log = new G4LogicalVolume(cryoTube1_solid, 
+                                                     cryophy, 
+                                                     "CryoTube1_Log");
+
+// 4. Posizionamento relativo a extMother_log
+// Nota tecnica: con z = -117.537 mm e altezza 33 mm, la base del tubo si trova a -134.037 mm.
+// Poiché extMother_log è alto 254 mm (limite Z a -127 mm), questo valore porterà z = -110.5 mm.
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoTube1_z_rel), 
+                  cryoTube1_log, 
+                  "CryoTube1_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check attivo
+
+// 5. Assegnazione alla Regione Esterna
+IntermediateRegion->AddRootLogicalVolume(cryoTube1_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Flange 1 (G4Tubs) --------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido
+G4Tubs* cryoFlange1_solid = new G4Tubs("CryoFlange1_Solid",
+                                       cryoFlange1_Rin, 
+                                       cryoFlange1_Rout,
+                                       cryoFlange1_H / 2.0,
+                                       0.0 * deg, 
+                                       360.0 * deg);
+
+// 3. Volume Logico
+G4LogicalVolume* cryoFlange1_log = new G4LogicalVolume(cryoFlange1_solid, 
+                                                       cryophy, 
+                                                       "CryoFlange1_Log");
+
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoFlange1_z_rel), 
+                  cryoFlange1_log, 
+                  "CryoFlange1_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Esterna
+IntermediateRegion->AddRootLogicalVolume(cryoFlange1_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Ring (G4Tubs) -------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido
+G4Tubs* cryoRing_solid = new G4Tubs("cryoRing_Solid",
+                                        cryoRing_Rin, 
+                                        cryoRing_Rout,
+                                        cryoRing_H / 2.0,
+                                        0.0 * deg, 
+                                        360.0 * deg);
+
+// 3. Volume Logico
+G4LogicalVolume* cryoRing_log = new G4LogicalVolume(cryoRing_solid, 
+                                                        cryophy, 
+                                                        "cryoRing_Log");
+
+// 4. Posizionamento relativo
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoRing_z_rel), 
+                  cryoRing_log, 
+                  "cryoRing_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Esterna
+IntermediateRegion->AddRootLogicalVolume(cryoRing_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Main Cylinder (G4Tubs) ---------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido
+G4Tubs* cryoMainTube_solid = new G4Tubs("CryoMainTube_Solid",
+                                        cryoMainTube_Rin, 
+                                        cryoMainTube_Rout,
+                                        cryoMainTube_H / 2.0,
+                                        0.0 * deg, 
+                                        360.0 * deg);
+
+// 3. Volume Logico (Materiale Cryophy/Cryoperm)
+G4LogicalVolume* cryoMainTube_log = new G4LogicalVolume(cryoMainTube_solid, 
+                                                        cryophy, 
+                                                        "CryoMainTube_Log");
+
+// 4. Posizionamento relativo a extMother_log. La base si appoggia sopra la flangia 
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoMainTube_z_rel), 
+                  cryoMainTube_log, 
+                  "CryoMainTube_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check attivo
+
+// 5. Assegnazione alla Regione Intermedia (come richiesto)
+IntermediateRegion->AddRootLogicalVolume(cryoMainTube_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Flared Transition (G4Polycone) -------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del solido tramite Polycone per gestire la variazione dei raggi
+const G4int nZ_cryoCone = 2;
+G4double zPlanes_cryoCone[nZ_cryoCone]    = {-cryoCone_H/2.0, cryoCone_H/2.0};
+G4double rInPlanes_cryoCone[nZ_cryoCone]  = {cryoCone_Rin_bot, cryoCone_Rin_top};
+G4double rOutPlanes_cryoCone[nZ_cryoCone] = {cryoCone_Rout_bot, cryoCone_Rout_top};
+
+G4Polycone* cryoCone_solid = new G4Polycone("CryoCone_Solid",
+                                            0.0 * deg, 360.0 * deg,
+                                            nZ_cryoCone,
+                                            zPlanes_cryoCone,
+                                            rInPlanes_cryoCone,
+                                            rOutPlanes_cryoCone);
+
+// 3. Volume Logico
+G4LogicalVolume* cryoCone_log = new G4LogicalVolume(cryoCone_solid, cryophy, "CryoCone_Log");
+
+// 4. Posizionamento relativo 
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoCone_z_rel), 
+                  cryoCone_log, 
+                  "CryoCone_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Intermedia
+IntermediateRegion->AddRootLogicalVolume(cryoCone_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Top Cylinder (G4Tubs) ----------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido
+G4Tubs* cryoTopTube_solid = new G4Tubs("CryoTopTube_Solid",
+                                       cryoTopTube_Rin, 
+                                       cryoTopTube_Rout,
+                                       cryoTopTube_H / 2.0,
+                                       0.0 * deg, 
+                                       360.0 * deg);
+
+// 3. Volume Logico
+G4LogicalVolume* cryoTopTube_log = new G4LogicalVolume(cryoTopTube_solid, 
+                                                       cryophy, 
+                                                       "CryoTopTube_Log");
+
+// 4. Posizionamento (poggiato sul cono)
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoTopTube_z_rel), 
+                  cryoTopTube_log, 
+                  "CryoTopTube_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Intermedia
+IntermediateRegion->AddRootLogicalVolume(cryoTopTube_log);
+
+
+
+
+
+
+
+
+
 
 //------------------------------------------------------------------------------------------------------
 //--------------------------  Sensitive Detectors  -------------------------------------------------
