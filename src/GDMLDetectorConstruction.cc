@@ -2325,10 +2325,12 @@ G4Trd* window_cut = new G4Trd("Window_Cut",
                                win_H / 2.0);
 
 // 1. Creazione del Volume Logico per il "cutter" (solo per debug)
+/*
 G4LogicalVolume* debugWin_log = new G4LogicalVolume(window_cut, Al, "DebugWindow_Log");
 G4VisAttributes* debugVis = new G4VisAttributes(G4Colour(1.0, 0.0, 0.0, 0.4)); // Rosso semi-trasparente
 debugVis->SetForceSolid(true);
 debugWin_log->SetVisAttributes(debugVis);
+*/
 
 
 // 4. Sottrazione delle 3 finestre
