@@ -606,8 +606,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
     G4double fpa_z_world = 0.0 * mm; // posizione mother FPA 
     G4double plateThick = 8.0 * mm;
-    G4double fpaPlate_z_rel = 60.03 * mm; // Centro a -137.5 rispetto a madre -197.53
-
+    G4double CAD_fpaPlate_z   = -137.50 * mm; // posizione della piastra di supporto FPA nel cad
+    G4double fpaPlate_z_rel   = CAD_fpaPlate_z - 197.53 * mm; // posizione della piastra di supporto FPA rispetto alla mother FPA (z=0 in centro alla mother FPA)
 
 
 
