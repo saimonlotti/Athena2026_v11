@@ -2349,9 +2349,14 @@ for (G4int i = 0; i < 3; i++) {
     // --- B. Posizionamento Scatole (Boxes) ---
     // Le scatole sono sfasate di 60 gradi rispetto ai telai
     G4double boxAngle = - localAngle; // la box è dal lato opposto al telaio, quindi non serve offset di 60 gradi
+    G4double boxAngleShift = - localAngle + 90.0 * deg;
 
     G4RotationMatrix rotB;
-    rotB.rotateZ(boxAngle);       // Orientamento tangenziale/radiale della scatola
+    if (i == 0) {
+        rotB.rotateZ(boxAngleShift); // Orientamento tangenziale/radiale della scatola
+    } else {
+        rotB.rotateZ(boxAngle); // Orientamento tangenziale/radiale della scatola
+    }
 
     G4ThreeVector posB(box_radial_dist, 0, box_z_center);
     posB.rotateZ(boxAngle);       // Ruota il punto di piazzamento
