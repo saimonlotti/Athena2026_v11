@@ -2323,16 +2323,14 @@ G4Trd* window_cut = new G4Trd("Window_Cut",
 G4double radial_dist = 125.0 * mm; // Distanza dal centro per il taglio
 G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
 G4VSolid* shell_final = shell_cone_solid;
-
+    
 for (int i = 0; i < 3; i++) {
     G4double angle = i * 120.0 * deg;
-    
     G4RotationMatrix* rotW = new G4RotationMatrix();
     rotW->rotateX(90 * deg);
     rotW->rotateZ(angle); // Allineamento tangenziale
     G4ThreeVector posW(radial_dist, 0, win_z_pos);
     posW.rotateZ(angle); // Ruota il punto di piazzamento attorno al centro
-
     shell_final = new G4SubtractionSolid("Shell_With_Window", shell_final, window_cut, rotW, posW);
 }
 
