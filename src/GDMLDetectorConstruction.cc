@@ -454,7 +454,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double cryoTube1_H    = 33.00 * mm; 
     G4double cryoTube1_Rin  = 17.00 * mm; 
     G4double cryoTube1_Rout = 18.00 * mm; 
-    G4double cryoTube1_z_rel = -110.5 mm * mm; 
+    G4double cryoTube1_z_rel = -110.5 * mm; 
     G4double cryoFlange1_H    = 1.00 * mm; 
     G4double cryoFlange1_Rin  = 18.00 * mm; 
     G4double cryoFlange1_Rout = 87.50 * mm; 
@@ -598,7 +598,7 @@ new G4PVPlacement(0,
                   true);
 
 // 5. Assegnazione alla Regione 
-IntermediatelRegion->AddRootLogicalVolume(extMother_log);
+IntermediateRegion->AddRootLogicalVolume(extMother_log);
 
 // Rendi il contenitore invisibile per vedere i pezzi interni
 extMother_log->SetVisAttributes(G4VisAttributes::GetInvisible());
