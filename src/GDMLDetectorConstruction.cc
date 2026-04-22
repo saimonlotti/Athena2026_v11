@@ -568,6 +568,30 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm;
     G4double tube_ratio = 6987.4949 / 6485.116; //
     G4double arm_ratio = 2593.7789 / 2434.93758; //
+    G4double subBase_X = 10.0 * mm; //
+    G4double subBase_Y = 5.0 * mm;  //
+    G4double subBase_Z = 15.0 * mm; //
+    G4double subTube_H = 59.9 * mm; //
+    G4double subTube_Rin_bot = 0.9 * mm; //
+    G4double subTube_Rout_bot = 2.4 * mm; //
+    G4double subTube_Rin_top = 7.4 * mm; //
+    G4double subTube_Rout_top = 8.2 * mm; //
+    G4double subFunnel_H = 28.9 * mm; //
+    G4double subFunnel_Rin_bot = 7.4 * mm; //
+    G4double subFunnel_Rout_bot = 8.2 * mm; //
+    G4double subFunnel_Rin_top = 23.7 * mm; //
+    G4double subFunnel_Rout_top = 28.6 * mm; //
+    G4double series_gap = 1.1 * mm;      
+    G4double bottom_offset = 4.3 * mm;
+    G4double subBase_z_pos = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (subBase_Z / 2.0);
+    G4double subTube_z_pos = subBase_z_pos + subBase_Z/2.0 + series_gap + (subTube_H / 2.0);
+    G4double subFunnel_z_center = subTube_z_pos + subTube_H/2.0 + series_gap + subFunnel_H/2.0;
+
+
+
+
+
+
 
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
@@ -2056,6 +2080,68 @@ for (G4int i = 0; i < 3; i++) {
 // Assegnazione Region
 IntermediateRegion->AddRootLogicalVolume(supTube_log);
 IntermediateRegion->AddRootLogicalVolume(arm_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Inner Series: Tapered Assembly with Gaps --------------------
+// ----------------------------------------------------------------------------------
+
+// Materiale base per i calcoli di densità
+G4double rho_Al = Al->GetDensity();
+
+// Imbuto superiore
+G4double funnel_ratio = 3844.3131 / 10056.271; //
+G4Material* tmp_SubFunnel = new G4Material("tmp_SubFunnel", rho_Al * funnel_ratio, 1);
+tmp_SubFunnel->AddElement(elAl, 100*perCent);
+
+// Tubo conico centrale
+G4double midTube_ratio = 2653.4093 / 3154.6423; //
+G4Material* tmp_SubTube = new G4Material("tmp_SubTube", rho_Al * midTube_ratio, 1);
+tmp_SubTube->AddElement(elAl, 100*perCent);
+
+// Blocco di base
+G4double baseBlock_ratio = 750.0 / 700.0; //
+G4Material* tmp_BaseBlock = new G4Material("tmp_BaseBlock", rho_Al * baseBlock_ratio, 1);
+tmp_BaseBlock->AddElement(elAl, 100*perCent);
+
+// --- 1. Blocco di Base (G4Box) ---
+G4Box* subBase_solid = new G4Box("SubBase_Solid", subBase_X/2.0, subBase_Y/2.0, subBase_Z/2.0);
+G4LogicalVolume* subBase_log = new G4LogicalVolume(subBase_solid, tmp_BaseBlock, "SubBase_Log");
+
+// Posizionamento 
+new G4PVPlacement(0, G4ThreeVector(0,0, subBase_z_center), subBase_log, "SubBase_Phys", extMother_log, false, 0, true);
+
+// --- 2. Tubo Conico Centrale (G4Polycone) ---
+const G4int nZ_subTube = 2;
+G4double zSubTube[nZ_subTube] = {-subTube_H/2.0, subTube_H/2.0};
+G4double rInSubTube[nZ_subTube] = {subTube_Rin_bot, subTube_Rin_top};
+G4double rOutSubTube[nZ_subTube] = {subTube_Rout_bot, subTube_Rout_top};
+
+G4Polycone* subTube_solid = new G4Polycone("SubTube_Solid", 0*deg, 360*deg, nZ_subTube, zSubTube, rInSubTube, rOutSubTube);
+G4LogicalVolume* subTube_log = new G4LogicalVolume(subTube_solid, tmp_SubTube, "SubTube_Log");
+
+new G4PVPlacement(0, G4ThreeVector(0,0, subTube_z_center), subTube_log, "SubTube_Phys", extMother_log, false, 0, true);
+
+// --- 3. Imbuto Superiore (G4Polycone) ---
+const G4int nZ_subFunnel = 2;
+G4double zSubFunnel[nZ_subFunnel] = {-subFunnel_H/2.0, subFunnel_H/2.0};
+G4double rInSubFunnel[nZ_subFunnel] = {subFunnel_Rin_bot, subFunnel_Rin_top};
+G4double rOutSubFunnel[nZ_subFunnel] = {subFunnel_Rout_bot, subFunnel_Rout_top};
+
+G4Polycone* subFunnel_solid = new G4Polycone("SubFunnel_Solid", 0*deg, 360*deg, nZ_subFunnel, zSubFunnel, rInSubFunnel, rOutSubFunnel);
+G4LogicalVolume* subFunnel_log = new G4LogicalVolume(subFunnel_solid, tmp_SubFunnel, "SubFunnel_Log");
+
+new G4PVPlacement(0, G4ThreeVector(0,0, subFunnel_z_center), subFunnel_log, "SubFunnel_Phys", extMother_log, false, 0, true);
+
+// Assegnazione Region
+IntermediateRegion->AddRootLogicalVolume(subBase_log);
+IntermediateRegion->AddRootLogicalVolume(subTube_log);
+IntermediateRegion->AddRootLogicalVolume(subFunnel_log);
+
+
+
+
+
 
 
 
