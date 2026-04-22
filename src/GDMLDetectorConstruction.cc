@@ -559,13 +559,13 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double supTube_H    = 64.5 * mm;
     G4double supTube_Rin  = 12.0 * mm;
     G4double supTube_Rout = 13.3 * mm;
-    G4double flare_bottom_world = nb_assembly_z_world + flare_rel_z - (flare_height * 0.5);
+    G4double flare_bottom_world = Nb_Assembly_z_world + flare_rel_z - (flare_height * 0.5);
     G4double contact_Z_rel = flare_bottom_world - extMother_Z_world;
-    G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm;
     G4double supTube_z_center = contact_Z_rel - (supTube_H * 0.5) - 2.4 *mm;
     G4double arm_L = 58.2 * mm;
     G4double arm_W = 14.3 * mm;
     G4double arm_T = 2.9 * mm; 
+    G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm;
     G4double tube_ratio = 6987.4949 / 6485.116; //
     G4double arm_ratio = 2593.7789 / 2434.93758; //
 
