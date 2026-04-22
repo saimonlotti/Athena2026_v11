@@ -2296,83 +2296,45 @@ IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
 // ----------------------------------------------------------------------------------
 // -------------------- FPA Tapered External Shell -------------
 // ----------------------------------------------------------------------------------
+G4double shell_halfH = 194.4 / 2.0 * mm;
 
-// 1. Definizione dei vertici per le basi (Esterne e Interne)
-std::vector<G4TwoVector> vOutBot, vInBot, vOutTop, vInTop;
+// --- PARTE 1: Il "Corpo" (Vertici 0, 1, 4, 5 dell'esagono) ---
+std::vector<G4TwoVector> vBody;
+// Base Inferiore (z = -halfH)
+vBody.push_back({-140.0*mm, -17.9*mm}); // V0
+vBody.push_back({  54.5*mm, -130.2*mm}); // V1
+vBody.push_back({  54.5*mm,  130.2*mm}); // V4
+vBody.push_back({-140.0*mm,  17.9*mm}); // V5
+// Base Superiore (z = +halfH)
+vBody.push_back({-105.0*mm, -38.1*mm}); // V0'
+vBody.push_back({  19.5*mm, -110.0*mm}); // V1'
+vBody.push_back({  19.5*mm,  110.0*mm}); // V4'
+vBody.push_back({-105.0*mm,  38.1*mm}); // V5'
 
+G4GenericTrap* shellBody_solid = new G4GenericTrap("ShellBody_Solid", shell_halfH, vBody);
+
+// --- PARTE 2: Il "Naso" (Vertici 1, 2, 3, 4 dell'esagono) ---
+std::vector<G4TwoVector> vNose;
 // Base Inferiore
-vOutBot.push_back({-140.0, -17.9}); vOutBot.push_back({54.5, -130.2}); vOutBot.push_back({85.5, -112.3});
-vOutBot.push_back({85.5,  112.3}); vOutBot.push_back({54.5,  130.2}); vOutBot.push_back({-140.0,  17.9});
-
-vInBot.push_back({-137.2, -17.2}); vInBot.push_back({53.9, -127.4}); vInBot.push_back({83.6, -110.2});
-vInBot.push_back({83.4,  110.4}); vInBot.push_back({53.7,  127.5}); vInBot.push_back({-137.3,  17.1});
-
+vNose.push_back({  54.5*mm, -130.2*mm}); // V1
+vNose.push_back({  85.5*mm, -112.3*mm}); // V2
+vNose.push_back({  85.5*mm,  112.3*mm}); // V3
+vNose.push_back({  54.5*mm,  130.2*mm}); // V4
 // Base Superiore
-vOutTop.push_back({-105.0, -38.1}); vOutTop.push_back({19.5, -110.0}); vOutTop.push_back({85.5, -71.9});
-vOutTop.push_back({85.4,   71.9}); vOutTop.push_back({19.5,  110.0}); vOutTop.push_back({-105.0,  38.1});
+vNose.push_back({  19.5*mm, -110.0*mm}); // V1'
+vNose.push_back({  85.5*mm, -71.9*mm});  // V2'
+vNose.push_back({  85.4*mm,  71.9*mm});  // V3'
+vNose.push_back({  19.5*mm,  110.0*mm}); // V4'
 
-vInTop.push_back({-102.2, -37.4}); vInTop.push_back({18.9, -107.3}); vInTop.push_back({83.5, -69.8});
-vInTop.push_back({83.5,   70.0}); vInTop.push_back({18.7,  107.2}); vInTop.push_back({-102.3,  37.3});
+G4GenericTrap* shellNose_solid = new G4GenericTrap("ShellNose_Solid", shell_halfH, vNose);
 
-// --- A. Parametri e Solido Finestra ---
-G4double shell_H = 194.4 * mm;
-G4double z_bot = -shell_H / 2.0;
-G4double z_top =  shell_H / 2.0;
+// --- UNIONE DEI DUE PEZZI ---
+// Essendo entrambi centrati in (0,0,0) e condividendo la faccia a x = 54.5/19.5, l'unione è immediata
+G4UnionSolid* fpaShell_Full_solid = new G4UnionSolid("FPAShell_Full_Solid", shellBody_solid, shellNose_solid);
 
-// Definiamo il solido della finestra triangolare
-G4double win_x1 = 195.7/2.0 * mm;
-G4double win_x2 = 10.0 * mm;
-G4double win_y1 = 10.0 * mm;
-G4double win_y2 = (195.7/2.0 * sqrt(3.0) / 2.0) * mm;
-G4Trd* window_solid = new G4Trd("Window_Solid", win_x1, win_x2, win_y1, win_y2, 30.0 * mm);
+// --- LOGICAL E PIAZZAMENTO ---
+G4LogicalVolume* fpaShell_log = new G4LogicalVolume(fpaShell_Full_solid, Al, "FPAShell_Log");
 
-// --- B. Costruzione Guscio Tassellato (Manifold Single Solid) ---
-G4TessellatedSolid* shell_hollow = new G4TessellatedSolid("FPA_Shell_Hollow");
-
-// Preparazione Vertici (Punti 3D)
-std::vector<G4ThreeVector> pOB, pIB, pOT, pIT;
-for(int i=0; i<6; ++i) {
-    pOB.push_back(G4ThreeVector(vOutBot[i].x(), vOutBot[i].y(), z_bot));
-    pIB.push_back(G4ThreeVector(vInBot[i].x(),  vInBot[i].y(),  z_bot));
-    pOT.push_back(G4ThreeVector(vOutTop[i].x(), vOutTop[i].y(), z_top));
-    pIT.push_back(G4ThreeVector(vInTop[i].x(),  vInTop[i].y(),  z_top));
-}
-
-for(int i=0; i<6; ++i) {
-    int n = (i+1)%6;
-    // 1. Parete Esterna (Winding: Bot_i -> Bot_n -> Top_n -> Top_i)
-    shell_hollow->AddFacet(new G4QuadrangularFacet(pOB[i], pOB[n], pOT[n], pOT[i], ABSOLUTE));
-    // 2. Parete Interna (Winding: Bot_i -> Top_i -> Top_n -> Bot_n)
-    shell_hollow->AddFacet(new G4QuadrangularFacet(pIB[i], pIT[i], pIT[n], pIB[n], ABSOLUTE));
-    // 3. Bordo Superiore (Rim Top)
-    shell_hollow->AddFacet(new G4QuadrangularFacet(pOT[i], pOT[n], pIT[n], pIT[i], ABSOLUTE));
-    // 4. Bordo Inferiore (Rim Bottom)
-    shell_hollow->AddFacet(new G4QuadrangularFacet(pOB[i], pIB[i], pIB[n], pOB[n], ABSOLUTE));
-}
-shell_hollow->SetSolidClosed(true);
-
-// --- C. Sottrazione delle 3 finestre triangolari ---
-// Offset di 15.4 mm dal fondo
-G4double window_z_pos = z_bot + 15.4 * mm + (shell_H - 15.4*mm)/2.0; 
-G4double dist_rad = 110.0 * mm; 
-
-G4VSolid* shell_final = shell_hollow;
-
-for (int i = 0; i < 3; i++) {
-    G4double angle = i * 120.0 * deg + 60.0 * deg; // Sulle facce larghe
-    
-    G4RotationMatrix* rotW = new G4RotationMatrix();
-    rotW->rotateX(90*deg);
-    rotW->rotateZ(angle);
-
-    G4ThreeVector posW(dist_rad, 0, window_z_pos);
-    posW.rotateZ(angle);
-
-    shell_final = new G4SubtractionSolid("ShellWithWindow", shell_final, window_solid, rotW, posW);
-}
-
-// --- D. Volume Logico e Piazzamento ---
-G4LogicalVolume* fpaShell_log = new G4LogicalVolume(shell_final, Al, "FPAShell_Log");
 G4double fpaShell_z_rel = 186.83 * mm;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, 
