@@ -2292,6 +2292,113 @@ new G4PVPlacement(0,
 IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
 
 // ----------------------------------------------------------------------------------
+// -------------------- FPA Tapered External Shell -------------
+// ----------------------------------------------------------------------------------
+
+// 1. Definizione dei vertici per le basi (Esterne e Interne)
+std::vector<G4TwoVector> vOutBot, vInBot, vOutTop, vInTop;
+
+// Base Inferiore
+vOutBot.push_back({-140.0, -17.9}); vOutBot.push_back({54.5, -130.2}); vOutBot.push_back({85.5, -112.3});
+vOutBot.push_back({85.5,  112.3}); vOutBot.push_back({54.5,  130.2}); vOutBot.push_back({-140.0,  17.9});
+
+vInBot.push_back({-137.2, -17.2}); vInBot.push_back({53.9, -127.4}); vInBot.push_back({83.6, -110.2});
+vInBot.push_back({83.4,  110.4}); vInBot.push_back({53.7,  127.5}); vInBot.push_back({-137.3,  17.1});
+
+// Base Superiore
+vOutTop.push_back({-105.0, -38.1}); vOutTop.push_back({19.5, -110.0}); vOutTop.push_back({85.5, -71.9});
+vOutTop.push_back({85.4,   71.9}); vOutTop.push_back({19.5,  110.0}); vOutTop.push_back({-105.0,  38.1});
+
+vInTop.push_back({-102.2, -37.4}); vInTop.push_back({18.9, -107.3}); vInTop.push_back({83.5, -69.8});
+vInTop.push_back({83.5,   70.0}); vInTop.push_back({18.7,  107.2}); vInTop.push_back({-102.3,  37.3});
+
+// 2. Creazione del guscio
+G4double shell_H = 194.4 * mm;
+
+// Si usa G4TessellatedSolid aggiungendo i quadrilateri per le 6 facce laterali + basi.
+G4TessellatedSolid* shell_outer = new G4TessellatedSolid("ShellOuter");
+G4TessellatedSolid* shell_inner = new G4TessellatedSolid("ShellInner");
+
+// ----------------------------------------------------------------------------------
+// -------------------- FPA Tapered External Shell (COMPLETAMENTO) ------------------
+// ----------------------------------------------------------------------------------
+
+G4double z_bot = -shell_H / 2.0;
+G4double z_top =  shell_H / 2.0;
+
+// Funzione helper per costruire i solidi tassellati (6 facce laterali + basi)
+auto buildTessellated = [&](G4TessellatedSolid* solid, std::vector<G4TwoVector>& vBot, std::vector<G4TwoVector>& vTop) {
+    std::vector<G4ThreeVector> pB, pT;
+    for(int i=0; i<6; ++i) {
+        pB.push_back(G4ThreeVector(vBot[i].x(), vBot[i].y(), z_bot));
+        pT.push_back(G4ThreeVector(vTop[i].x(), vTop[i].y(), z_top));
+    }
+
+    for(int i=0; i<6; ++i) {
+        int next = (i+1)%6;
+        // Facce laterali (ordine dei punti per normale esterna)
+        solid->AddFacet(new G4QuadrangularFacet(pB[i], pB[next], pT[next], pT[i], ABSOLUTE));
+    }
+    // Basi (Suddivise in quadrilateri per G4TessellatedSolid)
+    solid->AddFacet(new G4QuadrangularFacet(pB[0], pB[5], pB[4], pB[1], ABSOLUTE));
+    solid->AddFacet(new G4QuadrangularFacet(pB[1], pB[4], pB[3], pB[2], ABSOLUTE));
+    solid->AddFacet(new G4QuadrangularFacet(pT[0], pT[1], pT[4], pT[5], ABSOLUTE));
+    solid->AddFacet(new G4QuadrangularFacet(pT[1], pT[2], pT[3], pT[4], ABSOLUTE));
+    solid->SetSolidClosed(true);
+};
+
+buildTessellated(shell_outer, vOutBot, vOutTop);
+buildTessellated(shell_inner, vInBot, vInTop);
+
+// Sottrazione per ottenere il guscio cavo
+G4SubtractionSolid* shell_hollow = new G4SubtractionSolid("ShellHollow", shell_outer, shell_inner);
+
+// --- 3. Sottrazione delle 3 finestre triangolari ---
+// Quota Z: partono a 15.4 mm dalla base inferiore (z_bot)
+G4double window_half_H = (194.4 * mm - 15.4 * mm) / 2.0; 
+G4double window_z_pos  = z_bot + 15.4 * mm + window_half_H;
+G4double dist_rad      = 100.0 * mm; // Distanza radiale per tagliare le facce
+
+G4VSolid* shell_with_windows = shell_hollow;
+
+for (int i = 0; i < 3; i++) {
+    G4double angle = i * 120.0 * deg + 60.0 * deg; // Allineate alle facce larghe
+    
+    G4RotationMatrix* rotW = new G4RotationMatrix();
+    rotW->rotateX(90*deg);
+    rotW->rotateZ(angle);
+
+    G4ThreeVector posW(dist_rad, 0, window_z_pos);
+    posW.rotateZ(angle);
+
+    shell_with_windows = new G4SubtractionSolid("ShellWithWindow", shell_with_windows, window_solid, 
+                                                 rotW, posW);
+}
+
+// 4. Volume Logico e Posizionamento
+G4LogicalVolume* fpaShell_log = new G4LogicalVolume(shell_with_windows, Al, "FPAShell_Log");
+
+// Posizionamento Z relativo: centro geometrico del solido (image_63d619.png) rispetto alla madre
+G4double fpaShell_z_rel = 186.83 * mm;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, 
+                  "FPAShell_Phys", fpaMother_log, false, 0, true);
+
+IntermediateRegion->AddRootLogicalVolume(fpaShell_log);
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ----------------------------------------------------------------------------------
 // -------------------- FPA Triangular Frame ---------------------------
 // ----------------------------------------------------------------------------------
 // --- 1. Definizione Materiali ---
