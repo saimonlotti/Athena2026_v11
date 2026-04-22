@@ -2329,10 +2329,9 @@ for (int i = 0; i < 3; i++) {
     
     G4RotationMatrix* rotW = new G4RotationMatrix();
     rotW->rotateX(90 * deg);
-    rotW->rotateZ(angle + 90 * deg); // Allineamento tangenziale
+    rotW->rotateZ(angle); // Allineamento tangenziale
     G4ThreeVector posW(radial_dist, 0, win_z_pos);
     posW.rotateZ(angle); // Ruota il punto di piazzamento attorno al centro
-
 
     shell_final = new G4SubtractionSolid("Shell_With_Window", shell_final, window_cut, rotW, posW);
 }
