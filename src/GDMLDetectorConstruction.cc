@@ -2322,58 +2322,55 @@ G4TessellatedSolid* shell_outer = new G4TessellatedSolid("ShellOuter");
 G4TessellatedSolid* shell_inner = new G4TessellatedSolid("ShellInner");
 
 // ----------------------------------------------------------------------------------
-// -------------------- FPA Tapered External Shell (COMPLETAMENTO) ------------------
+// -------------------- FPA Tapered External Shell (FIXED) --------------------------
 // ----------------------------------------------------------------------------------
 
+// --- A. Parametri e Solido Finestra ---
+G4double shell_H = 194.4 * mm;
 G4double z_bot = -shell_H / 2.0;
 G4double z_top =  shell_H / 2.0;
 
-// Definizione del solido della finestra
-//
+// Definiamo il solido della finestra triangolare
 G4double win_x1 = 195.7/2.0 * mm;
 G4double win_x2 = 10.0 * mm;
 G4double win_y1 = 10.0 * mm;
 G4double win_y2 = (195.7/2.0 * sqrt(3.0) / 2.0) * mm;
-G4Trd* window_solid = new G4Trd("Window_Solid", win_x1, win_x2, win_y1, win_y2, 20.0 * mm);
+G4Trd* window_solid = new G4Trd("Window_Solid", win_x1, win_x2, win_y1, win_y2, 30.0 * mm);
 
+// --- B. Costruzione Guscio Tassellato (Manifold Single Solid) ---
+G4TessellatedSolid* shell_hollow = new G4TessellatedSolid("FPA_Shell_Hollow");
 
-// Funzione helper per costruire i solidi tassellati (6 facce laterali + basi)
-auto buildTessellated = [&](G4TessellatedSolid* solid, std::vector<G4TwoVector>& vBot, std::vector<G4TwoVector>& vTop) {
-    std::vector<G4ThreeVector> pB, pT;
-    for(int i=0; i<6; ++i) {
-        pB.push_back(G4ThreeVector(vBot[i].x(), vBot[i].y(), z_bot));
-        pT.push_back(G4ThreeVector(vTop[i].x(), vTop[i].y(), z_top));
-    }
+// Preparazione Vertici (Punti 3D)
+std::vector<G4ThreeVector> pOB, pIB, pOT, pIT;
+for(int i=0; i<6; ++i) {
+    pOB.push_back(G4ThreeVector(vOutBot[i].x(), vOutBot[i].y(), z_bot));
+    pIB.push_back(G4ThreeVector(vInBot[i].x(),  vInBot[i].y(),  z_bot));
+    pOT.push_back(G4ThreeVector(vOutTop[i].x(), vOutTop[i].y(), z_top));
+    pIT.push_back(G4ThreeVector(vInTop[i].x(),  vInTop[i].y(),  z_top));
+}
 
-    for(int i=0; i<6; ++i) {
-        int next = (i+1)%6;
-        // Facce laterali (ordine dei punti per normale esterna)
-        solid->AddFacet(new G4QuadrangularFacet(pB[i], pB[next], pT[next], pT[i], ABSOLUTE));
-    }
-    // Basi (Suddivise in quadrilateri per G4TessellatedSolid)
-    solid->AddFacet(new G4QuadrangularFacet(pB[0], pB[5], pB[4], pB[1], ABSOLUTE));
-    solid->AddFacet(new G4QuadrangularFacet(pB[1], pB[4], pB[3], pB[2], ABSOLUTE));
-    solid->AddFacet(new G4QuadrangularFacet(pT[0], pT[1], pT[4], pT[5], ABSOLUTE));
-    solid->AddFacet(new G4QuadrangularFacet(pT[1], pT[2], pT[3], pT[4], ABSOLUTE));
-    solid->SetSolidClosed(true);
-};
+for(int i=0; i<6; ++i) {
+    int n = (i+1)%6;
+    // 1. Parete Esterna (Winding: Bot_i -> Bot_n -> Top_n -> Top_i)
+    shell_hollow->AddFacet(new G4QuadrangularFacet(pOB[i], pOB[n], pOT[n], pOT[i], ABSOLUTE));
+    // 2. Parete Interna (Winding: Bot_i -> Top_i -> Top_n -> Bot_n)
+    shell_hollow->AddFacet(new G4QuadrangularFacet(pIB[i], pIT[i], pIT[n], pIB[n], ABSOLUTE));
+    // 3. Bordo Superiore (Rim Top)
+    shell_hollow->AddFacet(new G4QuadrangularFacet(pOT[i], pOT[n], pIT[n], pIT[i], ABSOLUTE));
+    // 4. Bordo Inferiore (Rim Bottom)
+    shell_hollow->AddFacet(new G4QuadrangularFacet(pOB[i], pIB[i], pIB[n], pOB[n], ABSOLUTE));
+}
+shell_hollow->SetSolidClosed(true);
 
-buildTessellated(shell_outer, vOutBot, vOutTop);
-buildTessellated(shell_inner, vInBot, vInTop);
+// --- C. Sottrazione delle 3 finestre triangolari ---
+// Offset di 15.4 mm dal fondo
+G4double window_z_pos = z_bot + 15.4 * mm + (shell_H - 15.4*mm)/2.0; 
+G4double dist_rad = 110.0 * mm; 
 
-// Sottrazione per ottenere il guscio cavo
-G4SubtractionSolid* shell_hollow = new G4SubtractionSolid("ShellHollow", shell_outer, shell_inner);
-
-// --- 3. Sottrazione delle 3 finestre triangolari ---
-// Quota Z: partono a 15.4 mm dalla base inferiore (z_bot)
-G4double window_half_H = (194.4 * mm - 15.4 * mm) / 2.0; 
-G4double window_z_pos  = z_bot + 15.4 * mm + window_half_H;
-G4double dist_rad      = 100.0 * mm; // Distanza radiale per tagliare le facce
-
-G4VSolid* shell_with_windows = shell_hollow;
+G4VSolid* shell_final = shell_hollow;
 
 for (int i = 0; i < 3; i++) {
-    G4double angle = i * 120.0 * deg + 60.0 * deg; // Allineate alle facce larghe
+    G4double angle = i * 120.0 * deg + 60.0 * deg; // Sulle facce larghe
     
     G4RotationMatrix* rotW = new G4RotationMatrix();
     rotW->rotateX(90*deg);
@@ -2382,14 +2379,11 @@ for (int i = 0; i < 3; i++) {
     G4ThreeVector posW(dist_rad, 0, window_z_pos);
     posW.rotateZ(angle);
 
-    shell_with_windows = new G4SubtractionSolid("ShellWithWindow", shell_with_windows, window_solid, 
-                                                 rotW, posW);
+    shell_final = new G4SubtractionSolid("ShellWithWindow", shell_final, window_solid, rotW, posW);
 }
 
-// 4. Volume Logico e Posizionamento
-G4LogicalVolume* fpaShell_log = new G4LogicalVolume(shell_with_windows, Al, "FPAShell_Log");
-
-// Posizionamento Z relativo: centro geometrico del solido (image_63d619.png) rispetto alla madre
+// --- D. Volume Logico e Piazzamento ---
+G4LogicalVolume* fpaShell_log = new G4LogicalVolume(shell_final, Al, "FPAShell_Log");
 G4double fpaShell_z_rel = 186.83 * mm;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, 
