@@ -2349,7 +2349,7 @@ G4VSolid* shell_final = shell_cone_solid;
 
     // --- PIAZZAMENTO GHOST (Solo per debug visivo) ---
     // Piazza i volumi rossi esattamente dove avvengono le sottrazioni
-    new G4PVPlacement(transform, 
+    new G4PVPlacement(G4Transform3D(rotW, posW), 
                       debugWin_log, 
                       "DebugWin_Phys", 
                       fpaMother_log, 
