@@ -2339,7 +2339,7 @@ for (G4int i = 0; i < 3; i++) {
     
     new G4PVPlacement(G4Transform3D(rotF, posF), fpaFrame_log, "FPAFrame_Phys", fpaMother_log, false, i, true);
 
-    // Posizionamento Box (Tra i telai)
+    // Posizionamento Box 
     G4RotationMatrix rotB;
     rotB.rotateZ(angle + 60*deg); // Offset di 60 gradi rispetto ai telai
     G4ThreeVector posB(box_radial_dist, 0, box_z_center);
