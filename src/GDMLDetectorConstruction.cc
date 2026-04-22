@@ -2221,7 +2221,6 @@ IntermediateRegion->AddRootLogicalVolume(subFunnel_log);
 std::vector<G4TwoVector> outerVertices;
 outerVertices.push_back(G4TwoVector(100.2 * mm,  127.1 * mm));
 outerVertices.push_back(G4TwoVector(142.6 * mm,   76.6 * mm));
-outerVertices.push_back(G4TwoVector( 47.2 * mm,  -90.2 * mm));
 outerVertices.push_back(G4TwoVector( 57.4 * mm, -157.4 * mm));
 outerVertices.push_back(G4TwoVector( -0.1 * mm, -167.6 * mm));
 outerVertices.push_back(G4TwoVector(-160.2 * mm,   23.2 * mm));
