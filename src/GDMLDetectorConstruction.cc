@@ -2267,7 +2267,7 @@ G4Tubs* fpaBase_solid = new G4Tubs("FPABasePlate_Solid",
 G4LogicalVolume* fpaBase_log = new G4LogicalVolume(fpaBase_solid, tmp_FPABasePlate, "FPABasePlate_Log");
 
 // 3. Posizionamento: Poggiata sulla piastra irregolare 
-G4double fpaBase_z_rel = fpaPlate_z_rel - plateThick/2.0 - fpaBase_H/2.0; // Posizione Z relativa a extMother_log
+G4double fpaBase_z_rel = fpaPlate_z_rel + plateThick/2.0 + fpaBase_H/2.0; // Posizione Z relativa a extMother_log
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, fpaBase_z_rel), 
@@ -2348,7 +2348,7 @@ for (G4int i = 0; i < 3; i++) {
 
     // --- B. Posizionamento Scatole (Boxes) ---
     // Le scatole sono sfasate di 60 gradi rispetto ai telai
-    G4double boxAngle = localAngle + 60.0 * deg;
+    G4double boxAngle = - localAngle; // la box è dal lato opposto al telaio, quindi non serve offset di 60 gradi
 
     G4RotationMatrix rotB;
     rotB.rotateZ(boxAngle);       // Orientamento tangenziale/radiale della scatola
