@@ -586,8 +586,13 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double subBase_z_center = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (subBase_Z / 2.0);
     G4double subTube_z_center = subBase_z_center + subBase_Z/2.0 + series_gap + (subTube_H / 2.0);
     G4double subFunnel_z_center = subTube_z_center + subTube_H/2.0 + series_gap + subFunnel_H/2.0;
-
-
+    G4double fpaMother_H    = 683.00 * mm; 
+    G4double fpaMother_Rout = 262.50 * mm; 
+    G4double z_shift_internal = 159.237 * mm; 
+    G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
+    G4double fpa_z_world = -150.0 * mm; // posizione FPA 
+    G4double plateThick = 8.0 * mm;
+    G4double fpaPlate_z_rel = 60.03 * mm; // Centro a -137.5 rispetto a madre -197.53
 
 
 
@@ -612,6 +617,40 @@ cryophy->AddElement(elFe, 14.0*perCent);
 // -------------------- External Shield Mother Volume -------------------------------
 // ----------------------------------------------------------------------------------
 
+
+// ----------------------------------------------------------------------------------
+// ----------------------- FPA Assembly Mother Volume -------------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido
+G4Tubs* fpaMother_solid = new G4Tubs("FPA_Mother_Solid",
+                                      0.0 * mm,           // Raggio interno
+                                      fpaMother_Rout,     // Raggio esterno (R262.5)
+                                      fpaMother_H / 2.0,  // Metà altezza (341.5)
+                                      0.0 * deg, 360.0 * deg);
+
+// 3. Volume Logico
+G4LogicalVolume* fpaMother_log = new G4LogicalVolume(fpaMother_solid, 
+                                                     G4_Galactic, 
+                                                     "FPA_Mother_Log");
+
+// 4.  Posizionamento
+G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0, 
+                                                G4ThreeVector(0, 0, fpa_z_world), 
+                                                fpaMother_log, 
+                                                "FPA_Mother_Phys", 
+                                                WorldLogVol, 
+                                                false, 
+                                                0, 
+                                                true);
+
+// 7. Regione
+IntermediateRegion->AddRootLogicalVolume(fpaMother_log);
+
+// ----------------------------------------------------------------------------------
+// -----------------------  Cryophi Mother Volume -------------------------------
+// ----------------------------------------------------------------------------------
+
 // 2. Definizione del Solido (Cilindro pieno per contenere tutto)
 G4Tubs* extMother_solid = new G4Tubs("ExternalShield_Mother_Solid",
                                       0.0 * mm,           // Raggio interno
@@ -629,7 +668,7 @@ new G4PVPlacement(0,
                   G4ThreeVector(0, 0, extMother_Z_world), 
                   extMother_log, 
                   "ExternalShield_Mother_Phys", 
-                  WorldLogVol, 
+                  fpaMother_log, 
                   false, 
                   0, 
                   true);
@@ -639,9 +678,6 @@ IntermediateRegion->AddRootLogicalVolume(extMother_log);
 
 // Rendi il contenitore invisibile per vedere i pezzi interni
 extMother_log->SetVisAttributes(G4VisAttributes::GetInvisible());
-
-
-
 
 // Mother Nb Volume Solid
 G4Tubs* Nb_Assembly_solid = new G4Tubs("Nb_Assembly_Solid", 
@@ -2138,7 +2174,54 @@ IntermediateRegion->AddRootLogicalVolume(subBase_log);
 IntermediateRegion->AddRootLogicalVolume(subTube_log);
 IntermediateRegion->AddRootLogicalVolume(subFunnel_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- FPA Irregular Plate (IntermediateRegion) --------------------
+// ----------------------------------------------------------------------------------
 
+// --- 2. Definizione Vertici Poligono Esterno  ---
+std::vector<G4TwoVector> outerVertices;
+outerVertices.push_back(G4TwoVector(100.2 * mm,  127.1 * mm));
+outerVertices.push_back(G4TwoVector(142.6 * mm,   76.6 * mm));
+outerVertices.push_back(G4TwoVector( 47.2 * mm,  -90.2 * mm));
+outerVertices.push_back(G4TwoVector( 57.4 * mm, -157.4 * mm));
+outerVertices.push_back(G4TwoVector( -0.1 * mm, -167.6 * mm));
+outerVertices.push_back(G4TwoVector(-160.2 * mm,   23.2 * mm));
+outerVertices.push_back(G4TwoVector(-137.7 * mm,   85.2 * mm));
+
+// --- 3. Definizione Vertici Foro Interno ---
+std::vector<G4TwoVector> holeVertices;
+holeVertices.push_back(G4TwoVector( 51.0 * mm,   90.0 * mm));
+holeVertices.push_back(G4TwoVector( 94.1 * mm,   38.7 * mm));
+holeVertices.push_back(G4TwoVector(-13.5 * mm, -100.9 * mm));
+holeVertices.push_back(G4TwoVector(-80.2 * mm,  -72.2 * mm));
+holeVertices.push_back(G4TwoVector(-101.7 * mm,    4.2 * mm));
+holeVertices.push_back(G4TwoVector(-78.8 * mm,   67.1 * mm));
+
+// --- 4. Creazione dei Solidi Estrusi ---
+std::vector<G4ExtrudedSolid::ZSection> zSections;
+zSections.push_back(G4ExtrudedSolid::ZSection(-plateThick/2.0, G4TwoVector(0,0), 1.0));
+zSections.push_back(G4ExtrudedSolid::ZSection( plateThick/2.0, G4TwoVector(0,0), 1.0));
+
+G4ExtrudedSolid* outerPlate_solid = new G4ExtrudedSolid("OuterPlate_Solid", outerVertices, zSections);
+G4ExtrudedSolid* hole_solid = new G4ExtrudedSolid("Hole_Solid", holeVertices, zSections);
+
+// Sottrazione del foro
+G4SubtractionSolid* finalPlate_solid = new G4SubtractionSolid("FPAPlate_Solid", outerPlate_solid, hole_solid);
+
+// --- 5. Volume Logico e Piazzamento ---
+G4LogicalVolume* plate_log = new G4LogicalVolume(finalPlate_solid, tmp, "FPAPlate_Log");
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, fpaPlate_z_rel), 
+                  plate_log, 
+                  "FPAPlate_Phys", 
+                  fpaMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// Assegnazione Regione
+IntermediateRegion->AddRootLogicalVolume(plate_log);
 
 
 
