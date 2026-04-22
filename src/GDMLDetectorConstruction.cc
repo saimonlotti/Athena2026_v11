@@ -2327,14 +2327,15 @@ G4VSolid* shell_final = shell_cone_solid;
 for (int i = 0; i < 3; i++) {
     G4double angle = i * 120.0 * deg;
     
-    G4RotationMatrix* rotW = new G4RotationMatrix();
-    rotW->rotateX(90 * deg);
-    rotW->rotateZ(angle + 90 * deg); // Allineamento tangenziale
+    G4RotationMatrix rot; 
+    rot.rotateX(90.0 * deg); 
+    rot.rotateZ(angle + 90.0 * deg); 
 
-    G4ThreeVector posW(140.0 * mm, 0, win_z_pos);
-    posW.rotateZ(angle);
+    // --- POSIZIONE ---
+    G4ThreeVector pos(radial_dist, 0, win_z_pos);
+    pos.rotateZ(angle); // Ruota il punto di piazzamento attorno al centro
 
-    shell_final = new G4SubtractionSolid("Shell_With_Window", shell_final, window_cut, rotW, posW);
+    shell_final = new G4SubtractionSolid("Shell_With_Window", shell_final, window_cut, rot, posW);
 }
 
 // 5. Volume Logico e Piazzamento
