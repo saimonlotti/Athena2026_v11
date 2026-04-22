@@ -2334,26 +2334,25 @@ G4VSolid* shell_final = shell_cone_solid;
     for (G4int i = 0; i < 3; i++) {
     G4double angle = i * 120.0 * deg;
 
-    // --- ROTAZIONE (Matrice LOCALE pulita ad ogni ciclo) ---
     G4RotationMatrix rotW; 
-    
-    // 1. Mettiamo il triangolo in piedi (da asse Z ad asse Y)
     rotW.rotateX(90.0 * deg); 
-    
-    // 2. Lo orientiamo tangenzialmente alla faccia del cono
-    // L'offset di 90° serve per allineare la faccia larga (la base) del trapezio
     rotW.rotateZ(angle + 90.0 * deg); 
 
-    // --- POSIZIONE (Rotazione del punto di piazzamento) ---
     G4ThreeVector posW(radial_dist, 0, win_z_pos);
     posW.rotateZ(angle); 
 
-    // --- Sottrazione usando G4Transform3D (Metodo atomico) ---
     shell_final = new G4SubtractionSolid("Shell_With_Window", 
                                          shell_final, 
                                          window_cut, 
                                          G4Transform3D(rotW, posW));
+
+
+    // --- PIAZZAMENTO GHOST (Solo per debug visivo) ---
+    // Piazza i volumi rossi esattamente dove avvengono le sottrazioni
+    new G4PVPlacement(rotW, posW, debugWin_log, "DebugWin_Phys", fpaMother_log, false, i, true);
+
 }
+
 // 5. Volume Logico e Piazzamento
 G4LogicalVolume* fpaShell_log = new G4LogicalVolume(shell_final, Al, "FPAShell_Log");
 
