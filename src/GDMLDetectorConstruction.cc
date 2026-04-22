@@ -2314,17 +2314,6 @@ vOutTop.push_back({85.4,   71.9}); vOutTop.push_back({19.5,  110.0}); vOutTop.pu
 vInTop.push_back({-102.2, -37.4}); vInTop.push_back({18.9, -107.3}); vInTop.push_back({83.5, -69.8});
 vInTop.push_back({83.5,   70.0}); vInTop.push_back({18.7,  107.2}); vInTop.push_back({-102.3,  37.3});
 
-// 2. Creazione del guscio
-G4double shell_H = 194.4 * mm;
-
-// Si usa G4TessellatedSolid aggiungendo i quadrilateri per le 6 facce laterali + basi.
-G4TessellatedSolid* shell_outer = new G4TessellatedSolid("ShellOuter");
-G4TessellatedSolid* shell_inner = new G4TessellatedSolid("ShellInner");
-
-// ----------------------------------------------------------------------------------
-// -------------------- FPA Tapered External Shell (FIXED) --------------------------
-// ----------------------------------------------------------------------------------
-
 // --- A. Parametri e Solido Finestra ---
 G4double shell_H = 194.4 * mm;
 G4double z_bot = -shell_H / 2.0;
