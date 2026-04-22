@@ -29,6 +29,7 @@
 #include "G4Cons.hh"
 #include "G4Polyhedra.hh"
 #include "G4Trap.hh"
+#include "G4GenericTrap.hh"
 #include "G4Trd.hh"
 #include "G4Hype.hh"
 #include "G4EllipticalTube.hh"
