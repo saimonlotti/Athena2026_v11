@@ -620,6 +620,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaBaseThick = 4.6 * mm;
     G4double fpaTopThick = 2.0 * mm;
     G4double topHoleRadius = 30.0 * mm;
+    G4double fpaHexBase_z_rel = 91.93 * mm; 
     G4double fpaTop_z_rel = fpaHexBase_z_rel + 197.7 * mm; 
     G4double fpaNeck_H    = 37.7 * mm; //
     G4double fpaNeck_Rin  = 30.0 * mm; //
@@ -2419,8 +2420,6 @@ G4SubtractionSolid* fpaHexBase_solid = new G4SubtractionSolid("FPAHexBase_Solid"
 G4LogicalVolume* fpaHexBase_log = new G4LogicalVolume(fpaHexBase_solid, tmp, "FPAHexBase_Log");
 
 // 6. Posizionamento Relativo a fpaMother_log
-G4double fpaHexBase_z_rel = 91.93 * mm; 
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, fpaHexBase_z_rel), 
                   fpaHexBase_log, 
