@@ -446,7 +446,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double nbTube1_R_in = 10.00 * mm;
     G4double nbTube1_R_out = 10.50 * mm;
     G4double flare_rel_z = nbTube1_rel_z + nbTube1_height/2.0 + flare_height/2.0;
-    G4double Nb_Assembly_z_world_shift = -104.4 * mm + (Nb_Assembly_H/2.0 - nbTube1_height/2.0);
+    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - nbTube1_height/2.0);
     G4double Nb_Assembly_z_world = 0 * mm;
     G4double extMother_Z_world = -7.0 * mm; 
     G4double extMother_H    = 254.00 * mm; 
@@ -2020,7 +2020,7 @@ G4LogicalVolume* ringShield_log = new G4LogicalVolume(ringShield_solid, tmp_Ring
 // --- 3. Posizionamento ---
 // L'anello è posizionato a 59.4 mm dal fondo dell'assembly di niobio
 // Per calcolare la Z locale in extMother_log, allineiamo i riferimenti:
-G4double nb_bottom_in_extMother = -104.4 * mm - extMother_Z_world; 
+G4double nb_bottom_in_extMother = -118.9 * mm - extMother_Z_world; 
 G4double ringShield_z_rel = nb_bottom_in_extMother + 59.4 * mm + ringShield_H / 2.0;
 
 new G4PVPlacement(0, 
