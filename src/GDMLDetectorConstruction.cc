@@ -632,7 +632,11 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaNeck_z_rel = fpaTop_z_rel + fpaTopThick/2.0 + fpaNeck_H/2.0;
     G4double shell_halfH = 194.4 / 2.0 * mm;
     G4double fpaShell_z_rel = fpaHexBase_z_rel + fpaBase_H/2.0 + shell_halfH;
-
+    G4double shell_H = 194.4 * mm; 
+    G4double shell_R1in  = 138.4 * mm; // Raggio interno fondo
+    G4double shell_R1out = 141.1 * mm; // Raggio esterno fondo
+    G4double shell_R2in  = 108.9 * mm; // Raggio interno cima
+    G4double shell_R2out = 111.7 * mm; // Raggio esterno cima
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
@@ -2295,88 +2299,55 @@ new G4PVPlacement(0,
 IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
 
 // ----------------------------------------------------------------------------------
-// -------------------- FPA Tapered External Shell -------------
+// -------------------- FPA Simplified Tapered Shell (G4Cons) -----------------------
 // ----------------------------------------------------------------------------------
 
+// 2. Creazione del guscio conico cavo (Solido unico, senza sottrazioni interne)
+G4Cons* shell_cone_solid = new G4Cons("ShellCone_Solid",
+                                       shell_R1in, shell_R1out,
+                                       shell_R2in, shell_R2out,
+                                       shell_H / 2.0,
+                                       0.0 * deg, 360.0 * deg);
 
-// --- PARTE 1: Il "Corpo" (Vertici 0, 1, 4, 5 dell'esagono) ---
-std::vector<G4TwoVector> vBody;
-// Base Inferiore (z = -halfH)
-vBody.push_back({-140.0*mm, -17.9*mm}); // V0
-vBody.push_back({  54.5*mm, -130.2*mm}); // V1
-vBody.push_back({  54.5*mm,  130.2*mm}); // V4
-vBody.push_back({-140.0*mm,  17.9*mm}); // V5
-// Base Superiore (z = +halfH)
-vBody.push_back({-105.0*mm, -38.1*mm}); // V0'
-vBody.push_back({  19.5*mm, -110.0*mm}); // V1'
-vBody.push_back({  19.5*mm,  110.0*mm}); // V4'
-vBody.push_back({-105.0*mm,  38.1*mm}); // V5'
+// 3. Creazione della finestra triangolare per la sottrazione
+// Usiamo un trapezio (G4Trd) per simulare la finestra triangolare rastremata
+G4double win_base = 195.7 * mm;
+G4double win_top  = 10.0 * mm; 
+G4double win_H    = (shell_H - 15.4 * mm); 
 
-G4GenericTrap* shellBody_solid = new G4GenericTrap("ShellBody_Solid", shell_halfH, vBody);
+G4Trd* window_cut = new G4Trd("Window_Cut", 
+                               win_base / 2.0, win_top / 2.0, 
+                               50.0 * mm, 50.0 * mm, // Spessore abbondante per il taglio
+                               win_H / 2.0);
 
-// --- PARTE 2: Il "Naso" (Vertici 1, 2, 3, 4 dell'esagono) ---
-std::vector<G4TwoVector> vNose;
-// Base Inferiore
-vNose.push_back({  54.5*mm, -130.2*mm}); // V1
-vNose.push_back({  85.5*mm, -112.3*mm}); // V2
-vNose.push_back({  85.5*mm,  112.3*mm}); // V3
-vNose.push_back({  54.5*mm,  130.2*mm}); // V4
-// Base Superiore
-vNose.push_back({  19.5*mm, -110.0*mm}); // V1'
-vNose.push_back({  85.5*mm, -71.9*mm});  // V2'
-vNose.push_back({  85.4*mm,  71.9*mm});  // V3'
-vNose.push_back({  19.5*mm,  110.0*mm}); // V4'
+// 4. Sottrazione delle 3 finestre
+G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
+G4VSolid* shell_final = shell_cone_solid;
 
-G4GenericTrap* shellNose_solid = new G4GenericTrap("ShellNose_Solid", shell_halfH, vNose);
+for (int i = 0; i < 3; i++) {
+    G4double angle = i * 120.0 * deg;
+    
+    G4RotationMatrix* rotW = new G4RotationMatrix();
+    rotW->rotateX(90 * deg);
+    rotW->rotateZ(angle + 90 * deg); // Allineamento tangenziale
 
-// --- UNIONE DEI DUE PEZZI ---
-// Essendo entrambi centrati in (0,0,0) e condividendo la faccia a x = 54.5/19.5, l'unione è immediata
-G4UnionSolid* fpaShell_Full_solid = new G4UnionSolid("FPAShell_Full_Solid", shellBody_solid, shellNose_solid);
+    G4ThreeVector posW(140.0 * mm, 0, win_z_pos);
+    posW.rotateZ(angle);
 
-// 2. Definizione del Volume Interno (Svuotamento)
-// Alziamo leggermente l'altezza (+0.2mm) per forare perfettamente le basi
-G4double shell_halfH_inner = shell_halfH + 0.1*mm;
+    shell_final = new G4SubtractionSolid("Shell_With_Window", shell_final, window_cut, rotW, posW);
+}
 
-// --- INNER PARTE 1: Corpo Interno ---
-std::vector<G4TwoVector> vBodyInner;
-vBodyInner.push_back({-137.2*mm, -17.2*mm}); // V0_in
-vBodyInner.push_back({  53.9*mm, -127.4*mm}); // V1_in
-vBodyInner.push_back({  53.7*mm,  127.5*mm}); // V4_in
-vBodyInner.push_back({-137.3*mm,  17.1*mm}); // V5_in
-vBodyInner.push_back({-102.2*mm, -37.4*mm}); // V0'_in
-vBodyInner.push_back({  18.9*mm, -107.3*mm}); // V1'_in
-vBodyInner.push_back({  18.7*mm,  107.2*mm}); // V4'_in
-vBodyInner.push_back({-102.3*mm,  37.3*mm}); // V5'_in
+// 5. Volume Logico e Piazzamento
+G4LogicalVolume* fpaShell_log = new G4LogicalVolume(shell_final, Al, "FPAShell_Log");
 
-G4GenericTrap* shellBody_Inner_solid = new G4GenericTrap("ShellBody_Inner_Solid", shell_halfH_inner, vBodyInner);
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, fpaShell_z_rel), 
+                  fpaShell_log, 
+                  "FPAShell_Phys", 
+                  fpaMother_log, 
+                  false, 0, true);
 
-// --- INNER PARTE 2: Naso Interno ---
-std::vector<G4TwoVector> vNoseInner;
-vNoseInner.push_back({ 53.9*mm, -127.4*mm}); // V1_in
-vNoseInner.push_back({ 83.6*mm, -110.2*mm}); // V2_in
-vNoseInner.push_back({ 83.4*mm,  110.4*mm}); // V3_in
-vNoseInner.push_back({ 53.7*mm,  127.5*mm}); // V4_in
-vNoseInner.push_back({ 18.9*mm, -107.3*mm}); // V1'_in
-vNoseInner.push_back({ 83.5*mm,  -69.8*mm}); // V2'_in
-vNoseInner.push_back({ 83.5*mm,   70.0*mm}); // V3'_in
-vNoseInner.push_back({ 18.7*mm,  107.2*mm}); // V4'_in
-
-G4GenericTrap* shellNose_Inner_solid = new G4GenericTrap("ShellNose_Inner_Solid", shell_halfH_inner, vNoseInner);
-
-// Unione del "vuoto" interno
-G4UnionSolid* fpaShell_Inner_solid = new G4UnionSolid("FPAShell_Inner_Solid", shellBody_Inner_solid, shellNose_Inner_solid);
-
-// 3. Sottrazione per creare il guscio cavo
-G4SubtractionSolid* fpaShell_Hollow_solid = new G4SubtractionSolid("FPAShell_Hollow_Solid", 
-                                                                    fpaShell_Full_solid, 
-                                                                    fpaShell_Inner_solid);
-
-// 4. Volume Logico
-G4LogicalVolume* fpaShell_log = new G4LogicalVolume(fpaShell_Hollow_solid, Al, "FPAShell_Log");
-
-new G4PVPlacement(0, G4ThreeVector(0, 0, fpaShell_z_rel), fpaShell_log, 
-                  "FPAShell_Phys", fpaMother_log, false, 0, true);
-
+IntermediateRegion->AddRootLogicalVolume(fpaShell_log);
 
 
 
