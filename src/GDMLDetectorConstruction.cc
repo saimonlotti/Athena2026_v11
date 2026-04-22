@@ -32,7 +32,9 @@
 #include "G4Trd.hh"
 #include "G4Hype.hh"
 #include "G4EllipticalTube.hh"
-
+#include "G4TessellatedSolid.hh"
+#include "G4QuadrangularFacet.hh"
+#include "G4TriangularFacet.hh"
 #include "G4ThreeVector.hh"
 #include "G4Transform3D.hh"
 #include "G4SubtractionSolid.hh"
