@@ -2319,6 +2319,13 @@ G4Trd* window_cut = new G4Trd("Window_Cut",
                                50.0 * mm, 50.0 * mm, // Spessore abbondante per il taglio
                                win_H / 2.0);
 
+// 1. Creazione del Volume Logico per il "cutter" (solo per debug)
+G4LogicalVolume* debugWin_log = new G4LogicalVolume(window_cut, Al, "DebugWindow_Log");
+G4VisAttributes* debugVis = new G4VisAttributes(G4Colour(1.0, 0.0, 0.0, 0.4)); // Rosso semi-trasparente
+debugVis->SetForceSolid(true);
+debugWin_log->SetVisAttributes(debugVis);
+
+
 // 4. Sottrazione delle 3 finestre
 G4double radial_dist = 125.0 * mm; // Distanza dal centro per il taglio
 G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
@@ -2332,6 +2339,10 @@ for (int i = 0; i < 3; i++) {
     G4ThreeVector posW(radial_dist, 0, win_z_pos);
     posW.rotateZ(angle); // Ruota il punto di piazzamento attorno al centro
     shell_final = new G4SubtractionSolid("Shell_With_Window", shell_final, window_cut, rotW, posW);
+
+    // --- PIAZZAMENTO GHOST (Solo per debug visivo) ---
+    // Piazza i volumi rossi esattamente dove avvengono le sottrazioni
+    new G4PVPlacement(rotW, posW, debugWin_log, "DebugWin_Phys", fpaMother_log, false, i, true);
 }
 
 // 5. Volume Logico e Piazzamento
