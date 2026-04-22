@@ -2339,7 +2339,7 @@ for (G4int i = 0; i < 3; i++) {
     rotF.rotateX(90.0 * deg);    // Alza il telaio dal piano XY al piano XZ
     rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
 
-    G4ThreeVector posF(frame_radial_dist, 0, frame_z_pos);
+    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
     posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
 
     new G4PVPlacement(G4Transform3D(rotF, posF), 
@@ -2353,7 +2353,7 @@ for (G4int i = 0; i < 3; i++) {
     G4RotationMatrix rotB;
     rotB.rotateZ(boxAngle);       // Orientamento tangenziale/radiale della scatola
 
-    G4ThreeVector posB(box_radial_dist, 0, box_z_pos);
+    G4ThreeVector posB(box_radial_dist, 0, box_z_center);
     posB.rotateZ(boxAngle);       // Ruota il punto di piazzamento
 
     new G4PVPlacement(G4Transform3D(rotB, posB), 
