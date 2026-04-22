@@ -2328,6 +2328,15 @@ G4TessellatedSolid* shell_inner = new G4TessellatedSolid("ShellInner");
 G4double z_bot = -shell_H / 2.0;
 G4double z_top =  shell_H / 2.0;
 
+// Definizione del solido della finestra
+//
+G4double win_x1 = 195.7/2.0 * mm;
+G4double win_x2 = 10.0 * mm;
+G4double win_y1 = 10.0 * mm;
+G4double win_y2 = (195.7/2.0 * sqrt(3.0) / 2.0) * mm;
+G4Trd* window_solid = new G4Trd("Window_Solid", win_x1, win_x2, win_y1, win_y2, 20.0 * mm);
+
+
 // Funzione helper per costruire i solidi tassellati (6 facce laterali + basi)
 auto buildTessellated = [&](G4TessellatedSolid* solid, std::vector<G4TwoVector>& vBot, std::vector<G4TwoVector>& vTop) {
     std::vector<G4ThreeVector> pB, pT;
