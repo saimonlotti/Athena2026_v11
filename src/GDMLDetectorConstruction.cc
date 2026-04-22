@@ -2337,7 +2337,7 @@ for (G4int i = 0; i < 3; i++) {
     // --- A. Posizionamento Telai ---
     G4RotationMatrix rotF; 
     rotF.rotateX(90.0 * deg);    // Alza il telaio dal piano XY al piano XZ
-    rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
+   // rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
 
     G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
     posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
