@@ -2219,21 +2219,21 @@ IntermediateRegion->AddRootLogicalVolume(subFunnel_log);
 
 // --- 2. Definizione Vertici Poligono Esterno  ---
 std::vector<G4TwoVector> outerVertices;
-outerVertices.push_back(G4TwoVector(100.2 * mm,  127.1 * mm));
-outerVertices.push_back(G4TwoVector(142.6 * mm,   76.6 * mm));
-outerVertices.push_back(G4TwoVector( 57.4 * mm, -157.4 * mm));
-outerVertices.push_back(G4TwoVector( -0.1 * mm, -167.6 * mm));
-outerVertices.push_back(G4TwoVector(-160.2 * mm,   23.2 * mm));
-outerVertices.push_back(G4TwoVector(-137.7 * mm,   85.2 * mm));
+outerVertices.push_back(G4TwoVector(-137.7 * mm,   85.2 * mm)); // Top-Left
+outerVertices.push_back(G4TwoVector(-160.2 * mm,   23.2 * mm)); // Left
+outerVertices.push_back(G4TwoVector( -0.1 * mm, -167.6 * mm));  // Bottom-Left
+outerVertices.push_back(G4TwoVector( 57.4 * mm, -157.4 * mm));  // Bottom-Right
+outerVertices.push_back(G4TwoVector(142.6 * mm,   76.6 * mm));  // Right
+outerVertices.push_back(G4TwoVector(100.2 * mm,  127.1 * mm));  // Top-Right
 
 // --- 3. Definizione Vertici Foro Interno ---
 std::vector<G4TwoVector> holeVertices;
-holeVertices.push_back(G4TwoVector(51.0 * mm,  90.0 * mm));
-holeVertices.push_back(G4TwoVector(94.1 * mm,  38.7 * mm));
-holeVertices.push_back(G4TwoVector(-47.2 * mm, -90.2* mm));
-holeVertices.push_back(G4TwoVector(-13.5 * mm, -100.9 * mm));
-holeVertices.push_back(G4TwoVector(-101.7 * mm, 4.2 * mm));
-holeVertices.push_back(G4TwoVector(-78.8 * mm,  67.1 * mm));
+holeVertices.push_back(G4TwoVector(-78.8 * mm,  67.1 * mm));  // Top-Left
+holeVertices.push_back(G4TwoVector(-101.7 * mm,  4.2 * mm));  // Left
+holeVertices.push_back(G4TwoVector(-47.2 * mm, -90.2 * mm));  // Bottom-Left
+holeVertices.push_back(G4TwoVector(-13.5 * mm, -100.9 * mm)); // Bottom-Right
+综合Vertices.push_back(G4TwoVector( 94.1 * mm,  38.7 * mm));  // Right
+holeVertices.push_back(G4TwoVector( 51.0 * mm,  90.0 * mm));  // Top-Right
 
 // --- 4. Creazione dei Solidi Estrusi ---
 std::vector<G4ExtrudedSolid::ZSection> PlatezSections;
