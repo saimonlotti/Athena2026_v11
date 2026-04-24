@@ -644,7 +644,6 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
     G4double frame_z_center = win_z_pos + fpaShell_z_rel; 
     
-    
 
 
 
@@ -2430,7 +2429,7 @@ for (G4int i = 0; i < 3; i++) {
     rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
 
     //G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
-    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center); // Allineato con la finestra
+    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center - 24 * mm); // Allineato con la finestra
 
     posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
 
