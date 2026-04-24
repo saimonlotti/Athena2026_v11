@@ -650,7 +650,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double radial_dist = 125.0 * mm; 
     G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
     G4double frame_z_center = win_z_pos + fpaShell_z_rel; 
-    G4double fpaBox_halfThick = 26.9 / 2.0 * mm;
+    G4double FPAframeBox_halfThick = 26.9 / 2.0 * mm;
 
 
 
@@ -2666,8 +2666,8 @@ polygon.push_back({ 66.1*mm,  11.2*mm});  // Mid-Right
 polygon.push_back({ 66.1*mm,  80.1*mm});  // Top-Right
 
 // --- 2. Creazione del Solido Estruso ---
-// Estrudiamo da -fpaBox_halfThick a +fpaBox_halfThick lungo l'asse Z locale
-G4ExtrudedSolid* fpaBox_solid = new G4ExtrudedSolid("FPABox_Solid", polygon, fpaBox_halfThick, 
+// Estrudiamo da -FPAframeBox_halfThick a +FPAframeBox_halfThick lungo l'asse Z locale
+G4ExtrudedSolid* FPAframeBox_solid = new G4ExtrudedSolid("FPAframeBox_Solid", polygon, FPAframeBox_halfThick, 
                                                     G4TwoVector(0,0), 1.0, G4TwoVector(0,0), 1.0);
 
 // --- 3. Materiale (con fattore di riempimento Vtrue/Vsimp) ---
@@ -2678,7 +2678,7 @@ G4double box_density = Al->GetDensity() * (total_Vtrue / total_Vsimp);
 G4Material* ElBox_mat = new G4Material("ElBox_Material", box_density, 1);
 ElBox_mat->AddMaterial(Al, 100*perCent);
 
-G4LogicalVolume* fpaBox_log = new G4LogicalVolume(fpaBox_solid, ElBox_mat, "FPABox_Log");
+G4LogicalVolume* FPAframeBox_log = new G4LogicalVolume(FPAframeBox_solid, ElBox_mat, "FPAframeBox_Log");
 
 // --- 4. Parametri di Posizionamento ---
 G4double box_radial_dist = 158.85 * mm; 
@@ -2699,14 +2699,14 @@ for (G4int i = 0; i < 3; i++) {
     posB.rotateZ(angle);
 
     new G4PVPlacement(G4Transform3D(rotB, posB), 
-                      fpaBox_log, "FPABox_Phys", 
+                      FPAframeBox_log, "FPAframeBox_Phys", 
                       fpaMother_log, false, i, true);
 }
 
 // VisAttributes
 G4VisAttributes* boxVis = new G4VisAttributes(G4Colour(0.0, 0.8, 0.2, 0.5)); // Verde
 boxVis->SetForceSolid(true);
-fpaBox_log->SetVisAttributes(boxVis);
+FPAframeBox_log->SetVisAttributes(boxVis);
 
 
 //------------------------------------------------------------------------------------------------------
