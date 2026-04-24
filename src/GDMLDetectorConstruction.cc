@@ -663,15 +663,40 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double XXK_shield_top = cryoTube1_bottom - gap_cryo_to_XXK_shield;
     G4double XXK_shieldTube_z_pos = XXK_shield_top - (XXK_shield_H / 2.0);
     G4double XXK_shieldBase_z_pos = XXK_shield_top - XXK_shield_H - (XXK_base_H / 2.0);
-G4double XXK_outerMother_R = 262.5 * mm;
-G4double XXK_outerMother_H = 685.0 * mm;
-G4double cryoBottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
-G4double XXK_outerMother_shift = 63.5 * mm;
-G4double XXK_outerMother_z_pos = cryoBottom - XXK_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
-G4double XXK_shieldTube_shift = 161.0 * mm; // La cima dello schermo è a 161 mm dal cryoBottom. 
-G4double local_shield_top = -(XXK_shieldTube_shift - XXK_outerMother_shift);
-G4double XXK_local_tube_z = local_shield_top - (XXK_shield_H / 2.0);
-G4double XXK_local_base_z = local_shield_top - XXK_shield_H - (XXK_base_H / 2.0);
+    G4double XXK_outerMother_R = 262.5 * mm;
+    G4double XXK_outerMother_H = 685.0 * mm;
+    G4double cryoBottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
+    G4double XXK_outerMother_shift = 63.5 * mm;
+    G4double XXK_outerMother_z_pos = cryoBottom - XXK_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
+    G4double XXK_shieldTube_shift = 161.0 * mm; // La cima dello schermo è a 161 mm dal cryoBottom. 
+    G4double local_shield_top = -(XXK_shieldTube_shift - XXK_outerMother_shift);
+    G4double XXK_local_tube_z = local_shield_top - (XXK_shield_H / 2.0);
+    G4double XXK_local_base_z = local_shield_top - XXK_shield_H - (XXK_base_H / 2.0);
+    G4double plate_Rin  = 39.1 * mm;
+    G4double plate_Rout = 165.0 * mm;
+    G4double plate_H    = 12.0 * mm;
+    G4double rim_Rin  = 249.0 * mm;
+    G4double rim_Rout = 262.5 * mm;
+    G4double rim_H    = 41.0 * mm;
+    G4double baseRing_Rin  = 130.0 * mm;
+    G4double baseRing_Rout = 262.5 * mm;
+    G4double baseRing_H    = 8.0 * mm;
+    G4double plate_z_pos = XXK_local_tube_z + XXK_local_tube_H / 2.0 ; // 5 mm di distanza dal tubo
+    G4double rim_z_pos = plate_z_pos + (plate_H / 2.0) + (rim_H / 2.0); 
+    G4double XXK_baseRing_z_pos = rim_z_pos + rim_H / 2.0 - baseRing_H / 2.0;
+    G4double XXK_cone_H     = 392.0 * mm;
+    G4double XXK_cone_R1in  = 237.5 * mm; // Bottom
+    G4double XXK_cone_R1out = 238.5 * mm; // Bottom
+    G4double XXK_cone_R2in  = 172.5 * mm; // Top
+    G4double XXK_cone_R2out = 173.2 * mm; // Top
+    G4double cone_z_pos = XXK_baseRing_z_pos + baseRing_H/2.0 + XXK_cone_H/2.0;
+    G4double XXK_topCap_Rin  = 30.0 * mm;
+    G4double XXK_topCap_Rout = 173.2 * mm;
+    G4double XXK_topCap_H    = 1.0 * mm;
+    G4double topCap_z_pos = cone_z_pos + (XXK_cone_H / 2.0) + (XXK_topCap_H / 2.0);
+
+
+
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
@@ -2762,6 +2787,129 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_local_base_z),
 
 ExternalRegion->AddRootLogicalVolume(XXK_shieldTube_log);
 ExternalRegion->AddRootLogicalVolume(XXK_shieldBase_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Piastra di Supporto Anulare (Support Plate) -----------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido ---
+G4Tubs* supportPlate_solid = new G4Tubs("SupportPlate_Solid",
+                                            plate_Rin, plate_Rout,
+                                            plate_H / 2.0, 
+                                            0.0 * deg, 360.0 * deg);
+
+// --- 3. Volume Logico ---
+G4LogicalVolume* supportPlate_log = new G4LogicalVolume(supportPlate_solid, 
+                                                            Al, 
+                                                            "SupportPlate_Log");
+
+// --- 4. Posizionamento ---
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, plate_z_pos),
+                  supportPlate_log, "SupportPlate_Phys",
+                  outerMother_log, false, 0, true);
+
+ExternalRegion->AddRootLogicalVolume(supportPlate_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Anello Esterno di Chiusura (Outer Rim/Flange) ---------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido ---
+G4Tubs* XXK_outerRim_solid = new G4Tubs("XXK_OuterRim_Solid",
+                                        rim_Rin, rim_Rout,
+                                        rim_H / 2.0, 
+                                        0.0 * deg, 360.0 * deg);
+
+// --- 3. Volume Logico ---
+G4LogicalVolume* XXK_outerRim_log = new G4LogicalVolume(XXK_outerRim_solid, 
+                                                        Al, 
+                                                        "XXK_OuterRim_Log");
+
+// --- 4. Posizionamento ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, rim_z_pos),
+                  XXK_outerRim_log, "XXK_OuterRim_Phys",
+                  XXK_outerMother_log, false, 0, true);
+
+ExternalRegion->AddRootLogicalVolume(XXK_outerRim_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Anello di Base (Inner Base Ring) ----------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido ---
+G4Tubs* XXK_baseRing_solid = new G4Tubs("XXK_BaseRing_Solid",
+                                        baseRing_Rin, baseRing_Rout,
+                                        baseRing_H / 2.0, // Mezza altezza (4.0 mm)
+                                        0.0 * deg, 360.0 * deg);
+
+// --- 3. Volume Logico ---
+G4LogicalVolume* XXK_baseRing_log = new G4LogicalVolume(XXK_baseRing_solid, 
+                                                        Al, 
+                                                        "XXK_BaseRing_Log");
+
+// --- 4. Posizionamento ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_baseRing_z_pos),
+                  XXK_baseRing_log, "XXK_BaseRing_Phys",
+                  XXK_outerMother_log, false, 0, true);
+
+ExternalRegion->AddRootLogicalVolume(XXK_baseRing_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Guscio Conico Superiore (XXK Outer Cone) --------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido ---
+G4Cons* XXK_outerCone_solid = new G4Cons("XXK_OuterCone_Solid",
+                                         XXK_cone_R1in, XXK_cone_R1out, // Base 1 (-dz)
+                                         XXK_cone_R2in, XXK_cone_R2out, // Base 2 (+dz)
+                                         XXK_cone_H / 2.0,              // Mezza altezza (196 mm)
+                                         0.0 * deg, 360.0 * deg);
+
+// --- 3. Volume Logico ---
+G4LogicalVolume* XXK_outerCone_log = new G4LogicalVolume(XXK_outerCone_solid, 
+                                                         Al, 
+                                                         "XXK_OuterCone_Log");
+
+// --- 4. Posizionamento ---
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, cone_z_pos),
+                  XXK_outerCone_log, "XXK_OuterCone_Phys",
+                  XXK_outerMother_log, false, 0, true);
+
+ExternalRegion->AddRootLogicalVolume(XXK_outerCone_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Coperchio Superiore (XXK Top Cap) ---------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido ---
+G4Tubs* XXK_topCap_solid = new G4Tubs("XXK_TopCap_Solid",
+                                      XXK_topCap_Rin, XXK_topCap_Rout,
+                                      XXK_topCap_H / 2.0, // Mezza altezza (0.5 mm)
+                                      0.0 * deg, 360.0 * deg);
+
+// --- 3. Volume Logico ---
+G4LogicalVolume* XXK_topCap_log = new G4LogicalVolume(XXK_topCap_solid, 
+                                                      Al, 
+                                                      "XXK_TopCap_Log");
+
+// --- 4. Posizionamento ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, topCap_z_pos),
+                  XXK_topCap_log, "XXK_TopCap_Phys",
+                  XXK_outerMother_log, false, 0, true);
+
+ExternalRegion->AddRootLogicalVolume(XXK_topCap_log);
+
+
+
+
+
+
+
+
+
 
 
 //------------------------------------------------------------------------------------------------------
