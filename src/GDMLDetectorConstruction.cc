@@ -667,7 +667,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double XXK_outerMother_H = 685.0 * mm;
     G4double cryoBottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
     G4double XXK_outerMother_shift = 63.5 * mm;
-    G4double XXK_outerMother_z_pos = cryoBottom - XXK_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
+    //G4double XXK_outerMother_z_pos = cryoBottom - XXK_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
+    G4double XXK_outerMother_z_pos = 0.0 * mm; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
     G4double XXK_shieldTube_shift = 161.0 * mm; // La cima dello schermo è a 161 mm dal cryoBottom. 
     G4double local_shield_top = -(XXK_shieldTube_shift - XXK_outerMother_shift);
     G4double XXK_local_tube_z = local_shield_top - (XXK_shield_H / 2.0);
