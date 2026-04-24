@@ -726,7 +726,9 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double filter2_Rin  = 96.6 * mm;
     G4double filter2_Rout = 105.0 * mm;
     G4double filter2_z_pos = filter1_z_pos + (filter1_H / 2.0) + (filter2_H / 2.0);
-
+    G4double cryoMother_R = 473.0 * mm;
+    G4double cryoMother_H = 1075.7 * mm;
+    G4double cryoMother_z_pos = topCap_z_pos + XXK_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0);
 
 
 
@@ -745,6 +747,28 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 
     
+// ----------------------------------------------------------------------------------
+// -------------------- Cryostat Mother Volume (Container Globale) ------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido e Logico ---
+G4Tubs* cryoMother_solid = new G4Tubs("CryoMother_Solid",
+                                      0.0 * mm, cryoMother_R,
+                                      cryoMother_H / 2.0,
+                                      0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* cryoMother_log = new G4LogicalVolume(cryoMother_solid, 
+                                                      G4_Galactic, // Materiale di riempimento
+                                                      "CryoMother_Log");
+
+// --- 3. Associazione alla Regione Esterna ---
+ExternalRegion->AddRootLogicalVolume(cryoMother_log);
+
+// --- 4.Posizione Z nel World ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
+                  cryoMother_log, "CryoMother_Phys",
+                  logicWorld, false, 0, true);
+
 
 
 // Mother Cryoperm (?) Volume Solid
@@ -767,7 +791,7 @@ ExternalRegion->AddRootLogicalVolume(XXK_outerMother_log);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_outerMother_z_pos),
                   XXK_outerMother_log, "XXK_OuterMother_Phys",
-                  WorldLogVol, false, 0, true);
+                  cryoMother_log, false, 0, true);
 
 // ----------------------------------------------------------------------------------
 // ----------------------- FPA Assembly Mother Volume -------------------------------
@@ -2941,6 +2965,7 @@ ExternalRegion->AddRootLogicalVolume(XXK_topCap_log);
 
 // ----------------------------------------------------------------------------------
 // -------------------- YYK shield -------------------------
+// ----------------------------------------------------------------------------------
 
 // --- 2. Solidi ---
 // Tubo Cilindrico Esterno
@@ -2962,13 +2987,13 @@ G4LogicalVolume* vesselBotLid_log = new G4LogicalVolume(vesselBotLid_solid, Al, 
 
 // --- 4. Posizionamento ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, vesselTopLid_z), vesselTopLid_log, 
-                  "VesselTopLid_Phys", WorldLogVol, false, 0, true);
+                  "VesselTopLid_Phys", cryoMother_log, false, 0, true);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, vesselTube_z), vesselTube_log, 
-                  "VesselTube_Phys", WorldLogVol, false, 0, true);
+                  "VesselTube_Phys", cryoMother_log, false, 0, true);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, vesselBotLid_z), vesselBotLid_log, 
-                  "VesselBotLid_Phys", WorldLogVol, false, 0, true);
+                  "VesselBotLid_Phys", cryoMother_log, false, 0, true);
 
 // --- 5. Associazione alla Regione Esterna ---
 ExternalRegion->AddRootLogicalVolume(vesselTopLid_log);
@@ -2999,13 +3024,13 @@ G4LogicalVolume* ZZK_botLid_log = new G4LogicalVolume(ZZK_botLid_solid, Al, "ZZK
 // --- 4. Posizionamento ---
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_topLid_z), ZZK_topLid_log, 
-                  "ZZK_TopLid_Phys", WorldLogVol, false, 0, true);
+                  "ZZK_TopLid_Phys", cryoMother_log, false, 0, true);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_tube_z), ZZK_tube_log, 
-                  "ZZK_Tube_Phys", WorldLogVol, false, 0, true);
+                  "ZZK_Tube_Phys", cryoMother_log, false, 0, true);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_botLid_z), ZZK_botLid_log, 
-                  "ZZK_BotLid_Phys", WorldLogVol, false, 0, true);
+                  "ZZK_BotLid_Phys", cryoMother_log, false, 0, true);
 
 // --- 5. Associazione alla Regione Esterna ---
 ExternalRegion->AddRootLogicalVolume(ZZK_topLid_log);
@@ -3039,7 +3064,7 @@ G4LogicalVolume* filterHousing1_log = new G4LogicalVolume(filterHousing1_solid,
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, filter1_z_pos),
                   filterHousing1_log, "FilterHousing1_Phys",
-                  WorldLogVol, false, 0, true);
+                  cryoMother_log, false, 0, true);
 
 ExternalRegion->AddRootLogicalVolume(filterHousing1_log);
 
@@ -3062,7 +3087,7 @@ G4LogicalVolume* filterHousing2_log = new G4LogicalVolume(filterHousing2_solid,
 // --- 4. Posizionamento ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, filter2_z_pos),
                   filterHousing2_log, "FilterHousing2_Phys",
-                  WorldLogVol, false, 0, true);
+                  cryoMother_log, false, 0, true);
 
 
 // Aggiunta alla regione esterna
