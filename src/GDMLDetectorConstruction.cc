@@ -651,7 +651,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
     G4double frame_z_center = win_z_pos + fpaShell_z_rel; 
     G4double FPAframeBox_halfThick = 26.9 / 2.0 * mm;
-
+    G4double FPAframeBox_radial_dist = 158.85 * mm; 
+    G4double FPAframeBox_z_offset = 173.44 * mm;
 
 
 
@@ -2680,10 +2681,6 @@ ElBox_mat->AddMaterial(Al, 100*perCent);
 
 G4LogicalVolume* FPAframeBox_log = new G4LogicalVolume(FPAframeBox_solid, ElBox_mat, "FPAframeBox_Log");
 
-// --- 4. Parametri di Posizionamento ---
-G4double box_radial_dist = 158.85 * mm; 
-G4double box_z_offset = 173.44 * mm;
-
 for (G4int i = 0; i < 3; i++) {
     G4double angle = i * 120.0 * deg;
 
@@ -2695,7 +2692,7 @@ for (G4int i = 0; i < 3; i++) {
     rotB.rotateZ(angle);
 
     // --- POSIZIONE ---
-    G4ThreeVector posB(box_radial_dist, 0, box_z_offset);
+    G4ThreeVector posB(FPAframeBox_radial_dist, 0, FPAframeBox_z_offset);
     posB.rotateZ(angle);
 
     new G4PVPlacement(G4Transform3D(rotB, posB), 
