@@ -151,7 +151,7 @@ void ColorizeByMaterial() {
             visAtt->SetForceSolid(true);
         }
         else if (matName == "Al6061" || matName == "G4_Al") {
-            visAtt->SetColour(G4Colour(0.7, 0.7, 0.7)); // Alluminio
+            visAtt->SetColour(G4Colour(0.5, 0.5, 0.5)); // Alluminio
             visAtt->SetForceSolid(true);
         }
         else if (matName == "G4_Galactic" || matName == "G4_AIR" && matName != "tmp") {
