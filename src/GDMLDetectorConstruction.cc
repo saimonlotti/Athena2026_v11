@@ -663,8 +663,15 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double XXK_shield_top = cryoTube1_bottom - gap_cryo_to_XXK_shield;
     G4double XXK_shieldTube_z_pos = XXK_shield_top - (XXK_shield_H / 2.0);
     G4double XXK_shieldBase_z_pos = XXK_shield_top - XXK_shield_H - (XXK_base_H / 2.0);
-
-
+G4double XXK_outerMother_R = 262.5 * mm;
+G4double XXK_outerMother_H = 685.0 * mm;
+G4double cryoBottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
+G4double XXK_outerMother_shift = 63.5 * mm;
+G4double XXK_outerMother_z_pos = cryoBottom - XXK_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
+G4double XXK_shieldTube_shift = 161.0 * mm; // La cima dello schermo è a 161 mm dal cryoBottom. 
+G4double local_shield_top = -(XXK_shieldTube_shift - XXK_outerMother_shift);
+G4double XXK_local_tube_z = local_shield_top - (XXK_shield_H / 2.0);
+G4double XXK_local_base_z = local_shield_top - XXK_shield_H - (XXK_base_H / 2.0);
 
   //------------------ Get WORLD Logical Volume ----------------------------------------
 
@@ -681,9 +688,24 @@ cryophy->AddElement(elFe, 14.0*perCent);
 // Mother Cryoperm (?) Volume Solid
 
 // ----------------------------------------------------------------------------------
-// -------------------- External Shield Mother Volume -------------------------------
+// -------------------- Volume Madre dello shield XXK --------------------------
 // ----------------------------------------------------------------------------------
 
+G4Tubs* XXK_outerMother_solid = new G4Tubs("XXK_OuterMother_Solid",
+                                           0.0 * mm, XXK_outerMother_R,
+                                           XXK_outerMother_H / 2.0,
+                                           0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* XXK_outerMother_log = new G4LogicalVolume(XXK_outerMother_solid, 
+                                                           vacuum, // Materiale di fondo
+                                                           "XXK_OuterMother_Log");
+
+XXK_outerMother_log->SetRegion(ExternalRegion);
+ExternalRegion->AddRootLogicalVolume(XXK_outerMother_log);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_outerMother_z_pos),
+                  XXK_outerMother_log, "XXK_OuterMother_Phys",
+                  fpaMother_log, false, 0, true);
 
 // ----------------------------------------------------------------------------------
 // ----------------------- FPA Assembly Mother Volume -------------------------------
@@ -2708,7 +2730,6 @@ G4VisAttributes* boxVis = new G4VisAttributes(G4Colour(0.0, 0.8, 0.2, 0.5)); // 
 boxVis->SetForceSolid(true);
 FPAframeBox_log->SetVisAttributes(boxVis);
 
-
 // ----------------------------------------------------------------------------------
 // -------------------- Schermo Cilindrico Esterno e Base ---------------------------
 // ----------------------------------------------------------------------------------
@@ -2730,21 +2751,17 @@ G4Tubs* XXK_shieldBase_solid = new G4Tubs("XXK_ShieldBase_Solid",
 G4LogicalVolume* XXK_shieldTube_log = new G4LogicalVolume(XXK_shieldTube_solid, tmp, "XXK_ShieldTube_Log");
 G4LogicalVolume* XXK_shieldBase_log = new G4LogicalVolume(XXK_shieldBase_solid, tmp, "XXK_ShieldBase_Log");
 
-// --- 4. Posizionamento ---
-new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_shieldTube_z_pos), 
+// Piazzamento nel volume logico della Madre 
+new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_local_tube_z), 
                   XXK_shieldTube_log, "XXK_ShieldTube_Phys", 
-                  fpaMother_log, false, 0, true);
+                  XXK_outerMother_log, false, 0, true);
 
-new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_shieldBase_z_pos), 
+new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_local_base_z), 
                   XXK_shieldBase_log, "XXK_ShieldBase_Phys", 
-                  fpaMother_log, false, 0, true);
+                  XXK_outerMother_log, false, 0, true);
 
-// --- 5. Attributi Visivi ---
-G4VisAttributes* XXK_shieldVis = new G4VisAttributes(G4Colour(0.7, 0.7, 0.7, 0.3)); // Grigio metallico trasparente
-XXK_shieldVis->SetForceWireframe(true); // Wireframe per vedere l'interno
-XXK_shieldTube_log->SetVisAttributes(XXK_shieldVis);
-XXK_shieldBase_log->SetVisAttributes(XXK_shieldVis);
-
+ExternalRegion->AddRootLogicalVolume(XXK_shieldTube_log);
+ExternalRegion->AddRootLogicalVolume(XXK_shieldBase_log);
 
 
 //------------------------------------------------------------------------------------------------------
