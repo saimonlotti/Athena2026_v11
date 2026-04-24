@@ -650,7 +650,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double radial_dist = 125.0 * mm; 
     G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
     G4double frame_z_center = win_z_pos + fpaShell_z_rel; 
-    
+    G4double fpaBox_halfThick = 26.9 / 2.0 * mm;
+
 
 
 
@@ -2650,9 +2651,62 @@ new G4PVPlacement(0,
 IntermediateRegion->AddRootLogicalVolume(fpaNeck2_log);
 
 
+// ----------------------------------------------------------------------------------   
+// -------------------- FPA Box  ------------------
+// ----------------------------------------------------------------------------------   
+// --- 1. Definizione dei vertici del poligono ---
+std::vector<G4TwoVector> polygon;
+polygon.push_back({-64.3*mm,  80.1*mm});  // Top-Left
+polygon.push_back({-64.3*mm,  11.2*mm});  // Mid-Left
+polygon.push_back({-107.9*mm, -75.2*mm}); // Shoulder-Left
+polygon.push_back({-94.1*mm, -108.7*mm}); // Bottom-Left
+polygon.push_back({ 94.0*mm, -108.5*mm}); // Bottom-Right
+polygon.push_back({ 108.0*mm, -75.3*mm}); // Shoulder-Right
+polygon.push_back({ 66.1*mm,  11.2*mm});  // Mid-Right
+polygon.push_back({ 66.1*mm,  80.1*mm});  // Top-Right
 
+// --- 2. Creazione del Solido Estruso ---
+// Estrudiamo da -fpaBox_halfThick a +fpaBox_halfThick lungo l'asse Z locale
+G4ExtrudedSolid* fpaBox_solid = new G4ExtrudedSolid("FPABox_Solid", polygon, fpaBox_halfThick, 
+                                                    G4TwoVector(0,0), 1.0, G4TwoVector(0,0), 1.0);
 
+// --- 3. Materiale (con fattore di riempimento Vtrue/Vsimp) ---
+G4double total_Vtrue = 52460.80 + 114594.85;
+G4double total_Vsimp = 241159.13 + 583131.01;
+G4double box_density = Al->GetDensity() * (total_Vtrue / total_Vsimp);
 
+G4Material* ElBox_mat = new G4Material("ElBox_Material", box_density, 1);
+ElBox_mat->AddMaterial(Al, 100*perCent);
+
+G4LogicalVolume* fpaBox_log = new G4LogicalVolume(fpaBox_solid, ElBox_mat, "FPABox_Log");
+
+// --- 4. Parametri di Posizionamento ---
+G4double box_radial_dist = 158.85 * mm; 
+G4double box_z_offset = 173.44 * mm;
+
+for (G4int i = 0; i < 3; i++) {
+    G4double angle = i * 120.0 * deg;
+
+    // --- ROTAZIONE ---
+    G4RotationMatrix rotB;
+    // 1. Ruotiamo di 90° su Y per orientare lo spessore (Z locale) lungo il raggio
+    rotB.rotateY(90.0 * deg);
+    // 2. Ruotiamo su Z per l'orientamento attorno al guscio
+    rotB.rotateZ(angle);
+
+    // --- POSIZIONE ---
+    G4ThreeVector posB(box_radial_dist, 0, box_z_offset);
+    posB.rotateZ(angle);
+
+    new G4PVPlacement(G4Transform3D(rotB, posB), 
+                      fpaBox_log, "FPABox_Phys", 
+                      fpaMother_log, false, i, true);
+}
+
+// VisAttributes
+G4VisAttributes* boxVis = new G4VisAttributes(G4Colour(0.0, 0.8, 0.2, 0.5)); // Verde
+boxVis->SetForceSolid(true);
+fpaBox_log->SetVisAttributes(boxVis);
 
 
 //------------------------------------------------------------------------------------------------------
