@@ -465,7 +465,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
     G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - nbTube1_height/2.0);
     G4double Nb_Assembly_z_world = 0;
-    G4double extMother_Z_world = -7.0 * mm - 37 * mm; // -37 per allineare il cryophi con fpa shell
+    G4double extMother_Z_world_shift = - 37 * mm; // -37 per allineare il cryophi con fpa shell
+    G4double extMother_Z_world = .0 * mm + extMother_Z_world_shift; // -37 per allineare il cryophi con fpa shell
     G4double extMother_H    = 254.00 * mm; 
     G4double extMother_Rout = 87.50 * mm; 
     G4double cryoTube1_H    = 33.00 * mm; 
@@ -2195,7 +2196,7 @@ G4Box* subBase_solid = new G4Box("SubBase_Solid", subBase_X/2.0, subBase_Y/2.0, 
 G4LogicalVolume* subBase_log = new G4LogicalVolume(subBase_solid, tmp_BaseBlock, "SubBase_Log");
 
 // Posizionamento 
-new G4PVPlacement(0, G4ThreeVector(0,0, subBase_z_center - 37 * mm), subBase_log, "SubBase_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, subBase_z_center + extMother_Z_world_shift), subBase_log, "SubBase_Phys", extMother_log, false, 0, true);
 
 // --- 2. Tubo Conico Centrale (G4Polycone) ---
 const G4int nZ_subTube = 2;
@@ -2206,7 +2207,7 @@ G4double rOutSubTube[nZ_subTube] = {subTube_Rout_bot, subTube_Rout_top};
 G4Polycone* subTube_solid = new G4Polycone("SubTube_Solid", 0*deg, 360*deg, nZ_subTube, zSubTube, rInSubTube, rOutSubTube);
 G4LogicalVolume* subTube_log = new G4LogicalVolume(subTube_solid, tmp_SubTube, "SubTube_Log");
 
-new G4PVPlacement(0, G4ThreeVector(0,0, subTube_z_center - 37 * mm), subTube_log, "SubTube_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, subTube_z_center + extMother_Z_world_shift), subTube_log, "SubTube_Phys", extMother_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
 const G4int nZ_subFunnel = 2;
@@ -2217,7 +2218,7 @@ G4double rOutSubFunnel[nZ_subFunnel] = {subFunnel_Rout_bot, subFunnel_Rout_top};
 G4Polycone* subFunnel_solid = new G4Polycone("SubFunnel_Solid", 0*deg, 360*deg, nZ_subFunnel, zSubFunnel, rInSubFunnel, rOutSubFunnel);
 G4LogicalVolume* subFunnel_log = new G4LogicalVolume(subFunnel_solid, tmp_SubFunnel, "SubFunnel_Log");
 
-new G4PVPlacement(0, G4ThreeVector(0,0, subFunnel_z_center - 37 * mm), subFunnel_log, "SubFunnel_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, subFunnel_z_center + extMother_Z_world_shift), subFunnel_log, "SubFunnel_Phys", extMother_log, false, 0, true);
 
 // Assegnazione Region
 IntermediateRegion->AddRootLogicalVolume(subBase_log);
