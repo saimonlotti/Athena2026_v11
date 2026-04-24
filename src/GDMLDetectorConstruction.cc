@@ -705,7 +705,7 @@ ExternalRegion->AddRootLogicalVolume(XXK_outerMother_log);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_outerMother_z_pos),
                   XXK_outerMother_log, "XXK_OuterMother_Phys",
-                  fpaMother_log, false, 0, true);
+                  WorldLogVol, false, 0, true);
 
 // ----------------------------------------------------------------------------------
 // ----------------------- FPA Assembly Mother Volume -------------------------------
