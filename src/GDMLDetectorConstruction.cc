@@ -653,8 +653,16 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double FPAframeBox_halfThick = 26.9 / 2.0 * mm;
     G4double FPAframeBox_radial_dist = 158.85 * mm; 
     G4double FPAframeBox_z_offset = frame_z_center;
-
-
+    G4double XXK_shield_H  = 244.0 * mm;
+    G4double XXK_shield_Rin    = 190.0 * mm;
+    G4double XXK_shield_Rout   = 191.0 * mm;
+    G4double XXK_base_H        = 1.0 * mm;
+    G4double XXK_base_Rout     = 191.0 * mm;
+    G4double gap_cryo_to_XXK_shield = 161.0 * mm;
+    G4double cryoTube1_bottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
+    G4double XXK_shield_top = cryoTube1_bottom - gap_cryo_to_XXK_shield;
+    G4double XXK_shieldTube_z_pos = XXK_shield_top - (XXK_shield_H / 2.0);
+    G4double XXK_shieldBase_z_pos = XXK_shield_top - XXK_shield_H - (XXK_base_H / 2.0);
 
 
 
@@ -1920,9 +1928,6 @@ G4LogicalVolume* cryoTube1_log = new G4LogicalVolume(cryoTube1_solid,
                                                      "CryoTube1_Log");
 
 // 4. Posizionamento relativo a extMother_log
-// Nota tecnica: con z = -117.537 mm e altezza 33 mm, la base del tubo si trova a -134.037 mm.
-// Poiché extMother_log è alto 254 mm (limite Z a -127 mm), questo valore porterà z = -110.5 mm.
-
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, cryoTube1_z_rel), 
                   cryoTube1_log, 
@@ -2702,6 +2707,44 @@ for (G4int i = 0; i < 3; i++) {
 G4VisAttributes* boxVis = new G4VisAttributes(G4Colour(0.0, 0.8, 0.2, 0.5)); // Verde
 boxVis->SetForceSolid(true);
 FPAframeBox_log->SetVisAttributes(boxVis);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Schermo Cilindrico Esterno e Base ---------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione dei Solidi ---
+// Cilindro (Tubo)
+G4Tubs* XXK_shieldTube_solid = new G4Tubs("XXK_ShieldTube_Solid", 
+                                      XXK_shield_Rin, XXK_shield_Rout, 
+                                      XXK_shield_H / 2.0, 
+                                      0.0*deg, 360.0*deg);
+
+// Base (Disco pieno)
+G4Tubs* XXK_shieldBase_solid = new G4Tubs("XXK_ShieldBase_Solid", 
+                                      0.0 * mm, XXK_base_Rout, 
+                                      XXK_base_H / 2.0, 
+                                      0.0*deg, 360.0*deg);
+
+// --- 3. Volumi Logici ---
+G4LogicalVolume* XXK_shieldTube_log = new G4LogicalVolume(XXK_shieldTube_solid, tmp, "XXK_ShieldTube_Log");
+G4LogicalVolume* XXK_shieldBase_log = new G4LogicalVolume(XXK_shieldBase_solid, tmp, "XXK_ShieldBase_Log");
+
+// --- 4. Posizionamento ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_shieldTube_z_pos), 
+                  XXK_shieldTube_log, "XXK_ShieldTube_Phys", 
+                  fpaMother_log, false, 0, true);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, XXK_shieldBase_z_pos), 
+                  XXK_shieldBase_log, "XXK_ShieldBase_Phys", 
+                  fpaMother_log, false, 0, true);
+
+// --- 5. Attributi Visivi ---
+G4VisAttributes* XXK_shieldVis = new G4VisAttributes(G4Colour(0.7, 0.7, 0.7, 0.3)); // Grigio metallico trasparente
+XXK_shieldVis->SetForceWireframe(true); // Wireframe per vedere l'interno
+XXK_shieldTube_log->SetVisAttributes(XXK_shieldVis);
+XXK_shieldBase_log->SetVisAttributes(XXK_shieldVis);
+
 
 
 //------------------------------------------------------------------------------------------------------
