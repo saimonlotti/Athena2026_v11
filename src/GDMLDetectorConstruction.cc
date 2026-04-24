@@ -728,7 +728,7 @@ G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0,
                                                 G4ThreeVector(0, 0, fpa_z_world), 
                                                 fpaMother_log, 
                                                 "FPA_Mother_Phys", 
-                                                WorldLogVol, 
+                                                XXK_outerMother_log, 
                                                 false, 
                                                 0, 
                                                 true);
