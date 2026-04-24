@@ -2559,22 +2559,22 @@ IntermediateRegion->AddRootLogicalVolume(fpaTop_log);
 // ----------------------------------------------------------------------------------
 
 // Usiamo i raggi del cono alla base (R1)
-G4Tubs* fpaBase_solid = new G4Tubs("FPABase_Solid", 
+G4Tubs* fpaShellBase_solid = new G4Tubs("fpaShellBase_Solid", 
                                    0,   //
                                    shell_R1in,  // Raggio esterno (combacia col cono)
                                    fpaBaseThick/2., 
                                    0.0*deg, 360.0*deg);
 
-G4LogicalVolume* fpaBase_log = new G4LogicalVolume(fpaBase_solid, tmp, "FPABase_Log");
+G4LogicalVolume* fpaShellBase_log = new G4LogicalVolume(fpaShellBase_solid, tmp, "fpaShellBase_Log");
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, fpaHexBase_z_rel), 
-                  fpaBase_log, 
-                  "FPABase_Phys", 
+                  fpaShellBase_log, 
+                  "fpaShellBase_Phys", 
                   fpaMother_log, 
                   false, 0, true);
 
-IntermediateRegion->AddRootLogicalVolume(fpaBase_log);
+IntermediateRegion->AddRootLogicalVolume(fpaShellBase_log);
 
 // ----------------------------------------------------------------------------------
 // -------------------- FPA Circular Top Plate (Sostituisce Hex) --------------------
