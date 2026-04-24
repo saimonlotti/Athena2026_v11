@@ -631,7 +631,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpaHexBase_z_rel = fpaBase_z_rel + fpaBase_H /2.0 + fpaBaseThick/2.0; //Posizione Z relativa a extMother_log
     G4double shell_H = 194.4 * mm; 
     G4double fpaNeck_H    = 35.9 * mm; //
-    G4double fpaNeck_H2    = 1.8 * mm; //
+    G4double fpaNeck2_H    = 1.8 * mm; //
     G4double fpaNeck_RinTop  = 30.0 * mm; //
     G4double fpaNeck_Rin  = 37.5 * mm; //
     G4double fpaNeck_Rout = 39.0 * mm; //
@@ -643,7 +643,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double shell_R2out = 111.7 * mm; // Raggio esterno cima
     G4double fpaShellTop_z_rel = fpaShell_z_rel + shell_H/2.0 + fpaShellTopThick/2.0; //Posizione Z relativa a extMother_log
     G4double fpaNeck_z_rel = fpaShellTop_z_rel + fpaShellTopThick/2.0 + fpaNeck_H/2.0;
-    G4double fpaNeck2_z_rel = fpaNeck_z_rel + fpaNeck_H/2.0 + fpaNeck_H2/2.0;
+    G4double fpaNeck2_z_rel = fpaNeck_z_rel + fpaNeck_H/2.0 + fpaNeck2_H/2.0;
+    G4double win_base = 195.7 * mm;
     G4double win_top  = 1.0 * mm; 
     G4double win_H    = (win_base /2. * pow(3,0.5)); 
     G4double radial_dist = 125.0 * mm; 
