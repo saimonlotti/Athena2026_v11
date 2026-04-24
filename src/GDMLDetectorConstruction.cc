@@ -2195,7 +2195,7 @@ G4Box* subBase_solid = new G4Box("SubBase_Solid", subBase_X/2.0, subBase_Y/2.0, 
 G4LogicalVolume* subBase_log = new G4LogicalVolume(subBase_solid, tmp_BaseBlock, "SubBase_Log");
 
 // Posizionamento 
-new G4PVPlacement(0, G4ThreeVector(0,0, subBase_z_center), subBase_log, "SubBase_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, subBase_z_center - 37 * mm), subBase_log, "SubBase_Phys", extMother_log, false, 0, true);
 
 // --- 2. Tubo Conico Centrale (G4Polycone) ---
 const G4int nZ_subTube = 2;
@@ -2206,7 +2206,7 @@ G4double rOutSubTube[nZ_subTube] = {subTube_Rout_bot, subTube_Rout_top};
 G4Polycone* subTube_solid = new G4Polycone("SubTube_Solid", 0*deg, 360*deg, nZ_subTube, zSubTube, rInSubTube, rOutSubTube);
 G4LogicalVolume* subTube_log = new G4LogicalVolume(subTube_solid, tmp_SubTube, "SubTube_Log");
 
-new G4PVPlacement(0, G4ThreeVector(0,0, subTube_z_center), subTube_log, "SubTube_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, subTube_z_center - 37 * mm), subTube_log, "SubTube_Phys", extMother_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
 const G4int nZ_subFunnel = 2;
@@ -2217,7 +2217,7 @@ G4double rOutSubFunnel[nZ_subFunnel] = {subFunnel_Rout_bot, subFunnel_Rout_top};
 G4Polycone* subFunnel_solid = new G4Polycone("SubFunnel_Solid", 0*deg, 360*deg, nZ_subFunnel, zSubFunnel, rInSubFunnel, rOutSubFunnel);
 G4LogicalVolume* subFunnel_log = new G4LogicalVolume(subFunnel_solid, tmp_SubFunnel, "SubFunnel_Log");
 
-new G4PVPlacement(0, G4ThreeVector(0,0, subFunnel_z_center), subFunnel_log, "SubFunnel_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, subFunnel_z_center - 37 * mm), subFunnel_log, "SubFunnel_Phys", extMother_log, false, 0, true);
 
 // Assegnazione Region
 IntermediateRegion->AddRootLogicalVolume(subBase_log);
