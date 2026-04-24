@@ -2999,13 +2999,13 @@ G4LogicalVolume* ZZK_botLid_log = new G4LogicalVolume(ZZK_botLid_solid, Al, "ZZK
 // --- 4. Posizionamento ---
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_topLid_z), ZZK_topLid_log, 
-                  "ZZK_TopLid_Phys", logicWorld, false, 0, true);
+                  "ZZK_TopLid_Phys", WorldLogVol, false, 0, true);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_tube_z), ZZK_tube_log, 
-                  "ZZK_Tube_Phys", logicWorld, false, 0, true);
+                  "ZZK_Tube_Phys", WorldLogVol, false, 0, true);
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_botLid_z), ZZK_botLid_log, 
-                  "ZZK_BotLid_Phys", logicWorld, false, 0, true);
+                  "ZZK_BotLid_Phys", WorldLogVol, false, 0, true);
 
 // --- 5. Associazione alla Regione Esterna ---
 ExternalRegion->AddRootLogicalVolume(ZZK_topLid_log);
@@ -3039,7 +3039,7 @@ G4LogicalVolume* filterHousing1_log = new G4LogicalVolume(filterHousing1_solid,
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, filter1_z_pos),
                   filterHousing1_log, "FilterHousing1_Phys",
-                  XXK_outerMother_log, false, 0, true);
+                  WorldLogVol, false, 0, true);
 
 ExternalRegion->AddRootLogicalVolume(filterHousing1_log);
 
@@ -3062,7 +3062,7 @@ G4LogicalVolume* filterHousing2_log = new G4LogicalVolume(filterHousing2_solid,
 // --- 4. Posizionamento ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, filter2_z_pos),
                   filterHousing2_log, "FilterHousing2_Phys",
-                  XXK_outerMother_log, false, 0, true);
+                  WorldLogVol, false, 0, true);
 
 
 // Aggiunta alla regione esterna
