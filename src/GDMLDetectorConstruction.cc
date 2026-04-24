@@ -2682,12 +2682,12 @@ ElBox_mat->AddMaterial(Al, 100*perCent);
 G4LogicalVolume* FPAframeBox_log = new G4LogicalVolume(FPAframeBox_solid, ElBox_mat, "FPAframeBox_Log");
 
 for (G4int i = 0; i < 3; i++) {
-    G4double angle = i * 120.0 * deg;
+    G4double angle = i * 120.0 * deg ; 
 
     // --- ROTAZIONE ---
     G4RotationMatrix rotB;
-    rotB.rotateX(90.0 * deg);
-    rotB.rotateZ(angle);
+    rotB.rotateY(90.0 * deg );
+    rotB.rotateZ(angle + 90 * deg);
 
     // --- POSIZIONE ---
     G4ThreeVector posB(FPAframeBox_radial_dist, 0, FPAframeBox_z_offset);
