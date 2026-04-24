@@ -622,7 +622,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     //G4double frame_z_center = - 35.0 * mm; // Quota per i telai //allineato con shell
     G4double box_z_center   = - 24.5 * mm; // Quota per le scatole
     G4double fpaBaseThick = 4.6 * mm;
-    G4double fpaTopThick = 2.0 * mm;
+    G4double fpaShellTopThick = 2.0 * mm;
     G4double topHoleRadius = 30.0 * mm;
     G4double fpaHexBase_z_rel = fpaBase_z_rel + fpaBase_H /2.0 + fpaBaseThick/2.0; //Posizione Z relativa a extMother_log
     G4double shell_H = 194.4 * mm; 
@@ -635,8 +635,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double shell_R1out = 141.1 * mm; // Raggio esterno fondo
     G4double shell_R2in  = 108.9 * mm; // Raggio interno cima
     G4double shell_R2out = 111.7 * mm; // Raggio esterno cima
-    G4double fpaTop_z_rel = fpaShell_z_rel + shell_H/2.0 + fpaTopThick/2.0; //Posizione Z relativa a extMother_log
-    G4double fpaNeck_z_rel = fpaTop_z_rel + fpaTopThick/2.0 + fpaNeck_H/2.0;
+    G4double fpaShellTop_z_rel = fpaShell_z_rel + shell_H/2.0 + fpaShellTopThick/2.0; //Posizione Z relativa a extMother_log
+    G4double fpaNeck_z_rel = fpaShellTop_z_rel + fpaShellTopThick/2.0 + fpaNeck_H/2.0;
     G4double win_base = 195.7 * mm;
     G4double win_top  = 1.0 * mm; 
     G4double win_H    = (win_base /2. * pow(3,0.5)); 
@@ -2513,45 +2513,45 @@ IntermediateRegion->AddRootLogicalVolume(fpaHexBase_log);
 // ----------------------------------------------------------------------------------
 
 // 1. Vertici del poligono esterno (Antiorario - CCW)
-std::vector<G4TwoVector> fpaTopOuter;
-fpaTopOuter.push_back(G4TwoVector(-105.0 * mm, -38.2 * mm));
-fpaTopOuter.push_back(G4TwoVector(  19.5 * mm, -110.0 * mm));
-fpaTopOuter.push_back(G4TwoVector(  85.5 * mm,  -71.9 * mm));
-fpaTopOuter.push_back(G4TwoVector(  85.4 * mm,   71.9 * mm));
-fpaTopOuter.push_back(G4TwoVector(  19.4 * mm,  110.0 * mm));
-fpaTopOuter.push_back(G4TwoVector(-105.0 * mm,   38.0 * mm));
+std::vector<G4TwoVector> fpaShellTopOuter;
+fpaShellTopOuter.push_back(G4TwoVector(-105.0 * mm, -38.2 * mm));
+fpaShellTopOuter.push_back(G4TwoVector(  19.5 * mm, -110.0 * mm));
+fpaShellTopOuter.push_back(G4TwoVector(  85.5 * mm,  -71.9 * mm));
+fpaShellTopOuter.push_back(G4TwoVector(  85.4 * mm,   71.9 * mm));
+fpaShellTopOuter.push_back(G4TwoVector(  19.4 * mm,  110.0 * mm));
+fpaShellTopOuter.push_back(G4TwoVector(-105.0 * mm,   38.0 * mm));
 
 // 2. Definizione dello spessore e sezioni Z
 std::vector<G4ExtrudedSolid::ZSection> zSecTop;
-zSecTop.push_back(G4ExtrudedSolid::ZSection(-fpaTopThick/2., G4TwoVector(0,0), 1.0));
-zSecTop.push_back(G4ExtrudedSolid::ZSection( fpaTopThick/2., G4TwoVector(0,0), 1.0));
+zSecTop.push_back(G4ExtrudedSolid::ZSection(-fpaShellTopThick/2., G4TwoVector(0,0), 1.0));
+zSecTop.push_back(G4ExtrudedSolid::ZSection( fpaShellTopThick/2., G4TwoVector(0,0), 1.0));
 
-G4ExtrudedSolid* fpaTopPlate_solid = new G4ExtrudedSolid("FPATopPlate_Solid", fpaTopOuter, zSecTop);
+G4ExtrudedSolid* fpaShellTopPlate_solid = new G4ExtrudedSolid("fpaShellTopPlate_Solid", fpaShellTopOuter, zSecTop);
 
 // 3. Foro circolare centrale
-G4Tubs* fpaTopHole_solid = new G4Tubs("FPATopHole_Solid", 
+G4Tubs* fpaShellTopHole_solid = new G4Tubs("fpaShellTopHole_Solid", 
                                        0.0, topHoleRadius, 
-                                       (fpaTopThick + 0.2*mm)/2., // Leggermente più alto per sottrazione pulita
+                                       (fpaShellTopThick + 0.2*mm)/2., // Leggermente più alto per sottrazione pulita
                                        0.0, 360.0*deg);
 
 // Sottrazione booleana
-G4SubtractionSolid* fpaTopFinal_solid = new G4SubtractionSolid("FPATopFinal_Solid", 
-                                                               fpaTopPlate_solid, 
-                                                               fpaTopHole_solid);
+G4SubtractionSolid* fpaShellTopFinal_solid = new G4SubtractionSolid("fpaShellTopFinal_Solid", 
+                                                               fpaShellTopPlate_solid, 
+                                                               fpaShellTopHole_solid);
 
 // 4. Volume Logico (Materiale Alluminio per visibilità)
-G4LogicalVolume* fpaTop_log = new G4LogicalVolume(fpaTopFinal_solid, tmp, "FPATop_Log");
+G4LogicalVolume* fpaShellTop_log = new G4LogicalVolume(fpaShellTopFinal_solid, tmp, "fpaShellTop_Log");
 
 // 5. Posizionamento Relativo a fpaMother_log
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, fpaTop_z_rel), 
-                  fpaTop_log, 
-                  "FPATop_Phys", 
+                  G4ThreeVector(0, 0, fpaShellTop_z_rel), 
+                  fpaShellTop_log, 
+                  "fpaShellTop_Phys", 
                   fpaMother_log, 
                   false, 0, true);
 
 // 6. Assegnazione Regione
-IntermediateRegion->AddRootLogicalVolume(fpaTop_log);
+IntermediateRegion->AddRootLogicalVolume(fpaShellTop_log);
 */
 
 // ----------------------------------------------------------------------------------
@@ -2561,7 +2561,7 @@ IntermediateRegion->AddRootLogicalVolume(fpaTop_log);
 // Usiamo i raggi del cono alla base (R1)
 G4Tubs* fpaShellBase_solid = new G4Tubs("fpaShellBase_Solid", 
                                    0,   //
-                                   shell_R1in,  // Raggio esterno (combacia col cono)
+                                   shell_R1out,  
                                    fpaBaseThick/2., 
                                    0.0*deg, 360.0*deg);
 
@@ -2581,30 +2581,22 @@ IntermediateRegion->AddRootLogicalVolume(fpaShellBase_log);
 // ----------------------------------------------------------------------------------
 
 // Usiamo il raggio del cono alla sommità (R2)
-G4Tubs* fpaTop_solid = new G4Tubs("FPATop_Solid", 
+G4Tubs* fpaShellTop_solid = new G4Tubs("fpaShellTop_Solid", 
                                   topHoleRadius, // Raggio interno (per il collo)
                                   shell_R2out,   // Raggio esterno (combacia col cono)
-                                  fpaTopThick/2., 
+                                  fpaShellTopThick/2., 
                                   0.0*deg, 360.0*deg);
 
-G4LogicalVolume* fpaTop_log = new G4LogicalVolume(fpaTop_solid, tmp, "FPATop_Log");
+G4LogicalVolume* fpaShellTop_log = new G4LogicalVolume(fpaShellTop_solid, tmp, "fpaShellTop_Log");
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, fpaTop_z_rel), 
-                  fpaTop_log, 
-                  "FPATop_Phys", 
+                  G4ThreeVector(0, 0, fpaShellTop_z_rel), 
+                  fpaShellTop_log, 
+                  "fpaShellTop_Phys", 
                   fpaMother_log, 
                   false, 0, true);
 
-IntermediateRegion->AddRootLogicalVolume(fpaTop_log);
-
-
-
-
-
-
-
-
+IntermediateRegion->AddRootLogicalVolume(fpaShellTop_log);
 
 
 // ----------------------------------------------------------------------------------
@@ -2620,7 +2612,7 @@ G4Tubs* fpaNeck_solid = new G4Tubs("FPANeck_Solid",
 // 3. Volume Logico (Alluminio per visibilità)
 G4LogicalVolume* fpaNeck_log = new G4LogicalVolume(fpaNeck_solid, tmp, "FPANeck_Log");
 
-// 4. Posizionamento relativo: Appoggiato su fpaTop_z_rel
+// 4. Posizionamento relativo: Appoggiato su fpaShellTop_z_rel
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, fpaNeck_z_rel), 
                   fpaNeck_log, 
