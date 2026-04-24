@@ -652,7 +652,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double frame_z_center = win_z_pos + fpaShell_z_rel; 
     G4double FPAframeBox_halfThick = 26.9 / 2.0 * mm;
     G4double FPAframeBox_radial_dist = 158.85 * mm; 
-    G4double FPAframeBox_z_offset = 173.44 * mm;
+    G4double FPAframeBox_z_offset = frame_z_center;
 
 
 
@@ -2686,9 +2686,7 @@ for (G4int i = 0; i < 3; i++) {
 
     // --- ROTAZIONE ---
     G4RotationMatrix rotB;
-    // 1. Ruotiamo di 90° su Y per orientare lo spessore (Z locale) lungo il raggio
-    rotB.rotateY(90.0 * deg);
-    // 2. Ruotiamo su Z per l'orientamento attorno al guscio
+    rotB.rotateX(90.0 * deg);
     rotB.rotateZ(angle);
 
     // --- POSIZIONE ---
