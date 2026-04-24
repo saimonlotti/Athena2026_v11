@@ -681,7 +681,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double baseRing_Rin  = 130.0 * mm;
     G4double baseRing_Rout = 262.5 * mm;
     G4double baseRing_H    = 8.0 * mm;
-    G4double plate_z_pos = XXK_local_tube_z + XXK_local_tube_H / 2.0 ; // 5 mm di distanza dal tubo
+    G4double plate_z_pos = XXK_local_tube_z + XXK_shield_H / 2.0 ; 
     G4double rim_z_pos = plate_z_pos + (plate_H / 2.0) + (rim_H / 2.0); 
     G4double XXK_baseRing_z_pos = rim_z_pos + rim_H / 2.0 - baseRing_H / 2.0;
     G4double XXK_cone_H     = 392.0 * mm;
@@ -2808,7 +2808,7 @@ G4LogicalVolume* supportPlate_log = new G4LogicalVolume(supportPlate_solid,
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, plate_z_pos),
                   supportPlate_log, "SupportPlate_Phys",
-                  outerMother_log, false, 0, true);
+                  XXK_outerMother_log, false, 0, true);
 
 ExternalRegion->AddRootLogicalVolume(supportPlate_log);
 
