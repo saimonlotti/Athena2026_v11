@@ -157,6 +157,9 @@ void ColorizeByMaterial() {
         else if (matName == "G4_Galactic" || matName == "G4_AIR" && matName != "tmp") {
             visAtt->SetVisibility(false); // Nascondi i volumi di vuoto/aria
         }
+        else if (matName == "tmp") {
+            visAtt->SetColour(G4Colour(0.1, 0.1, 0.1)); // materiali da definire in grigio scuro
+            visAtt->SetForceSolid(true);}
         else {
             // Colore di default per materiali non specificati
             visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.2)); 
