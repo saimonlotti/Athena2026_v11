@@ -642,6 +642,9 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double win_H    = (win_base /2. * pow(3,0.5)); 
     G4double radial_dist = 125.0 * mm; 
     G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
+    G4double frame_z_center = win_z_pos + fpaShell_z_rel; 
+    
+    
 
 
 
@@ -2427,7 +2430,7 @@ for (G4int i = 0; i < 3; i++) {
     rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
 
     //G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
-    G4ThreeVector posF(frame_radial_dist, 0, win_z_pos); // Allineato con la finestra
+    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center); // Allineato con la finestra
 
     posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
 
@@ -2444,7 +2447,7 @@ for (G4int i = 0; i < 3; i++) {
     rotB.rotateZ(boxAngle + 90.0 * deg); // Orientamento tangenziale/radiale della scatola
 
 
-    G4ThreeVector posB(box_radial_dist, 0, win_z_pos); // Allineato con la finestra
+    G4ThreeVector posB(box_radial_dist, 0, frame_z_center); // Allineato con la finestra
     posB.rotateZ(boxAngle);       // Ruota il punto di piazzamento
 
     new G4PVPlacement(G4Transform3D(rotB, posB), 
