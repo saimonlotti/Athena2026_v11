@@ -694,6 +694,43 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double XXK_topCap_Rout = 173.2 * mm;
     G4double XXK_topCap_H    = 1.0 * mm;
     G4double topCap_z_pos = cone_z_pos + (XXK_cone_H / 2.0) + (XXK_topCap_H / 2.0);
+    G4double topCap_upper_surface = topCap_z_pos + (XXK_topCap_H / 2.0);
+    G4double gap_to_outer_lid = 36.6 * mm;
+    G4double vessel_Rin      = 348.0 * mm;
+    G4double vessel_Rout     = 349.0 * mm;
+    G4double vessel_H        = 757.1 * mm; // Altezza del tubo cilindrico
+    G4double vessel_lid_H    = 1.0 * mm;   // Spessore dei coperchi
+    G4double vessel_lid_Rin  = 60.7 * mm;  // Foro nel coperchio superiore
+    G4double outer_assembly_top_Z = topCap_upper_surface + gap_to_outer_lid + vessel_lid_H;
+    G4double vesselTopLid_z = outer_assembly_top_Z - (vessel_lid_H / 2.0);
+    G4double vesselTube_z   = outer_assembly_top_Z - vessel_lid_H - (vessel_H / 2.0);
+    G4double vesselBotLid_z = outer_assembly_top_Z - vessel_lid_H - vessel_H - (vessel_lid_H / 2.0);
+    G4double vesselTop_upper_surface = vesselTopLid_z + (vessel_lid_H / 2.0);
+    G4double gap_to_ZZK = 19.6 * mm; //
+    G4double ZZK_inner_ceiling_Z = vesselTop_upper_surface + gap_to_ZZK;
+    G4double ZZK_tube_Rin    = 470.0 * mm;
+    G4double ZZK_tube_Rout   = 473.0 * mm;
+    G4double ZZK_tube_H      = 795.7 * mm;
+    G4double ZZK_topLid_H    = 4.0 * mm;
+    G4double ZZK_topLid_Rin  = 63.1 * mm;
+    G4double ZZK_botLid_H    = 3.0 * mm;
+    G4double ZZK_topLid_z = ZZK_inner_ceiling_Z + (ZZK_topLid_H / 2.0);
+    G4double ZZK_tube_z   = ZZK_inner_ceiling_Z - (ZZK_tube_H / 2.0);
+    G4double ZZK_botLid_z = ZZK_inner_ceiling_Z - ZZK_tube_H - (ZZK_botLid_H / 2.0);
+    G4double filter1_H       = 56.0 * mm;
+    G4double filter1_Rin     = 73.5 * mm;
+    G4double filter1_RoutTop = 105.0 * mm;
+    G4double filter1_RoutBot = 94.5 * mm; 
+    G4double filter1_z_pos = ZZK_inner_ceiling_Z + ZZK_topLid_H / 2.0 + filter1_H / 2.0;
+    G4double filter2_H    = 217.0 * mm;
+    G4double filter2_Rin  = 96.6 * mm;
+    G4double filter2_Rout = 105.0 * mm;
+    G4double filter2_z_pos = filter1_z_pos + (filter1_H / 2.0) + (filter2_H / 2.0);
+
+
+
+
+
 
 
 
@@ -2902,9 +2939,134 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, topCap_z_pos),
 
 ExternalRegion->AddRootLogicalVolume(XXK_topCap_log);
 
+// ----------------------------------------------------------------------------------
+// -------------------- YYK shield -------------------------
+
+// --- 2. Solidi ---
+// Tubo Cilindrico Esterno
+G4Tubs* vesselTube_solid = new G4Tubs("VesselTube_Solid", vessel_Rin, vessel_Rout, 
+                                      vessel_H / 2.0, 0.*deg, 360.*deg);
+
+// Coperchio Superiore
+G4Tubs* vesselTopLid_solid = new G4Tubs("VesselTopLid_Solid", vessel_lid_Rin, vessel_Rout, 
+                                        vessel_lid_H / 2.0, 0.*deg, 360.*deg);
+
+// Coperchio Inferiore
+G4Tubs* vesselBotLid_solid = new G4Tubs("VesselBotLid_Solid", 0.0, vessel_Rout, 
+                                        vessel_lid_H / 2.0, 0.*deg, 360.*deg);
+
+// --- 3. Volumi Logici ---
+G4LogicalVolume* vesselTube_log   = new G4LogicalVolume(vesselTube_solid, Al, "VesselTube_Log");
+G4LogicalVolume* vesselTopLid_log = new G4LogicalVolume(vesselTopLid_solid, Al, "VesselTopLid_Log");
+G4LogicalVolume* vesselBotLid_log = new G4LogicalVolume(vesselBotLid_solid, Al, "VesselBotLid_Log");
+
+// --- 4. Posizionamento ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, vesselTopLid_z), vesselTopLid_log, 
+                  "VesselTopLid_Phys", WorldLogVol, false, 0, true);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, vesselTube_z), vesselTube_log, 
+                  "VesselTube_Phys", WorldLogVol, false, 0, true);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, vesselBotLid_z), vesselBotLid_log, 
+                  "VesselBotLid_Phys", WorldLogVol, false, 0, true);
+
+// --- 5. Associazione alla Regione Esterna ---
+ExternalRegion->AddRootLogicalVolume(vesselTopLid_log);
+ExternalRegion->AddRootLogicalVolume(vesselTube_log);
+ExternalRegion->AddRootLogicalVolume(vesselBotLid_log);
 
 
+// ----------------------------------------------------------------------------------
+// -------------------- ZZK Shield (Outer Radiation Shield) -------------------------
+// ----------------------------------------------------------------------------------
 
+// --- 2. Definizione dei Solidi ---
+// Tubo principale
+G4Tubs* ZZK_tube_solid = new G4Tubs("ZZK_Tube_Solid", ZZK_tube_Rin, ZZK_tube_Rout, 
+                                    ZZK_tube_H / 2.0, 0.*deg, 360.*deg);
+
+G4Tubs* ZZK_topLid_solid = new G4Tubs("ZZK_TopLid_Solid", ZZK_topLid_Rin, ZZK_tube_Rout, 
+                                      ZZK_topLid_H / 2.0, 0.*deg, 360.*deg);
+
+G4Tubs* ZZK_botLid_solid = new G4Tubs("ZZK_BotLid_Solid", 0.0, ZZK_tube_Rout, 
+                                      ZZK_botLid_H / 2.0, 0.*deg, 360.*deg);
+
+// --- 3. Volumi Logici ---
+G4LogicalVolume* ZZK_tube_log   = new G4LogicalVolume(ZZK_tube_solid, Al, "ZZK_Tube_Log");
+G4LogicalVolume* ZZK_topLid_log = new G4LogicalVolume(ZZK_topLid_solid, Al, "ZZK_TopLid_Log");
+G4LogicalVolume* ZZK_botLid_log = new G4LogicalVolume(ZZK_botLid_solid, Al, "ZZK_BotLid_Log");
+
+// --- 4. Posizionamento ---
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_topLid_z), ZZK_topLid_log, 
+                  "ZZK_TopLid_Phys", logicWorld, false, 0, true);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_tube_z), ZZK_tube_log, 
+                  "ZZK_Tube_Phys", logicWorld, false, 0, true);
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, ZZK_botLid_z), ZZK_botLid_log, 
+                  "ZZK_BotLid_Phys", logicWorld, false, 0, true);
+
+// --- 5. Associazione alla Regione Esterna ---
+ExternalRegion->AddRootLogicalVolume(ZZK_topLid_log);
+ExternalRegion->AddRootLogicalVolume(ZZK_tube_log);
+ExternalRegion->AddRootLogicalVolume(ZZK_botLid_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Alloggiamento Filtri (Filter Housing) -------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Materiale con Fattore di Riempimento ---
+G4double filter1_density_ratio = 289822.1 / 846248.08;
+G4Material* Filter_mat = new G4Material("Filter_Material", 
+                                        Al->GetDensity() * filter1_density_ratio, 1);
+Filter_mat->AddMaterial(Al, 100*perCent);
+
+// --- 3. Definizione del Solido ---
+G4Cons* filterHousing1_solid = new G4Cons("FilterHousing1_Solid",
+                                          filter1_Rin, filter1_RoutBot, // Base inferiore
+                                          filter1_Rin, filter1_RoutTop, // Base superiore
+                                          filter1_H / 2.0,              // Mezza altezza (28 mm)
+                                          0.0 * deg, 360.0 * deg);
+
+// --- 4. Volume Logico ---
+G4LogicalVolume* filterHousing1_log = new G4LogicalVolume(filterHousing1_solid, 
+                                                          Filter_mat, 
+                                                          "FilterHousing1_Log");
+
+// --- 5. Posizionamento ---
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, filter1_z_pos),
+                  filterHousing1_log, "FilterHousing1_Phys",
+                  XXK_outerMother_log, false, 0, true);
+
+ExternalRegion->AddRootLogicalVolume(filterHousing1_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Alloggiamento Filtri 2 (Filter Housing 2) -------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Definizione del Solido ---
+G4Tubs* filterHousing2_solid = new G4Tubs("FilterHousing2_Solid",
+                                          filter2_Rin, filter2_Rout,
+                                          filter2_H / 2.0,
+                                          0.0 * deg, 360.0 * deg);
+
+// --- 3. Volume Logico ---
+// Usiamo lo stesso materiale Filter_mat (o Al pieno se preferisci)
+G4LogicalVolume* filterHousing2_log = new G4LogicalVolume(filterHousing2_solid, 
+                                                          Filter_mat, 
+                                                          "FilterHousing2_Log");
+
+// --- 4. Posizionamento ---
+new G4PVPlacement(0, G4ThreeVector(0, 0, filter2_z_pos),
+                  filterHousing2_log, "FilterHousing2_Phys",
+                  XXK_outerMother_log, false, 0, true);
+
+
+// Aggiunta alla regione esterna
+ExternalRegion->AddRootLogicalVolume(filterHousing2_log);
 
 
 
