@@ -2686,7 +2686,7 @@ for (G4int i = 0; i < 3; i++) {
 
     // --- ROTAZIONE ---
     G4RotationMatrix rotB;
-    rotB.rotateY(-90.0 * deg );
+    rotB.rotateY(90.0 * deg );
     rotB.rotateZ(angle + 90 * deg);
 
     // --- POSIZIONE ---
