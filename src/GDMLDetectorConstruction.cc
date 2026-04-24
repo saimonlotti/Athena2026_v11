@@ -697,7 +697,7 @@ G4Tubs* XXK_outerMother_solid = new G4Tubs("XXK_OuterMother_Solid",
                                            0.0 * deg, 360.0 * deg);
 
 G4LogicalVolume* XXK_outerMother_log = new G4LogicalVolume(XXK_outerMother_solid, 
-                                                           vacuum, // Materiale di fondo
+                                                           G4_Galactic, // Materiale di fondo
                                                            "XXK_OuterMother_Log");
 
 XXK_outerMother_log->SetRegion(ExternalRegion);
