@@ -767,7 +767,7 @@ ExternalRegion->AddRootLogicalVolume(cryoMother_log);
 // --- 4.Posizione Z nel World ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
                   cryoMother_log, "CryoMother_Phys",
-                  logicWorld, false, 0, true);
+                  WorldLogVol, false, 0, true);
 
 
 
