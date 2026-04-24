@@ -750,7 +750,7 @@ G4LogicalVolume* fpaMother_log = new G4LogicalVolume(fpaMother_solid,
 
 // 4.  Posizionamento
 G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0, 
-                                                G4ThreeVector(0, 0, fpa_z_world + XXK_outerMother_shift + XXK_shieldTube_shift), 
+                                                G4ThreeVector(0, 0, fpa_z_world + XXK_outerMother_shift + XXK_shieldTube_shift + 10 * mm), 
                                                 fpaMother_log, 
                                                 "FPA_Mother_Phys", 
                                                 XXK_outerMother_log, 
