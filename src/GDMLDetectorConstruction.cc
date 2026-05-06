@@ -125,7 +125,7 @@ void PrintLogicalVolumesAndRegions() {
     outFile.close();
 }// --- Colorazione Automatica basata sul Materiale ---
 
-void ColorizeByMaterial() {
+/*void ColorizeByMaterial() {
     G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
     
     for (auto const& lv : *lvStore) {
@@ -169,6 +169,75 @@ void ColorizeByMaterial() {
         lv->SetVisAttributes(visAtt);
     }
 }//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+*/
+
+void ColorizeByMaterial() {
+    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
+    
+    for (auto const& lv : *lvStore) {
+        G4Material* mat = lv->GetMaterial();
+        G4String matName = mat->GetName();
+        G4VisAttributes* visAtt = new G4VisAttributes();
+
+        // --- Metalli Nobili e Schermi ---
+        if (matName == "G4_Au" || matName == "Au") {
+            visAtt->SetColour(G4Colour(1.0, 0.9, 0.0, 0.8)); // Oro
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "G4_Nb" || matName == "Nb") {
+            visAtt->SetColour(G4Colour(0.4, 0.7, 1.0, 0.6)); // Azzurro Niobio
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "Cryophy") {
+            visAtt->SetColour(G4Colour(0.3, 0.3, 0.3, 0.8)); // Grigio scuro
+            visAtt->SetForceSolid(true);
+        }
+        
+        // --- Rame e varianti di densità ---
+        else if (matName == "G4_Cu" || matName.contains("Copper") || matName.contains("Ring_Copper")) {
+            visAtt->SetColour(G4Colour(0.8, 0.4, 0.1, 0.7)); // Arancio Rame
+            visAtt->SetForceSolid(true);
+        }
+
+        // --- Alluminio e varianti ---
+        else if (matName == "Al6061" || matName == "G4_Al" || matName.contains("Al_adjusted") || matName.contains("T2StagePCB")) {
+            visAtt->SetColour(G4Colour(0.6, 0.6, 0.6, 0.5)); // Grigio Alluminio
+            visAtt->SetForceSolid(true);
+        }
+
+        // --- Materiali Plastici e Compositi ---
+        else if (matName == "PEEK") {
+            visAtt->SetColour(G4Colour(0.9, 0.9, 0.8, 1.0)); // Crema/Beige
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "ElectronicMix_Material" || matName == "DEA1_Material") {
+            visAtt->SetColour(G4Colour(0.2, 0.6, 0.2, 0.6)); // Verde Elettronica
+            visAtt->SetForceSolid(true);
+        }
+
+        // --- Semiconduttori e Membrane ---
+        else if (matName == "G4_Si" || matName == "Si") {
+            visAtt->SetColour(G4Colour(0.0, 0.4, 0.8, 0.4)); // Blu trasparente
+            visAtt->SetForceSolid(true);
+        }
+        else if (matName == "SiliconNitride" || matName == "Si3N4") {
+            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0, 0.6)); // Ciano
+            visAtt->SetForceSolid(true);
+        }
+
+        // --- Volumi di supporto e Vuoto ---
+        else if (matName == "G4_Galactic" || matName == "G4_AIR") {
+            visAtt->SetVisibility(false);
+        }
+        
+        else {
+            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.1)); // Default trasparente
+            visAtt->SetVisibility(true);
+        }
+
+        lv->SetVisAttributes(visAtt);
+    }
+}
 
 G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 {
