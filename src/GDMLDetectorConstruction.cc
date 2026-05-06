@@ -200,7 +200,7 @@ void ColorizeByMaterial() {
         }
 
         // --- Alluminio e varianti ---
-        else if (matName.contains("Al") || matName.contains("T2StagePCB")) {
+        else if (matName.contains("Al")) {
             visAtt->SetColour(G4Colour(0.6, 0.6, 0.6, 0.5)); // Grigio Alluminio
             visAtt->SetForceSolid(true);
         }
@@ -1584,7 +1584,7 @@ IntermediateRegion->AddRootLogicalVolume(SupStructRing_log);
 
 // --- 1. Material definition with density adjustment for the External Ring ---
 //density_SupStructExtRing_adj
-G4Material* Copper_SupStructExtRing = new G4Material("ExternalRing_Material_Adj", 
+G4Material* Copper_SupStructExtRing = new G4Material("ExternalRing_Cu_Adj", 
                                          density_SupStructExtRing_adj, 
                                          1); // 1 solo componente
 
@@ -1650,7 +1650,7 @@ IntermediateRegion->AddRootLogicalVolume(SupStructSupRing_log);
 // --- 1. Material definition with density adjustment ---
  //density_SupStructHexPlate_adj
 
-G4Material* Copper_SupStructHexPlate = new G4Material("SupStructHexPlate_Material_Adj", 
+G4Material* Copper_SupStructHexPlate = new G4Material("SupStructHexPlate_Cu_Adj", 
                                          density_SupStructHexPlate_adj, 
                                          1); // 1 solo componente
 
