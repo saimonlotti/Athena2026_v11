@@ -897,8 +897,8 @@ G4LogicalVolume* Nb_Assembly_log = new G4LogicalVolume(Nb_Assembly_solid,
   + (fpa_z_world + XXK_outerMother_shift + XXK_shieldTube_shift + 10 * mm)
   + extMother_Z_world;
 
-G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl; 
-// Z superficie Xifu = 334.35 mm
+// G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl; 
+// Z superficie Xifu = 334.35 mm ---> confermato che è a z=0 nel world dopo aver shiftato il cryoMother.
 
 
   // Create the main array element box
