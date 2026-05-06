@@ -194,13 +194,13 @@ void ColorizeByMaterial() {
         }
         
         // --- Rame e varianti di densità ---
-        else if (matName == "G4_Cu" || matName.contains("Copper") || matName.contains("Ring_Copper")) {
+        else if (matName.contains("Cu") || matName.contains("Copper")) {
             visAtt->SetColour(G4Colour(0.8, 0.4, 0.1, 0.7)); // Arancio Rame
             visAtt->SetForceSolid(true);
         }
 
         // --- Alluminio e varianti ---
-        else if (matName == "Al6061" || matName == "G4_Al" || matName.contains("Al_adjusted") || matName.contains("T2StagePCB")) {
+        else if (matName.contains("Al") || matName.contains("T2StagePCB")) {
             visAtt->SetColour(G4Colour(0.6, 0.6, 0.6, 0.5)); // Grigio Alluminio
             visAtt->SetForceSolid(true);
         }
