@@ -729,7 +729,10 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double filter2_z_pos = filter1_z_pos + (filter1_H / 2.0) + (filter2_H / 2.0);
     G4double cryoMother_R = 473.0 * mm;
     G4double cryoMother_H = 1075.7 * mm;
-    G4double cryoMother_z_pos = topCap_z_pos + XXK_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0);
+    G4double z_xifu_rel = 334.35 * mm;    //(Z superficie Xifu = 334.35 mm nel world senza shift)
+    G4double cryoMother_z_pos = topCap_z_pos + XXK_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel; // Posizione Z del centro del cryoMother nel world, spostato in modo che la superficie di Xifu sia a z=0 nel world.
+
+
 
 
 
@@ -749,7 +752,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
     
 // ----------------------------------------------------------------------------------
-// -------------------- Cryostat Mother Volume (Container Globale) ------------------
+// ---------------------------- Cryostat Mother Volume  -----------------------------
 // ----------------------------------------------------------------------------------
 
 // --- 2. Definizione del Solido e Logico ---
@@ -769,10 +772,6 @@ ExternalRegion->AddRootLogicalVolume(cryoMother_log);
 new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
                   cryoMother_log, "CryoMother_Phys",
                   WorldLogVol, false, 0, true);
-
-
-
-// Mother Cryoperm (?) Volume Solid
 
 // ----------------------------------------------------------------------------------
 // -------------------- Volume Madre dello shield XXK --------------------------
@@ -898,7 +897,8 @@ G4LogicalVolume* Nb_Assembly_log = new G4LogicalVolume(Nb_Assembly_solid,
   + (fpa_z_world + XXK_outerMother_shift + XXK_shieldTube_shift + 10 * mm)
   + extMother_Z_world;
 
-G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl;
+G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl; 
+// Z superficie Xifu = 334.35 mm
 
 
   // Create the main array element box
