@@ -1263,7 +1263,7 @@ InnerRegion->AddRootLogicalVolume(WaferCoating_log);
 // base material
 
  // Adjusted density ratio for the material to account for holes and gaps in the TopFlaps structure
-G4Material* Al_adjusted  = new G4Material("Al_adjusted", Al6061->GetDensity() * TopFlapsDensityratio, 1);;
+G4Material* Al_adjusted  = new G4Material("Al_adjusted", Al6061->GetDensity() * TopFlapsDensityratio, 5);;
 Al_adjusted->AddElement(elAl, 97.9*perCent);
 Al_adjusted->AddElement(elMg, 1.0*perCent);
 Al_adjusted->AddElement(elSi, 0.6*perCent);
@@ -2522,7 +2522,7 @@ IntermediateRegion->AddRootLogicalVolume(T2StageHolder_log);
 
 G4double density_T2StagePlate = Al6061->GetDensity() * (V_true_fpaBase / V_simp_fpaBase);
 
-G4Material* Al_T2StagePlate = new G4Material("Al_T2StagePlate", density_T2StagePlate, 1);
+G4Material* Al_T2StagePlate = new G4Material("Al_T2StagePlate", density_T2StagePlate, 5);
 Al_T2StagePlate->AddElement(elAl, 97.9*perCent);
 Al_T2StagePlate->AddElement(elMg, 1.0*perCent);
 Al_T2StagePlate->AddElement(elSi, 0.6*perCent);
@@ -2618,7 +2618,7 @@ IntermediateRegion->AddRootLogicalVolume(T2Shell_log);
 
 // --- 1. Definizione Materiali ---
 G4double box_ratio = 31468.0375 / 28579.8824; //
-G4Material* Al_FPABoxMat = new G4Material("Al_FPABoxMat", Al6061->GetDensity() * box_ratio, 1);
+G4Material* Al_FPABoxMat = new G4Material("Al_FPABoxMat", Al6061->GetDensity() * box_ratio, 5);
 Al_FPABoxMat->AddElement(elAl, 97.9*perCent);
 Al_FPABoxMat->AddElement(elMg, 1.0*perCent);
 Al_FPABoxMat->AddElement(elSi, 0.6*perCent);
