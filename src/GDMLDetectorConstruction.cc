@@ -281,10 +281,10 @@ Kapton->AddElement(elN, 2);
 Kapton->AddElement(elO, 5);
 
 // PEEK (C19 H14 O3)
-G4Material* peek = new G4Material("PEEK", 1.30*g/cm3, 3);
-peek->AddElement(elC, 19);
-peek->AddElement(elH, 14);
-peek->AddElement(elO, 3);
+G4Material* PEEK = new G4Material("PEEK", 1.30*g/cm3, 3);
+PEEK->AddElement(elC, 19);
+PEEK->AddElement(elH, 14);
+PEEK->AddElement(elO, 3);
 
 // Cryophy (81% Ni, 5% Mo, 14% Fe)
 G4Material* cryophy = new G4Material("Cryophy", 8.72*g/cm3, 3);
@@ -380,9 +380,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double TopFlapsPos_z = - Wafer_z_pos + Wafer_thick*0.5 + TopFlapsThickness*0.5;
     G4double TopFlapsUpThickness = 0.52 * mm;
     G4double VerticalGap = 1.27 * mm;
-    G4double TopFlapsTopPos_z = TopFlapsPos_z + (TopFlapsThickness * 0.5) + VerticalGap + (TopFlapsUpThickness * 0.5);
+    G4double TopFlapsUpPos_z = TopFlapsPos_z + (TopFlapsThickness * 0.5) + VerticalGap + (TopFlapsUpThickness * 0.5);
     G4double V_simp_SidePanels = 38542.1738 * mm3;
-    G4double densityratio2 = V_true_solid / V_simp_solid;
     G4double SidePanels_z_center = -40.68 * mm;
     G4double SidePanels_height = 70.25 * mm;
     G4double SidePanels_apo_in = 43.86 * mm;
@@ -573,24 +572,24 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm;
     G4double tube_ratio = 6987.4949 / 6485.116; //
     G4double arm_ratio = 2593.7789 / 2434.93758; //
-    G4double subBase_X = 10.0 * mm; //
-    G4double subBase_Y = 5.0 * mm;  //
-    G4double subBase_Z = 15.0 * mm; //
-    G4double subTube_H = 59.9 * mm; //
-    G4double subTube_Rin_bot = 0.9 * mm; //
-    G4double subTube_Rout_bot = 2.4 * mm; //
-    G4double subTube_Rin_top = 7.4 * mm; //
-    G4double subTube_Rout_top = 8.2 * mm; //
-    G4double subFunnel_H = 28.9 * mm; //
-    G4double subFunnel_Rin_bot = 7.4 * mm; //
-    G4double subFunnel_Rout_bot = 8.2 * mm; //
-    G4double subFunnel_Rin_top = 23.7 * mm; //
-    G4double subFunnel_Rout_top = 28.6 * mm; //
+    G4double T0ColdFingerBase_X = 10.0 * mm; //
+    G4double T0ColdFingerBase_Y = 5.0 * mm;  //
+    G4double T0ColdFingerBase_Z = 15.0 * mm; //
+    G4double T0ColdFingerTube_H = 59.9 * mm; //
+    G4double T0ColdFingerTube_Rin_bot = 0.9 * mm; //
+    G4double T0ColdFingerTube_Rout_bot = 2.4 * mm; //
+    G4double T0ColdFingerTube_Rin_top = 7.4 * mm; //
+    G4double T0ColdFingerTube_Rout_top = 8.2 * mm; //
+    G4double T0ColdFingerFunnel_H = 28.9 * mm; //
+    G4double T0ColdFingerFunnel_Rin_bot = 7.4 * mm; //
+    G4double T0ColdFingerFunnel_Rout_bot = 8.2 * mm; //
+    G4double T0ColdFingerFunnel_Rin_top = 23.7 * mm; //
+    G4double T0ColdFingerFunnel_Rout_top = 28.6 * mm; //
     G4double series_gap = 1.1 * mm;      
     G4double bottom_offset = 4.3 * mm;
-    G4double subBase_z_center = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (subBase_Z / 2.0);
-    G4double subTube_z_center = subBase_z_center + subBase_Z/2.0 + series_gap + (subTube_H / 2.0);
-    G4double subFunnel_z_center = subTube_z_center + subTube_H/2.0 + series_gap + subFunnel_H/2.0;
+    G4double T0ColdFingerBase_z_center = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (T0ColdFingerBase_Z / 2.0);
+    G4double T0ColdFingerTube_z_center = T0ColdFingerBase_z_center + T0ColdFingerBase_Z/2.0 + series_gap + (T0ColdFingerTube_H / 2.0);
+    G4double T0ColdFingerFunnel_z_center = T0ColdFingerTube_z_center + T0ColdFingerTube_H/2.0 + series_gap + T0ColdFingerFunnel_H/2.0;
     G4double fpaMother_H    = 683.00 * mm; 
     G4double fpaMother_Rout = 262.50 * mm; 
     G4double z_shift_internal = 159.237 * mm; 
@@ -1144,7 +1143,7 @@ G4LogicalVolume* SM1bracket_3_log = new G4LogicalVolume(SM1bracket_3, Cu, "SM1br
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, hexPlate_z_center - hexPlate_thick * 0.5 - SM1bracket_3_thickness * 0.5), 
+                  G4ThreeVector(0, 0, SupStructHexPlate_z_center - SupStructHexPlate_thick * 0.5 - SM1bracket_3_thickness * 0.5), 
                   SM1bracket_3_log, 
                   "SM1bracket_Phys", 
                   Nb_Assembly_log, 
@@ -1477,11 +1476,11 @@ IntermediateRegion->AddRootLogicalVolume(SupStructSidePanels_log);
 // -------------------- Define Ring with Density Adjustment -------------------------
 // ----------------------------------------------------------------------------------
 
-// --- 1. Material definition with density adjustment for the Ring ---// base material, in principle different from the one used for the board, but for now we can use the same and just adjust it with the volume ratio
+// --- 1. Material definition with density adjustment for the Ring ---
 
 //density_ring_adj
 G4Material* Copper_Ring = new G4Material("Ring_Copper_Adj", 
-                                         density_Ring_adj, 
+                                         density_SupStructRing_adj, 
                                          1); // 1 solo componente
 
 Copper_Ring->AddMaterial(Cu, 100*perCent);
@@ -1676,12 +1675,11 @@ InnerRegion->AddRootLogicalVolume(PEEK_collar_log);
 
 // ------------------ Layer di oro -----------------
 G4double AuThick = 0.010 * mm; // 10 micron
-G4double eps = 0.001 * mm;      // Piccolo offset per evitare superfici coincidenti nelle sottrazioni
 
 // --- A. Coating per la Base ---
 G4Tubs* Au_base_raw = new G4Tubs("Gold_Base_Raw", 
                                   49.00*mm, 49.00*mm + AuThick, 
-                                  (PEEK_base_thick/2., 0, 360*deg); // Il raggio interno è quello esterno del PEEK base, e lo spessore è AuThick    
+                                  PEEK_base_thick/2., 0, 360*deg); // Il raggio interno è quello esterno del PEEK base, e lo spessore è AuThick    
 
 G4LogicalVolume* Au_base_log = new G4LogicalVolume(Au_base_raw, Au, "Au_Base_Log");
 
@@ -2300,9 +2298,9 @@ IntermediateRegion->AddRootLogicalVolume(CMM_Shield5_log);
 
 // 2. Definizione del Solido
 G4Tubs* CMM_Shield6_solid = new G4Tubs("CMM_Shield6_Solid",
-                                       CMM_Shield6_Rin, 
-                                       CMM_Shield6_Rout,
-                                       CMM_Shield6_H / 2.0,
+                                       cryoTopTube_Rin, 
+                                       cryoTopTube_Rout,
+                                       cryoTopTube_H / 2.0,
                                        0.0 * deg, 
                                        360.0 * deg);
 
@@ -2417,13 +2415,13 @@ G4double rho_Cu = Cu->GetDensity();
 
 // Imbuto superiore
 G4double funnel_ratio = 3844.3131 / 10056.271; //
-G4Material* Cu_SubFunnel = new G4Material("Cu_SubFunnel", rho_Cu * funnel_ratio, 1);
-Cu_SubFunnel->AddElement(elCu, 100*perCent);
+G4Material* Cu_T0ColdFingerFunnel = new G4Material("Cu_T0ColdFingerFunnel", rho_Cu * funnel_ratio, 1);
+Cu_T0ColdFingerFunnel->AddElement(elCu, 100*perCent);
 
 // Tubo conico centrale
 G4double midTube_ratio = 2653.4093 / 3154.6423; //
-G4Material* Cu_SubTube = new G4Material("Cu_SubTube", rho_Cu * midTube_ratio, 1);
-Cu_SubTube->AddElement(elCu, 100*perCent);
+G4Material* Cu_T0ColdFingerTube = new G4Material("Cu_T0ColdFingerTube", rho_Cu * midTube_ratio, 1);
+Cu_T0ColdFingerTube->AddElement(elCu, 100*perCent);
 
 // Blocco di base
 G4double baseBlock_ratio = 750.0 / 700.0; //
@@ -2438,24 +2436,24 @@ G4LogicalVolume* T0ColdFingerBase_log = new G4LogicalVolume(T0ColdFingerBase_sol
 new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerBase_z_center + extMother_Z_world_shift), T0ColdFingerBase_log, "T0ColdFingerBase_Phys", extMother_log, false, 0, true);
 
 // --- 2. Tubo Conico Centrale (G4Polycone) ---
-const G4int nZ_subTube = 2;
-G4double zSubTube[nZ_subTube] = {-subTube_H/2.0, subTube_H/2.0};
-G4double rInSubTube[nZ_subTube] = {subTube_Rin_bot, subTube_Rin_top};
-G4double rOutSubTube[nZ_subTube] = {subTube_Rout_bot, subTube_Rout_top};
+const G4int nZ_T0ColdFingerTube = 2;
+G4double zT0ColdFingerTube[nZ_T0ColdFingerTube] = {-T0ColdFingerTube_H/2.0, T0ColdFingerTube_H/2.0};
+G4double rInT0ColdFingerTube[nZ_T0ColdFingerTube] = {T0ColdFingerTube_Rin_bot, T0ColdFingerTube_Rin_top};
+G4double rOutT0ColdFingerTube[nZ_T0ColdFingerTube] = {T0ColdFingerTube_Rout_bot, T0ColdFingerTube_Rout_top};
 
-G4Polycone* T0ColdFingerTube_solid = new G4Polycone("T0ColdFingerTube_Solid", 0*deg, 360*deg, nZ_subTube, zSubTube, rInSubTube, rOutSubTube);
-G4LogicalVolume* T0ColdFingerTube_log = new G4LogicalVolume(T0ColdFingerTube_solid, Cu_SubTube, "T0ColdFingerTube_Log");
+G4Polycone* T0ColdFingerTube_solid = new G4Polycone("T0ColdFingerTube_Solid", 0*deg, 360*deg, nZ_T0ColdFingerTube, zT0ColdFingerTube, rInT0ColdFingerTube, rOutT0ColdFingerTube);
+G4LogicalVolume* T0ColdFingerTube_log = new G4LogicalVolume(T0ColdFingerTube_solid, Cu_T0ColdFingerTube, "T0ColdFingerTube_Log");
 
 new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", extMother_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
-const G4int nZ_subFunnel = 2;
-G4double zSubFunnel[nZ_subFunnel] = {-subFunnel_H/2.0, subFunnel_H/2.0};
-G4double rInSubFunnel[nZ_subFunnel] = {subFunnel_Rin_bot, subFunnel_Rin_top};
-G4double rOutSubFunnel[nZ_subFunnel] = {subFunnel_Rout_bot, subFunnel_Rout_top};
+const G4int nZ_T0ColdFingerFunnel = 2;
+G4double zT0ColdFingerFunnel[nZ_T0ColdFingerFunnel] = {-T0ColdFingerFunnel_H/2.0, T0ColdFingerFunnel_H/2.0};
+G4double rInT0ColdFingerFunnel[nZ_T0ColdFingerFunnel] = {T0ColdFingerFunnel_Rin_bot, T0ColdFingerFunnel_Rin_top};
+G4double rOutT0ColdFingerFunnel[nZ_T0ColdFingerFunnel] = {T0ColdFingerFunnel_Rout_bot, T0ColdFingerFunnel_Rout_top};
 
-G4Polycone* T0ColdFingerFunnel_solid = new G4Polycone("T0ColdFingerFunnel_Solid", 0*deg, 360*deg, nZ_subFunnel, zSubFunnel, rInSubFunnel, rOutSubFunnel);
-G4LogicalVolume* T0ColdFingerFunnel_log = new G4LogicalVolume(T0ColdFingerFunnel_solid, Cu_SubFunnel, "T0ColdFingerFunnel_Log");
+G4Polycone* T0ColdFingerFunnel_solid = new G4Polycone("T0ColdFingerFunnel_Solid", 0*deg, 360*deg, nZ_T0ColdFingerFunnel, zT0ColdFingerFunnel, rInT0ColdFingerFunnel, rOutT0ColdFingerFunnel);
+G4LogicalVolume* T0ColdFingerFunnel_log = new G4LogicalVolume(T0ColdFingerFunnel_solid, Cu_T0ColdFingerFunnel, "T0ColdFingerFunnel_Log");
 
 new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerFunnel_z_center + extMother_Z_world_shift), T0ColdFingerFunnel_log, "T0ColdFingerFunnel_Phys", extMother_log, false, 0, true);
 
@@ -2501,7 +2499,7 @@ G4ExtrudedSolid* hole_solid = new G4ExtrudedSolid("Hole_Solid", holeVertices, ho
 G4SubtractionSolid* finalPlate_solid = new G4SubtractionSolid("FPAPlate_Solid", outerPlate_solid, hole_solid);
 
 // --- 5. Volume Logico e Piazzamento ---
-G4LogicalVolume* T2StageHolder_z_rel_log = new G4LogicalVolume(finalPlate_solid, Al6061, "T2StageHolder_Log");
+G4LogicalVolume* T2StageHolder_log = new G4LogicalVolume(finalPlate_solid, Al6061, "T2StageHolder_Log");
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, T2StageHolder_z_rel), 
@@ -2582,7 +2580,7 @@ debugWin_log->SetVisAttributes(debugVis);
 
 // 4. Sottrazione delle 3 finestre
 
-G4VSolid* shell_final = T2Shell_cone_solid;
+G4VSolid* T2Shell_final = T2Shell_cone_solid;
 
     for (G4int i = 0; i < 3; i++) {
         G4double angle = i * 120.0 * deg;
@@ -3093,15 +3091,15 @@ ExternalRegion->AddRootLogicalVolume(EMC_ADR_topCap_log);
 
 // --- 2. Solidi ---
 // Tubo Cilindrico Esterno
-G4Tubs* T4Stage20KTube_solid = new G4Tubs("T4Stage20KTube_Solid", T4Stage20K_tube_Rin, T4Stage20K_tube_Rout, 
+G4Tubs* T4Stage20KTube_solid = new G4Tubs("T4Stage20KTube_Solid", T4Stage20K_Rin, T4Stage20K_Rout, 
                                       T4Stage20K_tube_H / 2.0, 0.*deg, 360.*deg);
 
 // Coperchio Superiore
-G4Tubs* T4Stage20KTopLid_solid = new G4Tubs("T4Stage20KTopLid_Solid", T4Stage20K_lid_Rin, T4Stage20K_tube_Rout, 
+G4Tubs* T4Stage20KTopLid_solid = new G4Tubs("T4Stage20KTopLid_Solid", T4Stage20K_lid_Rin, T4Stage20K_Rout, 
                                         T4Stage20K_lid_H / 2.0, 0.*deg, 360.*deg);
 
 // Coperchio Inferiore
-G4Tubs* T4Stage20KBotLid_solid = new G4Tubs("T4Stage20KBotLid_Solid", 0.0, T4Stage20K_tube_Rout, 
+G4Tubs* T4Stage20KBotLid_solid = new G4Tubs("T4Stage20KBotLid_Solid", 0.0, T4Stage20K_Rout, 
                                         T4Stage20K_lid_H / 2.0, 0.*deg, 360.*deg);
 
 // --- 3. Volumi Logici ---
