@@ -3092,7 +3092,7 @@ ExternalRegion->AddRootLogicalVolume(EMC_ADR_topCap_log);
 // --- 2. Solidi ---
 // Tubo Cilindrico Esterno
 G4Tubs* T4Stage20KTube_solid = new G4Tubs("T4Stage20KTube_Solid", T4Stage20K_Rin, T4Stage20K_Rout, 
-                                      T4Stage20K_tube_H / 2.0, 0.*deg, 360.*deg);
+                                      T4Stage20K_H / 2.0, 0.*deg, 360.*deg);
 
 // Coperchio Superiore
 G4Tubs* T4Stage20KTopLid_solid = new G4Tubs("T4Stage20KTopLid_Solid", T4Stage20K_lid_Rin, T4Stage20K_Rout, 
@@ -3108,13 +3108,13 @@ G4LogicalVolume* T4Stage20KTopLid_log = new G4LogicalVolume(T4Stage20KTopLid_sol
 G4LogicalVolume* T4Stage20KBotLid_log = new G4LogicalVolume(T4Stage20KBotLid_solid, Al6061, "T4Stage20KBotLid_Log");
 
 // --- 4. Posizionamento ---
-new G4PVPlacement(0, G4ThreeVector(0, 0, T4Stage20K_topLid_z), T4Stage20KTopLid_log, 
+new G4PVPlacement(0, G4ThreeVector(0, 0, T4Stage20KTopLid_z), T4Stage20KTopLid_log, 
                   "T4Stage20KTopLid_Phys", cryoMother_log, false, 0, true);
 
-new G4PVPlacement(0, G4ThreeVector(0, 0, T4Stage20K_tube_z), T4Stage20KTube_log, 
+new G4PVPlacement(0, G4ThreeVector(0, 0, T4Stage20KTube_z), T4Stage20KTube_log, 
                   "T4Stage20KTube_Phys", cryoMother_log, false, 0, true);
 
-new G4PVPlacement(0, G4ThreeVector(0, 0, T4Stage20K_botLid_z), T4Stage20KBotLid_log, 
+new G4PVPlacement(0, G4ThreeVector(0, 0, T4Stage20KBotLid_z), T4Stage20KBotLid_log, 
                   "T4Stage20KBotLid_Phys", cryoMother_log, false, 0, true);
 
 // --- 5. Associazione alla Regione Esterna ---
