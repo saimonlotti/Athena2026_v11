@@ -891,6 +891,15 @@ G4LogicalVolume* Nb_Assembly_log = new G4LogicalVolume(Nb_Assembly_solid,
     
     Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",Nb_Assembly_log, false, 0);
 
+// La superficie top di Xifu coincide con z = 0 nel frame di Nb_Assembly, calcolo la posizione Z di questa superficie nel frame del mondo:
+    G4double z_surface =
+    cryoMother_z_pos
+  + XXK_outerMother_z_pos
+  + (fpa_z_world + XXK_outerMother_shift + XXK_shieldTube_shift + 10 * mm)
+  + extMother_Z_world;
+
+G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl;
+
 
   // Create the main array element box
   G4Box* arrayelement_box = new G4Box("arrayelement_box", arrayelement_size * 0.5, arrayelement_size * 0.5, arrayelement_thickness * 0.5);
