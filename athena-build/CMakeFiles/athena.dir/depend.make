@@ -2195,6 +2195,8 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GRSSolid.icc
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GRSVolume.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GRSVolume.icc
+CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.hh
+CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.icc
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GeomSplitter.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GeometryManager.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4GeometryTolerance.hh
@@ -2287,6 +2289,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Polyhedron.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Pow.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4ProcessType.hh
+CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4QuadrangularFacet.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4ReferenceCountedHandle.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Region.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Region.icc
@@ -2343,6 +2346,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Trap.icc
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Trd.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Trd.icc
+CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4TriangularFacet.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Tubs.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4Tubs.icc
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4TwoVector.hh
@@ -2351,6 +2355,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UBox.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UCons.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UExtrudedSolid.hh
+CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UGenericTrap.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UHype.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UIcommand.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UIdirectory.hh
@@ -2366,6 +2371,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UTrap.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UTrd.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UTubs.hh
+CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UnionSolid.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UserLimits.hh
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4UserLimits.icc
 CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o: /usr/local/geant4/10.4.3/include/Geant4/G4VCSGface.hh

@@ -1,3 +1,12 @@
+############################################
+##  Add SS to SPL only in relevant region  #
+############################################
+#/testem/phys/addPhysics  SpacePhysics
+/testem/phys/addPhysics SpacePhysics_QBBC
+/process/em/AddEmRegion InnerRegion G4EmStandardSS
+
+/run/initialize
+
 ###########################################################################
 ##LE RIGHE SEGUENTI SONO PER LA VISUALIZZAZIONE, È CONSIGLIABILE COMMENTARLE NEL CASO DI RUN CON MOLTE PARTICELLE
 /vis/open HepRepFile
@@ -18,14 +27,8 @@
 /run/verbose 1
 /process/em/verbose 1
 
-############################################
-##  Add SS to SPL only in relevant region  #
-############################################
-#/testem/phys/addPhysics  SpacePhysics
-/testem/phys/addPhysics SpacePhysics_QBBC
-/process/em/AddEmRegion InnerRegion G4EmStandardSS
+#/run/initialize
 
-/run/initialize
 ########################################################################
 #check geometry
 #/geometry/test/run

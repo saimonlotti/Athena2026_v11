@@ -440,20 +440,13 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double ACDarrayPos4_y = ACDarrayPos1_y;
     G4double Wafer_R_ext = 43.25 * mm;
     G4double Wafer_thick = 0.32 * mm;
-    G4double Wafer_z_pos = -Wafer_thick*0.4;
-    G4double Wafer_inner_apothem = 6.8 * mm;
-    G4double WaferCoating_thick = 3 * um;
-    G4double WaferCoating_z_pos = Wafer_z_pos - Wafer_thick * 0.5 - WaferCoating_thick * 0.5;
-    G4double TopFlapsDensityratio = 0.7056;
-    G4double TopFlapsThickness = 1 * mm;
-    G4double TopFlapsPos_z = - Wafer_z_pos + Wafer_thick*0.5 + TopFlapsThickness*0.5;
-    G4double TopFlapsUpThickness = 0.52 * mm;
-    G4double VerticalGap = 1.27 * mm;
-    G4double TopFlapsUpPos_z = TopFlapsPos_z + (TopFlapsThickness * 0.5) + VerticalGap + (TopFlapsUpThickness * 0.5);
-    G4double V_simp_SidePanels = 38542.1738 * mm3;
-    G4double SidePanels_z_center = -40.68 * mm;
-    G4double SidePanels_height = 70.25 * mm;
-    G4double SidePanels_apo_in = 43.86 * mm;
+   // G4double Wafer_z_pos = -Wafer_thick*0.4;
+        //G4double V_simp_SidePanels = 38542.1738 * mm3;
+    G4double V_simp_SidePanels = 36519 * mm3;//ridotto per sovrapposizione con nb
+    G4double SidePanels_z_center = -38.68 * mm;
+    G4double SidePanels_height = 66.25 * mm;
+    //G4double SidePanels_apo_in = 43.86 * mm;
+    G4double SidePanels_apo_in = 42.7 * mm; //ridotto per sovrapposizione con nb
     G4double SidePanels_wall = 1.77 * mm;
     G4double SidePanels_apo_out = SidePanels_apo_in + SidePanels_wall;
     G4double V_true_SupStructSidePanels = 18732.909 * mm3;
@@ -494,8 +487,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double density_SupStructHexPlate_base = Cu->GetDensity();
     G4double density_SupStructHexPlate_adj = density_SupStructHexPlate_base * (V_true_SupStructHexPlate / V_simp_SupStructHexPlate);
     G4double eps = 0.01 * mm;
-    G4double PEEK_total_height = 7.50 * mm;
-    G4double PEEK_mother_Rout = 49.00 * mm;
+    G4double PEEK_mother_Rout = 50.00 * mm;
     G4double sub_R_bot = 42.77 * mm;
     G4double sub_R_top = 33.83 * mm;
     G4double sub_H = 2 * mm + eps;
@@ -503,14 +495,14 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double cone_H = 4.5 * mm;
     G4double bevel_H = 0.81 * mm;
     G4double collar_H = 3* mm;
+    G4double PEEK_total_height = PEEK_base_thick + cone_H + collar_H; 
+    G4double z_PEEK_Mother;// = 2.6 * mm + PEEK_total_height / 2.0; //2.6 è la distanza dal wafer
     G4double rel_z_base = -PEEK_total_height/2.0 + PEEK_base_thick/2.0;
     G4double rel_z_cone = rel_z_base + PEEK_base_thick/2.0 + cone_H/2.0;
     G4double rel_z_bevel = rel_z_base + PEEK_base_thick/2.0 + cone_H + bevel_H/2.0;
     G4double rel_z_collar = rel_z_base + PEEK_base_thick/2.0 + cone_H + collar_H/2.0;
     G4double z_world = 10.0 * mm;
-    G4double z_PEEK_Mother = 2.66 * mm + PEEK_total_height / 2.0;
     G4double NbShieldPiece1_height = 24.00 * mm;
-    G4double Nb_Assembly_Rout = 54.48 * mm;
     G4double flare_height = 3.98 * mm;
     G4double Nb_Assembly_H = 220.0 * mm;
     G4double NbShieldPiece1_rel_z = -Nb_Assembly_H/2.0 + NbShieldPiece1_height/2.0;
@@ -624,6 +616,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fin_thick = 1.50 * mm;
     G4double fin_dist = 17.34 * mm;
     G4double fin_z_base = cap_z_center + (cap_height * 0.5);
+    G4double Nb_Assembly_Rout = nbTube_seg3_Rout + eps;
+
     G4double V_true_T0SupportRing = 125800.54 * mm3; 
     G4double V_simp_T0SupportRing = 363262.99 * mm3; 
     G4double T0SupportRing_H    = 48.3 * mm;  //
@@ -634,11 +628,11 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double supTube_Rout = 13.3 * mm;
     G4double flare_bottom_world = Nb_Assembly_z_world + flare_rel_z - (flare_height * 0.5);
     G4double contact_Z_rel = flare_bottom_world - extMother_Z_world;
-    G4double supTube_z_center = contact_Z_rel - (supTube_H * 0.5) - 2.4 *mm;
+    G4double supTube_z_center = contact_Z_rel - (supTube_H * 0.5) - 2.4 *mm ;
     G4double arm_L = 58.2 * mm;
     G4double arm_W = 14.3 * mm;
     G4double arm_T = 2.9 * mm; 
-    G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm;
+    G4double arm_z_center = contact_Z_rel - (arm_T * 0.5) - 2.4 *mm ;
     G4double tube_ratio = 6987.4949 / 6485.116; //
     G4double arm_ratio = 2593.7789 / 2434.93758; //
     G4double T0ColdFingerBase_X = 10.0 * mm; //
@@ -659,8 +653,10 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double T0ColdFingerBase_z_center = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (T0ColdFingerBase_Z / 2.0);
     G4double T0ColdFingerTube_z_center = T0ColdFingerBase_z_center + T0ColdFingerBase_Z/2.0 + series_gap + (T0ColdFingerTube_H / 2.0);
     G4double T0ColdFingerFunnel_z_center = T0ColdFingerTube_z_center + T0ColdFingerTube_H/2.0 + series_gap + T0ColdFingerFunnel_H/2.0;
-    G4double fpaMother_H    = 683.00 * mm; 
-    G4double fpaMother_Rout = 262.50 * mm; 
+    //G4double fpaMother_H    = 683.00 * mm;
+
+    G4double fpaMother_H    = 443.00 * mm - 110 * mm;
+    G4double fpaMother_Rout = 252.50 * mm; 
     G4double z_shift_internal = 159.237 * mm; 
     G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
     G4double fpa_z_world = 0.0 * mm; // posizione mother FPA 
@@ -783,6 +779,29 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double cryoMother_H = 1075.7 * mm;
     G4double z_xifu_rel = 334.35 * mm;    //(Z superficie Xifu = 334.35 mm nel world senza shift)
     G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel; // Posizione Z del centro del cryoMother nel world, spostato in modo che la superficie di Xifu sia a z=0 nel world.
+    //G4double DetAssembly_Rout = nbTube_seg4_Rin// 51.52 * mm
+    G4double DetAssembly_Rout = nbTube_seg_Rin;// 51.50 * mm;
+    //G4double DetAssembly_H = 75.80 * mm; 
+    G4double DetAssembly_H = 90.00 * mm - 9 * mm; 
+    G4double DetAssembly_z_shift = 20 * mm;
+    G4double DetAssembly_z_rel = - 33.60 * mm + joint_HTotal/2.0; // Posizione Z relativa a extMother_log
+
+    G4double delta_lowpeek = 6.4*mm; // il gap tra il top del niobio e il top dello shielding di peek
+ //
+    z_PEEK_Mother = cap_z_center - cap_height/2.0 - PEEK_total_height/2.- delta_lowpeek;
+    G4double Wafer_PEEK_dist = 2.6*mm;
+    G4double Wafer_z_pos = z_PEEK_Mother - PEEK_total_height/2.0 - Wafer_PEEK_dist - Wafer_thick*0.4;
+    G4double Wafer_inner_apothem = 6.8 * mm;
+    G4double WaferCoating_thick = 3 * um;
+    G4double WaferCoating_z_pos = Wafer_z_pos - Wafer_thick * 0.5 - WaferCoating_thick * 0.5;
+    G4double TopFlapsDensityratio = 0.7056;
+    G4double TopFlapsThickness = 1 * mm;
+    G4double TopFlapsPos_z = Wafer_z_pos + Wafer_thick*0.5 + TopFlapsThickness*0.5;
+    G4double TopFlapsUpThickness = 0.52 * mm;
+    //G4double VerticalGap = 1.27 * mm;
+    G4double TopFlapsUpPos_z = TopFlapsPos_z + (TopFlapsThickness * 0.5) + (TopFlapsUpThickness * 0.5); 
+
+
 
 
 
@@ -863,7 +882,7 @@ G4LogicalVolume* fpaMother_log = new G4LogicalVolume(fpaMother_solid,
 
 // 4.  Posizionamento
 G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0, 
-                                                G4ThreeVector(0, 0, fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm), 
+                                                G4ThreeVector(0, 0, fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm - 65 * mm),
                                                 fpaMother_log, 
                                                 "FPA_Mother_Phys", 
                                                 EMC_ADR_outerMother_log, 
@@ -892,7 +911,7 @@ G4LogicalVolume* extMother_log = new G4LogicalVolume(extMother_solid,
 
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, extMother_Z_world), 
+                  G4ThreeVector(0, 0, extMother_Z_world + 65 * mm), 
                   extMother_log, 
                   "ExternalShield_Mother_Phys", 
                   fpaMother_log, 
@@ -907,26 +926,68 @@ IntermediateRegion->AddRootLogicalVolume(extMother_log);
 extMother_log->SetVisAttributes(G4VisAttributes::GetInvisible());
 
 // Mother Nb Volume Solid
+/* //la versione tubs interseca il cmm
+
 G4Tubs* Nb_Assembly_solid = new G4Tubs("Nb_Assembly_Solid", 
                                       0.0, Nb_Assembly_Rout, 
                                       Nb_Assembly_H/2.0, 
                                       0.0*deg, 360.0*deg);
 
+*/
+
+const G4int numZPlanesNbAss = 4;
+G4double zPlanesNbAss[] = {
+    -Nb_Assembly_H / 2.0,       // Fondo 
+    -Nb_Assembly_H / 2.0 + NbShieldPiece1_height - 1 * mm,
+    -Nb_Assembly_H / 2.0 + NbShieldPiece1_height + 1 * mm,      // Centro
+    Nb_Assembly_H / 2.0         // Sommità
+};
+
+G4double rInnerNbAss[] = {0.0, 0.0, 0.0, 0.0}; 
+
+// Qui modifichi i raggi esterni per "restringere in basso"
+G4double rOuterNbAss[] = {
+    NbShieldPiece1_R_out+1*mm,    
+    NbShieldPiece1_R_out+1*mm,   
+    Nb_Assembly_Rout,
+    Nb_Assembly_Rout       
+};
+
+// 2. Crea il nuovo solido per Nb_Assembly
+G4Polycone* Nb_Assembly_solid = new G4Polycone("Nb_Assembly_Solid",
+                                               0.0 * deg, 360.0 * deg, // Angoli
+                                               numZPlanesNbAss,
+                                               zPlanesNbAss,
+                                               rInnerNbAss,
+                                               rOuterNbAss);
+                                                     
 G4LogicalVolume* Nb_Assembly_log = new G4LogicalVolume(Nb_Assembly_solid, 
                                                      G4_Galactic, 
                                                      "Nb_Assembly_Log");
 
+                                                     
+// ----------------------------------------------------------------------------------
+// -----------------------  Detector Assembly Mother Volume -------------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido (Cilindro pieno per contenere tutto)
+G4Tubs* DetAssembly_solid = new G4Tubs("DetectorAssembly_Mother_Solid",
+                                      0.0 * mm,           // Raggio interno
+                                      DetAssembly_Rout,   // Raggio esterno 
+                                      DetAssembly_H / 2.0,  // Metà altezza
+                                      0.0 * deg, 360.0 * deg);
+
+// 3. Volume Logico
+G4LogicalVolume* DetAssembly_log = new G4LogicalVolume(DetAssembly_solid, 
+                                                     G4_Galactic, 
+                                                     "DetectorAssembly_Mother_Log");
+
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "DetectorAssembly_Mother_Phys", Nb_Assembly_log, false, 0, false);
 
 
 
-
-
-
-
-
-
-
-    // ----------------------------------------------------------------------------------
+// ----------------------------------------------------------------------------------
     // ----------------------------------------------------------------------------------
     //------------------ Detector parameterisation --------------------------------------
     // ----------------------------------------------------------------------------------
@@ -952,9 +1013,9 @@ G4LogicalVolume* Nb_Assembly_log = new G4LogicalVolume(Nb_Assembly_solid,
     
     Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   
     
-    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um),Xifu_log,"Xifu",Nb_Assembly_log, false, 0);
+    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um - DetAssembly_z_rel ),Xifu_log,"Xifu",DetAssembly_log, false, 0);
 
-// La superficie top di Xifu coincide con z = 0 nel frame di Nb_Assembly, calcolo la posizione Z di questa superficie nel frame del mondo:
+// La superficie top di Xifu coincide con z = 0 nel frame di Nb_Assembly, calcolo la posizione Z di questa superficie nel frame del mondo: //da aggiornare
     G4double z_surface =
     cryoMother_z_pos
   + EMC_ADR_outerMother_z_pos
@@ -1062,7 +1123,7 @@ G4Polyhedra* ACD_Mother_Solid = new G4Polyhedra("ACD_Mother_Solid",
 G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galactic, "ACD_Mother_Log");
 
 // Piazzamento nel World
-new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z), ACD_Mother_Log, "ACD_Mother_Phys", Nb_Assembly_log, false, 0);
+new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z - DetAssembly_z_rel ), ACD_Mother_Log, "ACD_Mother_Phys", DetAssembly_log, false, 0);
 ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
 //pixel cryoac
@@ -1168,10 +1229,10 @@ G4LogicalVolume* SM1bracket_log = new G4LogicalVolume(SM1bracket, Cu, "SM1bracke
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5), 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5 - 0.15 * mm - DetAssembly_z_rel), 
                   SM1bracket_log, 
-                  "SM1bracket_Phys", 
-                  Nb_Assembly_log, 
+                  "SM1bracket_Phys1", 
+                  DetAssembly_log, 
                   false, 
                   0,
                   true);
@@ -1191,10 +1252,10 @@ G4LogicalVolume* SM1bracket_2_log = new G4LogicalVolume(SM1bracket_2, Cu, "SM1br
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5), 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5 - 0.15 * mm - DetAssembly_z_rel), 
                   SM1bracket_2_log, 
-                  "SM1bracket_Phys", 
-                  Nb_Assembly_log, 
+                  "SM1bracket_Phys2", 
+                  DetAssembly_log, 
                   false, 
                   0,
                   true);
@@ -1212,10 +1273,10 @@ G4LogicalVolume* SM1bracket_3_log = new G4LogicalVolume(SM1bracket_3, Cu, "SM1br
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructHexPlate_z_center - SupStructHexPlate_thick * 0.5 - SM1bracket_3_thickness * 0.5), 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness + SM1bracket_3_thickness * 0.5 - 0.15 * mm - DetAssembly_z_rel   ), 
                   SM1bracket_3_log, 
-                  "SM1bracket_Phys", 
-                  Nb_Assembly_log, 
+                  "SM1bracket_Phys3", 
+                  DetAssembly_log, 
                   false, 
                   0,
                   true);
@@ -1228,7 +1289,7 @@ G4Box* SM1bracket_box = new G4Box("SM1bracket_box", SM1bracket_box_x*0.5, SM1bra
 G4LogicalVolume* SM1bracket_4_log = new G4LogicalVolume(SM1bracket_box, Cu, "SM1bracket_Box_Log");
 
 // Initial position of the first box
-G4ThreeVector pos0(0, -SM1bracket_2_apothem_int+SM1bracket_box_y*0.5, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_box_z * 0.5);
+G4ThreeVector pos0(0, -SM1bracket_2_apothem_int+SM1bracket_box_y*0.5, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_box_z * 0.5 - 0.15 * mm - DetAssembly_z_rel + DetAssembly_z_shift);
 
 for (G4int i = 0; i < 3; i++) {
   // Calculate rotation angle: 0, 120, 240 degrees
@@ -1246,11 +1307,11 @@ for (G4int i = 0; i < 3; i++) {
   new G4PVPlacement(rot,            // Rotation
             movedPos,       // Position
             SM1bracket_4_log, // Logical volume
-            "SM1bracket_Phys",       // Name
-            Nb_Assembly_log,    // Mother volume
+            "SM1bracket_Phys4",       // Name
+            DetAssembly_log,    // Mother volume
             false,          // No boolean operation
             i,              // Copy number
-            true);          // Overlap check
+            false);          // Overlap check disabled fot mother volumes
 }
 
 InnerRegion->AddRootLogicalVolume(SM1bracket_4_log);
@@ -1285,10 +1346,10 @@ G4LogicalVolume* Wafer_log = new G4LogicalVolume(Wafer_solid, Si, "Wafer_Log");
 
 // --- 4. Placement in World ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, Wafer_z_pos), 
+                  G4ThreeVector(0, 0, Wafer_z_pos - DetAssembly_z_rel), 
                   Wafer_log, 
                   "Wafer_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check enabled
@@ -1306,17 +1367,17 @@ G4Tubs* outer_disk2 = new G4Tubs("WaferCoating",
 
 // --- 3. Subtract the hexagon from the disk ---
 G4SubtractionSolid* WaferCoating_solid = new G4SubtractionSolid("WaferCoating", 
-                                                          outer_disk, 
+                                                          outer_disk2, 
                                                           hex_hole);
 
 G4LogicalVolume* WaferCoating_log = new G4LogicalVolume(WaferCoating_solid, Au, "WaferCoating_Log");
 
 // --- 4. Placement in World ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, WaferCoating_z_pos), 
+                  G4ThreeVector(0, 0, WaferCoating_z_pos - DetAssembly_z_rel), 
                   WaferCoating_log, 
                   "WaferCoating_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check enabled
@@ -1383,10 +1444,10 @@ for (G4int i = 0; i < 4; i++) {
     
     // Placement
     new G4PVPlacement(rot,                // Rotation
-                      G4ThreeVector(0,0,Wafer_z_pos + Wafer_thick*0.5 + TopFlapsThickness*0.5), // Position remains at center
+                      G4ThreeVector(0,0, TopFlapsPos_z - DetAssembly_z_rel), // Position remains at center
                       TopFlaps_Log,      // Logical volume
                       physName,           // Name
-                      Nb_Assembly_log,        // Mother volume
+                      DetAssembly_log,        // Mother volume
                       false,              // No boolean operation
                       i,                  // Copy number
                       true);              // Geometric overlap check ENABLED
@@ -1423,10 +1484,10 @@ for (G4int i = 0; i < 4; i++) {
     
     // Placement with Z offset
     new G4PVPlacement(rotTop,
-                      G4ThreeVector(0, 0, TopFlapsUpPos_z), 
+                      G4ThreeVector(0, 0, TopFlapsUpPos_z - DetAssembly_z_rel), // Shifted along Z), 
                       TopFlapsUp_Log,
                       physNameTop,
-                      Nb_Assembly_log,
+                      DetAssembly_log,
                       false,
                       i,
                       true); // Geometric overlap check ENABLED
@@ -1484,10 +1545,10 @@ G4LogicalVolume* SidePanels_log = new G4LogicalVolume(SidePanels_solid, MixedMat
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SidePanels_z_center), 
+                  G4ThreeVector(0, 0, SidePanels_z_center - DetAssembly_z_rel   ), 
                   SidePanels_log, 
                   "SidePanels_Hex_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1531,10 +1592,10 @@ G4LogicalVolume* SupStructSidePanels_log = new G4LogicalVolume(SupStructSidePane
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructSidePanels_z_center), 
+                  G4ThreeVector(0, 0, SupStructSidePanels_z_center - DetAssembly_z_rel   ), 
                   SupStructSidePanels_log, 
                   "SupStructSidePanels_Hex_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1567,10 +1628,10 @@ G4LogicalVolume* SupStructRing_log = new G4LogicalVolume(SupStructRing_solid, Co
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructRing_z_center), 
+                  G4ThreeVector(0, 0, SupStructRing_z_center - DetAssembly_z_rel   ), 
                   SupStructRing_log, 
                   "SupStructRing_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1605,10 +1666,10 @@ G4LogicalVolume* SupStructExtRing_log = new G4LogicalVolume(SupStructExtRing_sol
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructExtRing_z_center), 
+                  G4ThreeVector(0, 0, SupStructExtRing_z_center - DetAssembly_z_rel   ), 
                   SupStructExtRing_log, 
                   "ExternalRing_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1632,10 +1693,10 @@ G4LogicalVolume* SupStructSupRing_log = new G4LogicalVolume(SupStructSupRing_sol
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructSupRing_z_center), 
+                  G4ThreeVector(0, 0, SupStructSupRing_z_center - DetAssembly_z_rel   ), 
                   SupStructSupRing_log, 
                   "SupStructSupRing_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1673,10 +1734,10 @@ G4LogicalVolume* SupStructHexPlate_log = new G4LogicalVolume(SupStructHexPlate_s
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructHexPlate_z_center), 
+                  G4ThreeVector(0, 0, SupStructHexPlate_z_center - DetAssembly_z_rel   ), 
                   SupStructHexPlate_log, 
                   "SupStructHexPlate_Phys", 
-                  Nb_Assembly_log, 
+                  DetAssembly_log, 
                   false, 
                   0, 
                   true); // Overlap check ENABLED
@@ -1732,8 +1793,8 @@ new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), PEEK_collar_log, "PEEK_Co
 
 // --- 4. Placement of the Mother Volume in World ---
 
- // Valore da inserire una volta inserito il niobio // fatto
-new G4PVPlacement(0, G4ThreeVector(0,0, z_PEEK_Mother), PEEK_mother_log, "PEEK_Mother_Phys", Nb_Assembly_log, false, 0, true);
+ // Valore da inserire una volta inserito il niobio 
+new G4PVPlacement(0, G4ThreeVector(0,0, z_PEEK_Mother), PEEK_mother_log, "PEEK_Mother_Phys", Nb_Assembly_log, false, 0, false); // Overlap check disabled for mother volume, enabled for daughters
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(PEEK_base_log);
@@ -1772,14 +1833,14 @@ G4LogicalVolume* Au_bevel_log = new G4LogicalVolume(Au_bevel_solid, Au, "Au_Beve
 // --- D. Coating per il Collar ---
 G4Tubs* Au_collar_raw = new G4Tubs("Au_Collar_Raw", 
                                     14.00*mm, 14.00*mm + AuThick, 
-                                    collar_H/2., 0, 360*deg);
+                                    (collar_H - bevel_H)/2., 0, 360*deg);
 G4SubtractionSolid* Au_collar_solid = new G4SubtractionSolid("Au_Collar_Solid", Au_collar_raw, collar_raw, 0, G4ThreeVector(0,0,0));
 G4LogicalVolume* Au_collar_log = new G4LogicalVolume(Au_collar_solid, Au, "Au_Collar_Log");
 
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_base),   Au_base_log,   "Au_Base_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_cone),   Au_cone_log,   "Au_Cone_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_bevel),  Au_bevel_log,  "Au_Bevel_Phys",  PEEK_mother_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), Au_collar_log, "Au_Collar_Phys", PEEK_mother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar + bevel_H/2.), Au_collar_log, "Au_Collar_Phys", PEEK_mother_log, false, 0, true);
 
 InnerRegion->AddRootLogicalVolume(Au_base_log);
 InnerRegion->AddRootLogicalVolume(Au_cone_log);
@@ -1802,7 +1863,7 @@ G4LogicalVolume* NbShieldPiece1_log = new G4LogicalVolume(NbShieldPiece1_solid, 
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, NbShieldPiece1_rel_z), 
                   NbShieldPiece1_log, "Nb_Screen_1_Phys", 
-                  Nb_Assembly_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, false); // Overlap check disabled for mother volume, enabled for daughters
 
 // --- 3. Piece 2: Flared Ring ---
 
@@ -1827,12 +1888,12 @@ G4LogicalVolume* NbShieldPiece2_log = new G4LogicalVolume(NbShieldPiece2_solid, 
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, flare_rel_z), 
                   NbShieldPiece2_log, "NbShieldPiece2_Phys", 
-                  Nb_Assembly_log, false, 0, true);
+                  Nb_Assembly_log, false, 0, false); // Overlap check disabled for mother volume, enabled for daughters
 
 // --- 4. Assembly Placement in World ---
 new G4PVPlacement(0, G4ThreeVector(0, 0, Nb_Assembly_z_world), 
                   Nb_Assembly_log, "Nb_Assembly_Phys", 
-                  extMother_log, false, 0, true);
+                  extMother_log, false, 0, false); // Overlap check disabled for mother volume, enabled for daughters
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(NbShieldPiece1_log);
@@ -1963,7 +2024,8 @@ InnerRegion->AddRootLogicalVolume(NbShieldPiece5_log);
 
 // Creazione del solido cilindrico
 G4Tubs* NbShieldPiece6_solid = new G4Tubs("NbShieldPiece6_Solid",
-                                     nbTube_seg_Rin, nbTube_seg_Rout,
+                                     nbTube_seg_Rin,
+                                     nbTube_seg_Rout,
                                      nbTube_seg_height / 2.0,
                                      0.0 * deg, 360.0 * deg);
 
@@ -2446,7 +2508,7 @@ G4Tubs* T0SupportTube_solid = new G4Tubs("T0SupportTube_Solid", supTube_Rin, sup
 G4LogicalVolume* T0SupportTube_log = new G4LogicalVolume(T0SupportTube_solid, Cu_T0SupportTube, "T0SupportTube_Log");
 
 
-new G4PVPlacement(0, G4ThreeVector(0, 0, supTube_z_center), T0SupportTube_log, 
+new G4PVPlacement(0, G4ThreeVector(0, 0, supTube_z_center - 35 * mm), T0SupportTube_log, 
                   "T0SupportTube_Phys", extMother_log, false, 0, true);
 
 // --- 3. Radial Arms (Fins) ---
@@ -2463,7 +2525,7 @@ for (G4int i = 0; i < 3; i++) {
     
     // Distanza radiale del centro del braccio: R_out_tubo + L/2
     G4double arm_dist = supTube_Rout + arm_L/2.0;
-    G4ThreeVector pos(arm_dist, 0, arm_z_center);
+    G4ThreeVector pos(arm_dist, 0, arm_z_center - 35 * mm);
     pos.rotateZ(angle);
     
     new G4PVPlacement(G4Transform3D(rot, pos), T0SupportArm_log, "T0SupportArm_Phys", 
@@ -2571,7 +2633,7 @@ G4SubtractionSolid* finalPlate_solid = new G4SubtractionSolid("FPAPlate_Solid", 
 G4LogicalVolume* T2StageHolder_log = new G4LogicalVolume(finalPlate_solid, Al6061, "T2StageHolder_Log");
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, T2StageHolder_z_rel), 
+                  G4ThreeVector(0, 0, T2StageHolder_z_rel + 65 * mm), 
                   T2StageHolder_log, 
                   "T2StageHolder_Phys", 
                   fpaMother_log, 
@@ -2608,7 +2670,7 @@ G4LogicalVolume* T2StagePlate_log = new G4LogicalVolume(T2StagePlate_solid, Al_T
 
 // 3. Posizionamento: Poggiata sulla piastra irregolare 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, T2StagePlate_z_rel), 
+                  G4ThreeVector(0, 0, T2StagePlate_z_rel + 65 * mm), 
                   T2StagePlate_log, 
                   "T2StagePlate_Phys", 
                   fpaMother_log, 
@@ -2672,7 +2734,7 @@ G4VSolid* T2Shell_final = T2Shell_cone_solid;
 G4LogicalVolume* T2Shell_log = new G4LogicalVolume(T2Shell_final, Al6061, "T2Shell_Log");
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, T2Shelll_z_rel), 
+                  G4ThreeVector(0, 0, T2Shelll_z_rel + 65 * mm), 
                   T2Shell_log, 
                   "T2Shell_Phys", 
                   fpaMother_log, 
@@ -2745,7 +2807,7 @@ for (G4int i = 0; i < 3; i++) {
     rotF.rotateZ(localAngle);     // Ruota per l'orientamento radiale
 
     //G4ThreeVector posF(frame_radial_dist, 0, frame_z_center);
-    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center - 24 * mm); // Allineato con la finestra
+    G4ThreeVector posF(frame_radial_dist, 0, frame_z_center - 24 * mm + 65 * mm); // Allineato con la finestra
 
     posF.rotateZ(localAngle);     // Ruota il punto di piazzamento
 
@@ -2762,7 +2824,7 @@ for (G4int i = 0; i < 3; i++) {
     rotB.rotateZ(boxAngle + 90.0 * deg); // Orientamento tangenziale/radiale della scatola
 
 
-    G4ThreeVector posB(box_radial_dist, 0, frame_z_center); // Allineato con la finestra
+    G4ThreeVector posB(box_radial_dist, 0, frame_z_center + 65 * mm); // Allineato con la finestra
     posB.rotateZ(boxAngle);       // Ruota il punto di piazzamento
 
     new G4PVPlacement(G4Transform3D(rotB, posB), 
@@ -2886,7 +2948,7 @@ G4Tubs* T2ShellBase_solid = new G4Tubs("T2ShellBase_Solid",
 G4LogicalVolume* T2ShellBase_log = new G4LogicalVolume(T2ShellBase_solid, Al6061, "T2ShellBase_Log");
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, fpaHexBase_z_rel), 
+                  G4ThreeVector(0, 0, fpaHexBase_z_rel + 65 * mm), 
                   T2ShellBase_log, 
                   "T2ShellBase_Phys", 
                   fpaMother_log, 
@@ -2908,7 +2970,7 @@ G4Tubs* T2ShellTop_solid = new G4Tubs("T2ShellTop_Solid",
 G4LogicalVolume* T2ShellTop_log = new G4LogicalVolume(T2ShellTop_solid, Al6061, "T2ShellTop_Log");
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, fpaShellTop_z_rel), 
+                  G4ThreeVector(0, 0, fpaShellTop_z_rel + 65 * mm), 
                   T2ShellTop_log, 
                   "T2ShellTop_Phys", 
                   fpaMother_log, 
@@ -2932,7 +2994,7 @@ G4LogicalVolume* T2Neck_log = new G4LogicalVolume(T2Neck_solid, Al6061, "T2Neck_
 
 // 4. Posizionamento relativo: Appoggiato su fpaShellTop_z_rel
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, fpaNeck_z_rel), 
+                  G4ThreeVector(0, 0, fpaNeck_z_rel + 65 * mm), 
                   T2Neck_log, 
                   "T2Neck_Phys", 
                   fpaMother_log, 
@@ -2950,7 +3012,7 @@ G4Tubs* T2Neck2_solid = new G4Tubs("T2Neck2_Solid",
 G4LogicalVolume* T2Neck2_log = new G4LogicalVolume(T2Neck2_solid, Al6061, "T2Neck2_Log");
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, fpaNeck2_z_rel), 
+                  G4ThreeVector(0, 0, fpaNeck2_z_rel + 65 * mm), 
                   T2Neck2_log, 
                   "T2Neck2_Phys", 
                   fpaMother_log, 
@@ -2997,7 +3059,7 @@ for (G4int i = 0; i < 3; i++) {
     rotB.rotateZ(angle + 90 * deg);
 
     // --- POSIZIONE ---
-    G4ThreeVector posB(FPAframeBox_radial_dist, 0, FPAframeBox_z_offset);
+    G4ThreeVector posB(FPAframeBox_radial_dist, 0, FPAframeBox_z_offset + 65 * mm);
     posB.rotateZ(angle);
 
     new G4PVPlacement(G4Transform3D(rotB, posB), 

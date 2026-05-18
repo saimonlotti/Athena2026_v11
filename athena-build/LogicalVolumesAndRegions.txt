@@ -1,23 +1,94 @@
 List of Logical Volumes grouped by Regions (excluding vacuum):
 
+Region: ExternalRegion
+    Logical Volume: EMC_ADRTube_Log, Material: Al6061
+    Logical Volume: EMC_ADRBase_Log, Material: Al6061
+    Logical Volume: EMC_ADR_plate_Log, Material: Al6061
+    Logical Volume: EMC_ADR_OuterRim_Log, Material: Al6061
+    Logical Volume: EMC_ADR_BaseRing_Log, Material: Al6061
+    Logical Volume: EMC_ADR_OuterCone_Log, Material: Al6061
+    Logical Volume: EMC_ADR_TopCap_Log, Material: Al6061
+    Logical Volume: T4Stage20KTube_Log, Material: Al6061
+    Logical Volume: T4Stage20KTopLid_Log, Material: Al6061
+    Logical Volume: T4Stage20KBotLid_Log, Material: Al6061
+    Logical Volume: T5Stage50K_Tube_Log, Material: Al6061
+    Logical Volume: T5Stage50K_TopLid_Log, Material: Al6061
+    Logical Volume: T5Stage50K_BotLid_Log, Material: Al6061
+    Logical Volume: DEA1_Log, Material: DEA1_Material
+    Logical Volume: DEA2_Log, Material: DEA1_Material
+
 Region: InnerRegion
     Logical Volume: Au1_log, Material: G4_Au
     Logical Volume: Bi_log, Material: G4_Bi
     Logical Volume: Au2_log, Material: G4_Au
     Logical Volume: ACDpxl, Material: G4_Si
     Logical Volume: ACD_Frame_Log, Material: G4_Si
-    Logical Volume: Board_log, Material: tmp_adjusted
-    Logical Volume: BoardTop_log, Material: tmp_adjusted
+    Logical Volume: SM1bracket_Log, Material: G4_Cu
+    Logical Volume: SM1bracket_2_Log, Material: G4_Cu
+    Logical Volume: SM1bracket_3_Log, Material: G4_Cu
+    Logical Volume: SM1bracket_Box_Log, Material: G4_Cu
+    Logical Volume: Wafer_Log, Material: G4_Si
+    Logical Volume: WaferCoating_Log, Material: G4_Au
+    Logical Volume: TopFlaps_log, Material: Al_adjusted
+    Logical Volume: TopFlapsUp_log, Material: Al_adjusted
+    Logical Volume: PEEK_Base_Log, Material: PEEK
+    Logical Volume: PEEK_Cone_Log, Material: PEEK
+    Logical Volume: PEEK_Bevel_Log, Material: PEEK
+    Logical Volume: PEEK_Collar_Log, Material: PEEK
+    Logical Volume: Au_Base_Log, Material: G4_Au
+    Logical Volume: Au_Cone_Log, Material: G4_Au
+    Logical Volume: Au_Bevel_Log, Material: G4_Au
+    Logical Volume: Au_Collar_Log, Material: G4_Au
+    Logical Volume: Nb_Screen_1_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece2_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece3_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece4_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece5_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece6_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece7_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece8_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece9_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece10_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece11_Log, Material: G4_Nb
+    Logical Volume: NbShieldPiece12_Log, Material: G4_Nb
+    Logical Volume: Nb_Triple_layer_Log, Material: G4_Nb
+    Logical Volume: Au_Triple_layer_Log, Material: G4_Au
+    Logical Volume: PEEK_Triple_layer_Log, Material: PEEK
+    Logical Volume: LastNbTube_Log, Material: G4_Nb
+    Logical Volume: Nb_Fin_Log, Material: G4_Nb
 
 Region: IntermediateRegion
-    Logical Volume: inACDpxl, Material: G4_Si
-    Logical Volume: solid_Hex_Log, Material: tmp_adjusted
-    Logical Volume: shield2_Hex_Log, Material: tmp_shield2_adj
-    Logical Volume: Ring_Log, Material: tmp_ring
-
-Region: No Region Assigned
     Logical Volume: SiMembrane_log, Material: SiliconNitride
     Logical Volume: Si2_log, Material: G4_Si
     Logical Volume: Si2_coating_log, Material: G4_Au
     Logical Volume: Au_log, Material: G4_Au
+    Logical Volume: inACDpxl, Material: G4_Si
+    Logical Volume: SidePanels_Hex_Log, Material: ElectronicMix_Material
+    Logical Volume: SupStructSidePanels_Hex_Log, Material: SidePanels_Copper_Adj
+    Logical Volume: SupStructRing_Log, Material: Ring_Copper_Adj
+    Logical Volume: ExternalRing_Log, Material: ExternalRing_Cu_Adj
+    Logical Volume: SupportRing_Log, Material: G4_Cu
+    Logical Volume: SupStructHexPlate_Log, Material: SupStructHexPlate_Cu_Adj
+    Logical Volume: CMM_Shield1_Log, Material: Cryophy
+    Logical Volume: CMM_Shield2_Log, Material: Cryophy
+    Logical Volume: CMM_Shield3_Log, Material: Cryophy
+    Logical Volume: CMM_Shield4_Log, Material: Cryophy
+    Logical Volume: CMM_Shield5_Log, Material: Cryophy
+    Logical Volume: CMM_Shield6_Log, Material: Cryophy
+    Logical Volume: T0SupportRing_Log, Material: Cu_T0SupportRing
+    Logical Volume: T0SupportTube_Log, Material: Cu_T0SupportTube
+    Logical Volume: T0SupportArm_Log, Material: Cu_SupportArm
+    Logical Volume: T0ColdFingerBase_Log, Material: Cu_BaseBlock
+    Logical Volume: T0ColdFingerTube_Log, Material: Cu_T0ColdFingerTube
+    Logical Volume: T0ColdFingerFunnel_Log, Material: Cu_T0ColdFingerFunnel
+    Logical Volume: T2StageHolder_Log, Material: Al6061
+    Logical Volume: T2StagePlate_Log, Material: Al_T2StagePlate
+    Logical Volume: T2Shell_Log, Material: Al6061
+    Logical Volume: T2Frame_Log, Material: Al6061
+    Logical Volume: T2Box_Log, Material: Al_FPABoxMat
+    Logical Volume: T2ShellBase_Log, Material: Al6061
+    Logical Volume: T2ShellTop_Log, Material: Al6061
+    Logical Volume: T2Neck_Log, Material: Al6061
+    Logical Volume: T2Neck2_Log, Material: Al6061
+    Logical Volume: T2StagePCB_Log, Material: T2StagePCB_Material
 

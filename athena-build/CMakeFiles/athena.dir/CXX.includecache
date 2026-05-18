@@ -235,8 +235,6 @@ Mesh4Parameterisation.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh4Parameterisation.hh
 Mesh5Parameterisation.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh5Parameterisation.hh
-G4Material.hh
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Material.hh
 G4NistManager.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4NistManager.hh
 G4GeometryManager.hh
@@ -261,18 +259,28 @@ G4Polyhedra.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Polyhedra.hh
 G4Trap.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Trap.hh
+G4GenericTrap.hh
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4GenericTrap.hh
 G4Trd.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Trd.hh
 G4Hype.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Hype.hh
 G4EllipticalTube.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4EllipticalTube.hh
+G4TessellatedSolid.hh
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4TessellatedSolid.hh
+G4QuadrangularFacet.hh
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4QuadrangularFacet.hh
+G4TriangularFacet.hh
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4TriangularFacet.hh
 G4ThreeVector.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4ThreeVector.hh
 G4Transform3D.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Transform3D.hh
 G4SubtractionSolid.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4SubtractionSolid.hh
+G4UnionSolid.hh
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4UnionSolid.hh
 G4RotationMatrix.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4RotationMatrix.hh
 G4PVReplica.hh
@@ -1288,6 +1296,22 @@ G4GRSVolume.icc
 
 /usr/local/geant4/10.4.3/include/Geant4/G4GRSVolume.icc
 
+/usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.hh
+G4UGenericTrap.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4UGenericTrap.hh
+vector
+-
+G4TwoVector.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4TwoVector.hh
+G4VSolid.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4VSolid.hh
+globals.hh
+/usr/local/geant4/10.4.3/include/Geant4/globals.hh
+G4GenericTrap.icc
+/usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.icc
+
+/usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.icc
+
 /usr/local/geant4/10.4.3/include/Geant4/G4GeomSplitter.hh
 stdlib.h
 -
@@ -2018,6 +2042,16 @@ G4DataVector.hh
 
 /usr/local/geant4/10.4.3/include/Geant4/G4ProcessType.hh
 
+/usr/local/geant4/10.4.3/include/Geant4/G4QuadrangularFacet.hh
+G4VFacet.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4VFacet.hh
+G4Types.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4Types.hh
+G4ThreeVector.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4ThreeVector.hh
+G4TriangularFacet.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4TriangularFacet.hh
+
 /usr/local/geant4/10.4.3/include/Geant4/G4ReferenceCountedHandle.hh
 G4Types.hh
 /usr/local/geant4/10.4.3/include/Geant4/G4Types.hh
@@ -2478,6 +2512,14 @@ G4Trd.icc
 
 /usr/local/geant4/10.4.3/include/Geant4/G4Trd.icc
 
+/usr/local/geant4/10.4.3/include/Geant4/G4TriangularFacet.hh
+G4VFacet.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4VFacet.hh
+G4Types.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4Types.hh
+G4ThreeVector.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4ThreeVector.hh
+
 /usr/local/geant4/10.4.3/include/Geant4/G4Tubs.hh
 G4UTubs.hh
 /usr/local/geant4/10.4.3/include/Geant4/G4UTubs.hh
@@ -2549,6 +2591,16 @@ G4USolid.hh
 /usr/local/geant4/10.4.3/include/Geant4/G4USolid.hh
 UExtrudedSolid.hh
 /usr/local/geant4/10.4.3/include/Geant4/UExtrudedSolid.hh
+G4TwoVector.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4TwoVector.hh
+G4Polyhedron.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4Polyhedron.hh
+
+/usr/local/geant4/10.4.3/include/Geant4/G4UGenericTrap.hh
+G4UAdapter.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4UAdapter.hh
+volumes/UnplacedGenTrap.h
+-
 G4TwoVector.hh
 /usr/local/geant4/10.4.3/include/Geant4/G4TwoVector.hh
 G4Polyhedron.hh
@@ -2681,6 +2733,20 @@ volumes/UnplacedTube.h
 -
 G4Polyhedron.hh
 /usr/local/geant4/10.4.3/include/Geant4/G4Polyhedron.hh
+
+/usr/local/geant4/10.4.3/include/Geant4/G4UnionSolid.hh
+G4BooleanSolid.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4BooleanSolid.hh
+G4VSolid.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4VSolid.hh
+G4RotationMatrix.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4RotationMatrix.hh
+G4ThreeVector.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4ThreeVector.hh
+G4Transform3D.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4Transform3D.hh
+G4AffineTransform.hh
+/usr/local/geant4/10.4.3/include/Geant4/G4AffineTransform.hh
 
 /usr/local/geant4/10.4.3/include/Geant4/G4UserLimits.hh
 globals.hh

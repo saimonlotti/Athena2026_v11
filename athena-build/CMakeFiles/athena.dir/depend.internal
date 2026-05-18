@@ -2196,6 +2196,8 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o
  /usr/local/geant4/10.4.3/include/Geant4/G4GRSSolid.icc
  /usr/local/geant4/10.4.3/include/Geant4/G4GRSVolume.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4GRSVolume.icc
+ /usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.hh
+ /usr/local/geant4/10.4.3/include/Geant4/G4GenericTrap.icc
  /usr/local/geant4/10.4.3/include/Geant4/G4GeomSplitter.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4GeometryManager.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4GeometryTolerance.hh
@@ -2288,6 +2290,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o
  /usr/local/geant4/10.4.3/include/Geant4/G4Polyhedron.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4Pow.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4ProcessType.hh
+ /usr/local/geant4/10.4.3/include/Geant4/G4QuadrangularFacet.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4ReferenceCountedHandle.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4Region.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4Region.icc
@@ -2344,6 +2347,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o
  /usr/local/geant4/10.4.3/include/Geant4/G4Trap.icc
  /usr/local/geant4/10.4.3/include/Geant4/G4Trd.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4Trd.icc
+ /usr/local/geant4/10.4.3/include/Geant4/G4TriangularFacet.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4Tubs.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4Tubs.icc
  /usr/local/geant4/10.4.3/include/Geant4/G4TwoVector.hh
@@ -2352,6 +2356,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o
  /usr/local/geant4/10.4.3/include/Geant4/G4UBox.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UCons.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UExtrudedSolid.hh
+ /usr/local/geant4/10.4.3/include/Geant4/G4UGenericTrap.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UHype.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UIcommand.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UIdirectory.hh
@@ -2367,6 +2372,7 @@ CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o
  /usr/local/geant4/10.4.3/include/Geant4/G4UTrap.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UTrd.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UTubs.hh
+ /usr/local/geant4/10.4.3/include/Geant4/G4UnionSolid.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UserLimits.hh
  /usr/local/geant4/10.4.3/include/Geant4/G4UserLimits.icc
  /usr/local/geant4/10.4.3/include/Geant4/G4VCSGface.hh
