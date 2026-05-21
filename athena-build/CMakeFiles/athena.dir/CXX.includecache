@@ -235,6 +235,8 @@ Mesh4Parameterisation.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh4Parameterisation.hh
 Mesh5Parameterisation.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh5Parameterisation.hh
+G4Material.hh
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4Material.hh
 G4NistManager.hh
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4NistManager.hh
 G4GeometryManager.hh

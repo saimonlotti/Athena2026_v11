@@ -14,7 +14,8 @@
 #include "Mesh2Parameterisation.hh"
 #include "Mesh3Parameterisation.hh"
 #include "Mesh4Parameterisation.hh"
-#include "Mesh5Parameterisation.hh"#include "G4Material.hh"
+#include "Mesh5Parameterisation.hh"
+#include "G4Material.hh"
 #include "G4NistManager.hh"
 #include "G4GeometryManager.hh"
 #include "G4UserLimits.hh"
@@ -373,18 +374,33 @@ cryophy->AddElement(elFe, 14.0*perCent);
 
 //////////////////////////////////////////////////////
   // Parameters
+
+  
+    G4double phiStart = 0;
+    G4double phiTotal = 0;
+    G4double XifuPos_x = 0.0*mm;
+    G4double XifuPos_y = 0.0*mm;
     G4double Au1_thickness = 20 * nm;
     G4double Bi_thickness = 5.5 * um;
     G4double Au2_thickness = 1.1 * um;
     G4double SiMembrane_thickness = 0.5 * um;
-    G4double wafer_thickness = 0.3*mm;
     G4double AuCoating_thickness = 3.5 *um;
     G4double Si2_thickness = 300*um;
     G4double Si2_hole_size = 209 * um;
+    G4double arrayelement_thickness = Au1_thickness + Bi_thickness + Au2_thickness + Si2_thickness + AuCoating_thickness;
+    G4double array_HalfThickness = arrayelement_thickness * 0.5;
+   // G4double XifuPos_z = -array_HalfThickness;
+    G4double DetAssembly_H = 82.00 * mm; 
+    G4double Wafer_thick = 0.32 * mm;
+    G4double TopFlapsThickness = 1 * mm;
+    G4double TopFlapsUpThickness = 0.52 * mm;
+    G4double Wafer_z_pos = DetAssembly_H/2 - Wafer_thick/2.0 - TopFlapsUpThickness - TopFlapsThickness; 
+    G4double Wafer_ACDframe_dist = 0.7*mm;
+    G4double XifuPos_z = Wafer_z_pos - Wafer_thick/2.0 - Wafer_ACDframe_dist + 1 *mm;
     G4double bottom_z_absorbers_position = Au1_thickness+Au2_thickness+Bi_thickness;
     G4double ACDthickness = 500*um;
     G4double ACD_distance = 1*mm;
-    G4double ACDarrayPos_z = -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2);
+    G4double ACDarrayPos_z = XifuPos_z -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2);
     G4double ACDpxlGAP = 20*um;
     G4double pxlheight = 10.05 * mm;
     G4double pxlwideside = pxlheight * 2 * pow(3,-0.5) * mm;
@@ -416,14 +432,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double expHall_y = 3*m;
     G4double expHall_z = 3*m;
     G4double arrayelement_size = 317 * um;
-    G4double arrayelement_thickness = Au1_thickness + Bi_thickness + Au2_thickness + Si2_thickness + AuCoating_thickness;
+
     G4double absorber_size = 310.6 * um;
-    G4double array_HalfThickness = arrayelement_thickness * 0.5;
-    G4double phiStart = 0;
-    G4double phiTotal = 0;
-    G4double XifuPos_x = 0.0*mm;
-    G4double XifuPos_y = 0.0*mm;
-    G4double XifuPos_z = -array_HalfThickness;
     G4double z_position = arrayelement_thickness * 0.5;
     G4double TES_z = z_position;
     G4double ACD_Mother_apothem = frame_apothem_ext;
@@ -439,13 +449,12 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double ACDarrayPos4_x = -ACDarrayPos1_x;
     G4double ACDarrayPos4_y = ACDarrayPos1_y;
     G4double Wafer_R_ext = 43.25 * mm;
-    G4double Wafer_thick = 0.32 * mm;
-   // G4double Wafer_z_pos = -Wafer_thick*0.4;
-        //G4double V_simp_SidePanels = 38542.1738 * mm3;
-    G4double V_simp_SidePanels = 36519 * mm3;//ridotto per sovrapposizione con nb
-    G4double SidePanels_z_center = -38.68 * mm;
+    G4double V_simp_SidePanels = 36519 * mm3;//ridotto per sovrapposizione con nb  
+    G4double SupStructHexPlate_z_center = ACDarrayPos_z - ACDthickness*0.5 - SupStructHexPlate_height*0.5;
     G4double SidePanels_height = 66.25 * mm;
-    //G4double SidePanels_apo_in = 43.86 * mm;
+    G4double SidePanels_z_center = SupStructHexPlate_z_center - SupStructHexPlate_height * 0.5 - SidePanels_height/2;
+    G4double SupStructSidePanels_height = 60.45 * mm;
+    G4double SupStructSidePanels_z_center = SupStructHexPlate_z_center - SupStructHexPlate_height * 0.5 - SupStructSidePanels_height/2 - 1.8 * mm;
     G4double SidePanels_apo_in = 42.7 * mm; //ridotto per sovrapposizione con nb
     G4double SidePanels_wall = 1.77 * mm;
     G4double SidePanels_apo_out = SidePanels_apo_in + SidePanels_wall;
@@ -453,8 +462,6 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double V_simp_SupStructSidePanels = 34736.1619 * mm3;
     G4double densityratio3 = V_true_SupStructSidePanels / V_simp_SupStructSidePanels;
     G4double density_SupStructSidePanels_adj = Cu->GetDensity() * densityratio3;
-    G4double SupStructSidePanels_z_center = -37.58 * mm;
-    G4double SupStructSidePanels_height = 60.45 * mm;
     G4double SupStructSidePanels_apo_in = 40.47 * mm;
     G4double SupStructSidePanels_wall = 2.00 * mm;
     G4double SupStructSidePanels_apo_out = SupStructSidePanels_apo_in + SupStructSidePanels_wall;
@@ -462,8 +469,12 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double V_simp_SupStructRing = 6203.0697 * mm3;
     G4double density_SupStructRing_base = Cu->GetDensity();
     G4double density_SupStructRing_adj = density_SupStructRing_base * (V_true_SupStructRing / V_simp_SupStructRing);
-    G4double SupStructRing_z_center = -20.86 * mm;
     G4double SupStructRing_height = 13.35 * mm;
+    G4double SupStructExtRing_height = 62.70 * mm;
+    G4double SupStructExtRing_z_center = SidePanels_z_center + SidePanels_height/2 - SupStructExtRing_height/2 - 1.8 * mm;
+    G4double SupStructSupRing_height = 6.10 * mm;
+    G4double SupStructSupRing_z_center = SupStructExtRing_z_center + SupStructExtRing_height * 0.5 - SupStructSupRing_height * 0.5;
+    G4double SupStructRing_z_center = SupStructSupRing_z_center - SupStructSupRing_height/2 - SupStructRing_height/2 - 2.7 * mm;
     G4double SupStructRing_R_in = 21.20 * mm;
     G4double SupStructRing_thick = 3.35 * mm;
     G4double SupStructRing_R_out = SupStructRing_R_in + SupStructRing_thick;
@@ -471,17 +482,16 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double V_simp_SupStructExtRing = 98687.845 * mm3;
     G4double density_SupStructExtRing_base = Cu->GetDensity();
     G4double density_SupStructExtRing_adj = density_SupStructExtRing_base * (V_true_SupStructExtRing / V_simp_SupStructExtRing);
-    G4double SupStructExtRing_z_center = -36.70667 * mm;
-    G4double SupStructExtRing_height = 62.70 * mm;
+
     G4double SupStructExtRing_R_in = 33.50 * mm;
     G4double SupStructExtRing_thick = 6.79 * mm;
     G4double SupStructExtRing_R_out = SupStructExtRing_R_in + SupStructExtRing_thick;
-    G4double SupStructSupRing_height = 6.10 * mm;
     G4double SupStructSupRing_R_in = 29.10 * mm;
     G4double SupStructSupRing_thick = 4.40 * mm;
     G4double SupStructSupRing_R_out = SupStructSupRing_R_in + SupStructSupRing_thick;
-    G4double SupStructSupRing_z_center = SupStructExtRing_z_center + SupStructExtRing_height * 0.5 - SupStructSupRing_height * 0.5;
-    G4double SupStructHexPlate_z_center = SupStructSupRing_z_center + (SupStructSupRing_height * 0.5) + (SupStructHexPlate_height * 0.5);
+    
+    //G4double SupStructHexPlate_z_center = SupStructSupRing_z_center + (SupStructSupRing_height * 0.5) + (SupStructHexPlate_height * 0.5);
+  
     G4double V_true_SupStructHexPlate = 9794.5468 * mm3;
     G4double V_simp_SupStructHexPlate = 19692.9638 * mm3;
     G4double density_SupStructHexPlate_base = Cu->GetDensity();
@@ -778,26 +788,18 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double cryoMother_R = 473.0 * mm;
     G4double cryoMother_H = 1075.7 * mm;
     G4double z_xifu_rel = 334.35 * mm;    //(Z superficie Xifu = 334.35 mm nel world senza shift)
-    G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel; // Posizione Z del centro del cryoMother nel world, spostato in modo che la superficie di Xifu sia a z=0 nel world.
-    //G4double DetAssembly_Rout = nbTube_seg4_Rin// 51.52 * mm
+    G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel; 
     G4double DetAssembly_Rout = nbTube_seg_Rin;// 51.50 * mm;
-    //G4double DetAssembly_H = 75.80 * mm; 
-    G4double DetAssembly_H = 90.00 * mm - 9 * mm; 
-    G4double DetAssembly_z_shift = 20 * mm;
-    G4double DetAssembly_z_rel = - 33.60 * mm + joint_HTotal/2.0; // Posizione Z relativa a extMother_log
-
     G4double delta_lowpeek = 6.4*mm; // il gap tra il top del niobio e il top dello shielding di peek
- //
     z_PEEK_Mother = cap_z_center - cap_height/2.0 - PEEK_total_height/2.- delta_lowpeek;
-    G4double Wafer_PEEK_dist = 2.6*mm;
-    G4double Wafer_z_pos = z_PEEK_Mother - PEEK_total_height/2.0 - Wafer_PEEK_dist - Wafer_thick*0.4;
-    G4double Wafer_inner_apothem = 6.8 * mm;
     G4double WaferCoating_thick = 3 * um;
+    G4double Wafer_PEEK_dist = 2.6*mm;
+//    G4double DetAssembly_z_rel = Wafer_z_pos - Wafer_thick/2.0 - WaferCoating_thick/2.0 - 0.7 * mm  - ACD_Mother_Z_Half; 
+    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 ; 
+    G4double Wafer_inner_apothem = 6.8 * mm;
     G4double WaferCoating_z_pos = Wafer_z_pos - Wafer_thick * 0.5 - WaferCoating_thick * 0.5;
     G4double TopFlapsDensityratio = 0.7056;
-    G4double TopFlapsThickness = 1 * mm;
     G4double TopFlapsPos_z = Wafer_z_pos + Wafer_thick*0.5 + TopFlapsThickness*0.5;
-    G4double TopFlapsUpThickness = 0.52 * mm;
     //G4double VerticalGap = 1.27 * mm;
     G4double TopFlapsUpPos_z = TopFlapsPos_z + (TopFlapsThickness * 0.5) + (TopFlapsUpThickness * 0.5); 
 
@@ -983,7 +985,7 @@ G4LogicalVolume* DetAssembly_log = new G4LogicalVolume(DetAssembly_solid,
                                                      "DetectorAssembly_Mother_Log");
 
 
-new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "DetectorAssembly_Mother_Phys", Nb_Assembly_log, false, 0, false);
+new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "DetAssembly_Mother", Nb_Assembly_log, false, 0, false);
 
 
 
@@ -1013,7 +1015,7 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "D
     
     Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   
     
-    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um - DetAssembly_z_rel ),Xifu_log,"Xifu",DetAssembly_log, false, 0);
+    Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um  ),Xifu_log,"Xifu",DetAssembly_log, false, 0);
 
 // La superficie top di Xifu coincide con z = 0 nel frame di Nb_Assembly, calcolo la posizione Z di questa superficie nel frame del mondo: //da aggiornare
     G4double z_surface =
@@ -1123,7 +1125,7 @@ G4Polyhedra* ACD_Mother_Solid = new G4Polyhedra("ACD_Mother_Solid",
 G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galactic, "ACD_Mother_Log");
 
 // Piazzamento nel World
-new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z - DetAssembly_z_rel ), ACD_Mother_Log, "ACD_Mother_Phys", DetAssembly_log, false, 0);
+new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z ), ACD_Mother_Log, "ACD_Mother_Phys", DetAssembly_log, false, 0);
 ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
 
 //pixel cryoac
@@ -1229,7 +1231,7 @@ G4LogicalVolume* SM1bracket_log = new G4LogicalVolume(SM1bracket, Cu, "SM1bracke
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5 - 0.15 * mm - DetAssembly_z_rel), 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_cryoacdistance - SM1bracket_thickness*0.5 - 0.15 * mm ), 
                   SM1bracket_log, 
                   "SM1bracket_Phys1", 
                   DetAssembly_log, 
@@ -1252,7 +1254,7 @@ G4LogicalVolume* SM1bracket_2_log = new G4LogicalVolume(SM1bracket_2, Cu, "SM1br
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5 - 0.15 * mm - DetAssembly_z_rel), 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness*0.5 - 0.15 * mm ), 
                   SM1bracket_2_log, 
                   "SM1bracket_Phys2", 
                   DetAssembly_log, 
@@ -1273,7 +1275,7 @@ G4LogicalVolume* SM1bracket_3_log = new G4LogicalVolume(SM1bracket_3, Cu, "SM1br
 
 // Volume fisico
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness + SM1bracket_3_thickness * 0.5 - 0.15 * mm - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_2_thickness + SM1bracket_3_thickness * 0.5 - 0.15 * mm    ), 
                   SM1bracket_3_log, 
                   "SM1bracket_Phys3", 
                   DetAssembly_log, 
@@ -1289,7 +1291,7 @@ G4Box* SM1bracket_box = new G4Box("SM1bracket_box", SM1bracket_box_x*0.5, SM1bra
 G4LogicalVolume* SM1bracket_4_log = new G4LogicalVolume(SM1bracket_box, Cu, "SM1bracket_Box_Log");
 
 // Initial position of the first box
-G4ThreeVector pos0(0, -SM1bracket_2_apothem_int+SM1bracket_box_y*0.5, ACDarrayPos_z - ACDthickness * 0.5 - SM1bracket_box_z * 0.5 - 0.15 * mm - DetAssembly_z_rel + DetAssembly_z_shift);
+G4ThreeVector pos0(0, -SM1bracket_2_apothem_int + SM1bracket_box_y*0.5,   ACDarrayPos_z - ACDthickness*0.5 - SM1bracket_box_z*0.5 - 0.15 * mm    );
 
 for (G4int i = 0; i < 3; i++) {
   // Calculate rotation angle: 0, 120, 240 degrees
@@ -1346,7 +1348,7 @@ G4LogicalVolume* Wafer_log = new G4LogicalVolume(Wafer_solid, Si, "Wafer_Log");
 
 // --- 4. Placement in World ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, Wafer_z_pos - DetAssembly_z_rel), 
+                  G4ThreeVector(0, 0, Wafer_z_pos), 
                   Wafer_log, 
                   "Wafer_Phys", 
                   DetAssembly_log, 
@@ -1374,7 +1376,7 @@ G4LogicalVolume* WaferCoating_log = new G4LogicalVolume(WaferCoating_solid, Au, 
 
 // --- 4. Placement in World ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, WaferCoating_z_pos - DetAssembly_z_rel), 
+                  G4ThreeVector(0, 0, WaferCoating_z_pos), 
                   WaferCoating_log, 
                   "WaferCoating_Phys", 
                   DetAssembly_log, 
@@ -1444,7 +1446,7 @@ for (G4int i = 0; i < 4; i++) {
     
     // Placement
     new G4PVPlacement(rot,                // Rotation
-                      G4ThreeVector(0,0, TopFlapsPos_z - DetAssembly_z_rel), // Position remains at center
+                      G4ThreeVector(0,0, TopFlapsPos_z), // Position remains at center
                       TopFlaps_Log,      // Logical volume
                       physName,           // Name
                       DetAssembly_log,        // Mother volume
@@ -1484,7 +1486,7 @@ for (G4int i = 0; i < 4; i++) {
     
     // Placement with Z offset
     new G4PVPlacement(rotTop,
-                      G4ThreeVector(0, 0, TopFlapsUpPos_z - DetAssembly_z_rel), // Shifted along Z), 
+                      G4ThreeVector(0, 0, TopFlapsUpPos_z), // Shifted along Z), 
                       TopFlapsUp_Log,
                       physNameTop,
                       DetAssembly_log,
@@ -1545,7 +1547,7 @@ G4LogicalVolume* SidePanels_log = new G4LogicalVolume(SidePanels_solid, MixedMat
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SidePanels_z_center - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, SidePanels_z_center    ), 
                   SidePanels_log, 
                   "SidePanels_Hex_Phys", 
                   DetAssembly_log, 
@@ -1592,7 +1594,7 @@ G4LogicalVolume* SupStructSidePanels_log = new G4LogicalVolume(SupStructSidePane
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructSidePanels_z_center - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, SupStructSidePanels_z_center    ), 
                   SupStructSidePanels_log, 
                   "SupStructSidePanels_Hex_Phys", 
                   DetAssembly_log, 
@@ -1628,7 +1630,7 @@ G4LogicalVolume* SupStructRing_log = new G4LogicalVolume(SupStructRing_solid, Co
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructRing_z_center - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, SupStructRing_z_center    ), 
                   SupStructRing_log, 
                   "SupStructRing_Phys", 
                   DetAssembly_log, 
@@ -1666,7 +1668,7 @@ G4LogicalVolume* SupStructExtRing_log = new G4LogicalVolume(SupStructExtRing_sol
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructExtRing_z_center - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, SupStructExtRing_z_center    ), 
                   SupStructExtRing_log, 
                   "ExternalRing_Phys", 
                   DetAssembly_log, 
@@ -1693,7 +1695,7 @@ G4LogicalVolume* SupStructSupRing_log = new G4LogicalVolume(SupStructSupRing_sol
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructSupRing_z_center - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, SupStructSupRing_z_center    ), 
                   SupStructSupRing_log, 
                   "SupStructSupRing_Phys", 
                   DetAssembly_log, 
@@ -1734,7 +1736,7 @@ G4LogicalVolume* SupStructHexPlate_log = new G4LogicalVolume(SupStructHexPlate_s
 
 // --- 4. Physical Placement ---
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, SupStructHexPlate_z_center - DetAssembly_z_rel   ), 
+                  G4ThreeVector(0, 0, SupStructHexPlate_z_center    ), 
                   SupStructHexPlate_log, 
                   "SupStructHexPlate_Phys", 
                   DetAssembly_log, 
