@@ -943,7 +943,7 @@ G4double zPlanesNbAss[] = {
     -Nb_Assembly_H / 2.0 + NbShieldPiece1_height - 1 * mm,
     -Nb_Assembly_H / 2.0 + NbShieldPiece1_height + 1 * mm,      // Centro
     Nb_Assembly_H / 2.0 - 83 * mm, //restringimento
-    Nb_Assembly_H / 2.0 - 83 * mm + 1 * mm,      
+    Nb_Assembly_H / 2.0 - 83 * mm + 18 * mm,      
     Nb_Assembly_H / 2.0         // Sommità
 };
 
