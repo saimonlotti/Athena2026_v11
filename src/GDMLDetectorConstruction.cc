@@ -633,7 +633,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double T0SupportRing_H    = 48.3 * mm;  //
     G4double T0SupportRing_Rin  = Nb_Assembly_Rout + eps;  //
     G4double T0SupportRing_Rout = 72.5 * mm;  //
-    G4double supTube_H    = 64.5 * mm;
+    G4double supTube_H    = 64.5 * mm - 3 * mm; // accorciato per sovrapposizioni
     G4double supTube_Rin  = 12.0 * mm;
     G4double supTube_Rout = 13.3 * mm;
     G4double flare_bottom_world = Nb_Assembly_z_world + flare_rel_z - (flare_height * 0.5);
@@ -2529,7 +2529,7 @@ for (G4int i = 0; i < 3; i++) {
     
     // Distanza radiale del centro del braccio: R_out_tubo + L/2
     G4double arm_dist = supTube_Rout + arm_L/2.0;
-    G4ThreeVector pos(arm_dist, 0, arm_z_center - 35 * mm);
+    G4ThreeVector pos(arm_dist, 0, arm_z_center - 37 * mm);
     pos.rotateZ(angle);
     
     new G4PVPlacement(G4Transform3D(rot, pos), T0SupportArm_log, "T0SupportArm_Phys", 
