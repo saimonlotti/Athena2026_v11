@@ -953,6 +953,7 @@ G4double rOuterNbAss[] = {
     NbShieldPiece1_R_out+1*mm,    
     NbShieldPiece1_R_out+1*mm,   
     Nb_Assembly_Rout,
+    Nb_Assembly_Rout,
     cryoCone_Rin_top,
     cryoCone_Rin_top       
 };
