@@ -2591,7 +2591,8 @@ G4double rOutT0ColdFingerFunnel[nZ_T0ColdFingerFunnel] = {T0ColdFingerFunnel_Rou
 G4Polycone* T0ColdFingerFunnel_solid = new G4Polycone("T0ColdFingerFunnel_Solid", 0*deg, 360*deg, nZ_T0ColdFingerFunnel, zT0ColdFingerFunnel, rInT0ColdFingerFunnel, rOutT0ColdFingerFunnel);
 G4LogicalVolume* T0ColdFingerFunnel_log = new G4LogicalVolume(T0ColdFingerFunnel_solid, Cu_T0ColdFingerFunnel, "T0ColdFingerFunnel_Log");
 
-new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerFunnel_z_center + extMother_Z_world_shift), T0ColdFingerFunnel_log, "T0ColdFingerFunnel_Phys", extMother_log, false, 0, true);
+//new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerFunnel_z_center + extMother_Z_world_shift), T0ColdFingerFunnel_log, "T0ColdFingerFunnel_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerFunnel_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift + 20 * mm), T0ColdFingerFunnel_log, "T0ColdFingerFunnel_Phys", Nb_Assembly_log, false, 0, true);
 
 // Assegnazione Region
 IntermediateRegion->AddRootLogicalVolume(T0ColdFingerBase_log);
