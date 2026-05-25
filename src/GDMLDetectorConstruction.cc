@@ -954,8 +954,8 @@ G4double rOuterNbAss[] = {
     NbShieldPiece1_R_out+1*mm,   
     Nb_Assembly_Rout,
     Nb_Assembly_Rout,
-    cryoCone_Rin_top,
-    cryoCone_Rin_top       
+    cryoTopTube_Rin - 1 * mm, // Aggiungo un piccolo margine per evitare problemi di coincidenza geometrica
+    cryoTopTube_Rin - 1 * mm // Aggiungo un piccolo margine per evitare problemi di coincidenza geometrica       
 };
 
 // 2. Crea il nuovo solido per Nb_Assembly
