@@ -491,7 +491,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double SupStructSupRing_R_out = SupStructSupRing_R_in + SupStructSupRing_thick;
     
     //G4double SupStructHexPlate_z_center = SupStructSupRing_z_center + (SupStructSupRing_height * 0.5) + (SupStructHexPlate_height * 0.5);
-  
+    G4double AuThick = 0.010 * mm; // 10 micron
     G4double V_true_SupStructHexPlate = 9794.5468 * mm3;
     G4double V_simp_SupStructHexPlate = 19692.9638 * mm3;
     G4double density_SupStructHexPlate_base = Cu->GetDensity();
@@ -1806,7 +1806,6 @@ InnerRegion->AddRootLogicalVolume(PEEK_collar_log);
 
 
 // ------------------ Layer di oro -----------------
-G4double AuThick = 0.010 * mm; // 10 micron
 
 // --- A. Coating per la Base ---
 G4Tubs* Au_base_raw = new G4Tubs("Gold_Base_Raw", 
