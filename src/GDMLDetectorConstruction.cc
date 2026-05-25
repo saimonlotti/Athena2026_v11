@@ -665,7 +665,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double T0ColdFingerFunnel_z_center = T0ColdFingerTube_z_center + T0ColdFingerTube_H/2.0 + series_gap + T0ColdFingerFunnel_H/2.0;
     //G4double fpaMother_H    = 683.00 * mm;
 
-    G4double fpaMother_H    = 443.00 * mm - 110 * mm;
+    G4double fpaMother_H    = 443.00 * mm - 110 * mm + 30 * mm;
     G4double fpaMother_Rout = 252.50 * mm; 
     G4double z_shift_internal = 159.237 * mm; 
     G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
