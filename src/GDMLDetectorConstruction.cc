@@ -497,7 +497,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double density_SupStructHexPlate_base = Cu->GetDensity();
     G4double density_SupStructHexPlate_adj = density_SupStructHexPlate_base * (V_true_SupStructHexPlate / V_simp_SupStructHexPlate);
     G4double eps = 0.01 * mm;
-    G4double PEEK_mother_Rout = 50.00 * mm;
+    G4double PEEK_mother_Rout = 49.00*mm + 2 * AuThick;
     G4double sub_R_bot = 42.77 * mm;
     G4double sub_R_top = 33.83 * mm;
     G4double sub_H = 2 * mm + eps;
