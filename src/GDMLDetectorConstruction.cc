@@ -631,7 +631,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double V_true_T0SupportRing = 125800.54 * mm3; 
     G4double V_simp_T0SupportRing = 363262.99 * mm3; 
     G4double T0SupportRing_H    = 48.3 * mm;  //
-    G4double T0SupportRing_Rin  = 53.5 * mm;  //
+    G4double T0SupportRing_Rin  = Nb_Assembly_Rout + eps;  //
     G4double T0SupportRing_Rout = 72.5 * mm;  //
     G4double supTube_H    = 64.5 * mm;
     G4double supTube_Rin  = 12.0 * mm;
