@@ -2580,7 +2580,7 @@ G4Polycone* T0ColdFingerTube_solid = new G4Polycone("T0ColdFingerTube_Solid", 0*
 G4LogicalVolume* T0ColdFingerTube_log = new G4LogicalVolume(T0ColdFingerTube_solid, Cu_T0ColdFingerTube, "T0ColdFingerTube_Log");
 
 //new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", extMother_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift + 20 * mm), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
 const G4int nZ_T0ColdFingerFunnel = 2;
