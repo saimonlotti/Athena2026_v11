@@ -939,7 +939,7 @@ G4Tubs* Nb_Assembly_solid = new G4Tubs("Nb_Assembly_Solid",
 
 const G4int numZPlanesNbAss = 6;
 G4double zPlanesNbAss[] = {
-    -Nb_Assembly_H / 2.0,       // Fondo 
+    -Nb_Assembly_H / 2.0 - 20 * mm,       // Fondo, allungato per contenere coldfingertube 
     -Nb_Assembly_H / 2.0 + NbShieldPiece1_height - 1 * mm,
     -Nb_Assembly_H / 2.0 + NbShieldPiece1_height + 1 * mm,      // Centro
     Nb_Assembly_H / 2.0 - 83 * mm, //restringimento
@@ -2579,7 +2579,8 @@ G4double rOutT0ColdFingerTube[nZ_T0ColdFingerTube] = {T0ColdFingerTube_Rout_bot,
 G4Polycone* T0ColdFingerTube_solid = new G4Polycone("T0ColdFingerTube_Solid", 0*deg, 360*deg, nZ_T0ColdFingerTube, zT0ColdFingerTube, rInT0ColdFingerTube, rOutT0ColdFingerTube);
 G4LogicalVolume* T0ColdFingerTube_log = new G4LogicalVolume(T0ColdFingerTube_solid, Cu_T0ColdFingerTube, "T0ColdFingerTube_Log");
 
-new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", extMother_log, false, 0, true);
+//new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
 const G4int nZ_T0ColdFingerFunnel = 2;
