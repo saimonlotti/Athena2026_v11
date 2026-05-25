@@ -937,22 +937,24 @@ G4Tubs* Nb_Assembly_solid = new G4Tubs("Nb_Assembly_Solid",
 
 */
 
-const G4int numZPlanesNbAss = 4;
+const G4int numZPlanesNbAss = 6;
 G4double zPlanesNbAss[] = {
     -Nb_Assembly_H / 2.0,       // Fondo 
     -Nb_Assembly_H / 2.0 + NbShieldPiece1_height - 1 * mm,
     -Nb_Assembly_H / 2.0 + NbShieldPiece1_height + 1 * mm,      // Centro
+    Nb_Assembly_H / 2.0 - 83 * mm, //restringimento
+    Nb_Assembly_H / 2.0 - 83 * mm + 1 * mm,      
     Nb_Assembly_H / 2.0         // Sommità
 };
 
 G4double rInnerNbAss[] = {0.0, 0.0, 0.0, 0.0}; 
 
-// Qui modifichi i raggi esterni per "restringere in basso"
 G4double rOuterNbAss[] = {
     NbShieldPiece1_R_out+1*mm,    
     NbShieldPiece1_R_out+1*mm,   
     Nb_Assembly_Rout,
-    Nb_Assembly_Rout       
+    cryoCone_Rin_top,
+    cryoCone_Rin_top       
 };
 
 // 2. Crea il nuovo solido per Nb_Assembly
