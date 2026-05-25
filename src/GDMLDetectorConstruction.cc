@@ -522,9 +522,9 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
     G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0);
     G4double Nb_Assembly_z_world = 0;
-    G4double extMother_Z_world_shift = - 37 * mm; // -37 per allineare il cryophi con fpa shell
-    G4double extMother_Z_world = -1 * mm + extMother_Z_world_shift; // -37 per allineare il cryophi con fpa shell
-    G4double extMother_H    = 270.00 * mm; 
+    G4double extMother_Z_world_shift = - 44.5 * mm; // -37 per allineare il cryophi con fpa shell
+    G4double extMother_Z_world = -1 * mm + extMother_Z_world_shift; 
+    G4double extMother_H    = 270.00 * mm + 15 * mm; 
     G4double extMother_Rout = 87.50 * mm; 
     G4double cryoTube1_H    = 33.00 * mm; 
     G4double cryoTube1_Rin  = 17.00 * mm; 
