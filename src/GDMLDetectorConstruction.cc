@@ -913,7 +913,7 @@ G4LogicalVolume* extMother_log = new G4LogicalVolume(extMother_solid,
 
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, extMother_Z_world + 58 * mm), 
+                  G4ThreeVector(0, 0, extMother_Z_world + 73 * mm), 
                   extMother_log, 
                   "ExternalShield_Mother_Phys", 
                   fpaMother_log, 
