@@ -722,7 +722,7 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double EMC_ADRTube_z_pos = EMC_ADR_top - (EMC_ADR_H / 2.0);
     G4double EMC_ADRBase_z_pos = EMC_ADR_top - EMC_ADR_H - (EMC_ADR_base_H / 2.0);
     G4double EMC_ADR_outerMother_R = 262.5 * mm;
-    G4double EMC_ADR_outerMother_H = 685.0 * mm;
+    G4double EMC_ADR_outerMother_H = 685.0 * mm + 30 * mm;
     G4double cryoBottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
     G4double EMC_ADR_outerMother_shift = 63.5 * mm;
     //G4double EMC_ADR_outerMother_z_pos = cryoBottom - EMC_ADR_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
