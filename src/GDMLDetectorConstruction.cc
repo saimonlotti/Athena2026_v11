@@ -2568,7 +2568,7 @@ G4Box* T0ColdFingerBase_solid = new G4Box("T0ColdFingerBase_Solid", T0ColdFinger
 G4LogicalVolume* T0ColdFingerBase_log = new G4LogicalVolume(T0ColdFingerBase_solid, Cu_BaseBlock, "T0ColdFingerBase_Log");
 
 // Posizionamento 
-new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerBase_z_center + extMother_Z_world_shift), T0ColdFingerBase_log, "T0ColdFingerBase_Phys", extMother_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerBase_z_center + extMother_Z_world_shift-1 * mm), T0ColdFingerBase_log, "T0ColdFingerBase_Phys", extMother_log, false, 0, true);
 
 // --- 2. Tubo Conico Centrale (G4Polycone) ---
 const G4int nZ_T0ColdFingerTube = 2;
