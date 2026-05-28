@@ -243,6 +243,7 @@ void ColorizeByMaterial() {
 void BuildThermalFilter(std::string name,
                         G4double z_relative,     // coordinata Z relativa al centro del suo volume madre
                         G4double inner_diameter, // I.D. del filtro
+                        G4double frame_OD,      // O.D. della cornice
                         G4double thickness_PI,   // Spessore Polimmide (nm)
                         G4double thickness_Al,   // Spessore Alluminio (nm)
                         G4bool has_mesh,         // true se ha la griglia
@@ -267,7 +268,7 @@ void BuildThermalFilter(std::string name,
     // Dimensioni del frame
     G4double frame_H = 2.0 * mm; 
     G4double frame_Rin = inner_diameter / 2.0;
-    G4double frame_Rext = frame_Rin + 5.0 * mm; // Rext = Rin + 5mm
+    G4double frame_Rext = frame_OD; // 
 
     // ------------------------------------------------------------
     // CORNICE DI ALLUMINIO
@@ -286,14 +287,14 @@ void BuildThermalFilter(std::string name,
     // Strato Polimmide
     G4Tubs* pi_solid = new G4Tubs(name + "_PI_Solid", 0.0, frame_Rin, thickness_PI / 2.0, 0*deg, 360*deg);
     G4LogicalVolume* pi_log = new G4LogicalVolume(pi_solid, mat_PI, name + "_PI_Log");
-    G4UserLimits* userLimits_PI = new G4UserLimits(thickness_PI / 2.0);
+    G4UserLimits* userLimits_PI = new G4UserLimits(thickness_PI / 10.0);
     pi_log->SetUserLimits(userLimits_PI);
     new G4PVPlacement(0, G4ThreeVector(0, 0, -membrane_H/2.0 + thickness_PI/2.0), pi_log, name + "_PI_Phys", memb_mother_log, false, 0, true);
 
     // Strato Alluminio
     G4Tubs* al_solid = new G4Tubs(name + "_Al_Solid", 0.0, frame_Rin, thickness_Al / 2.0, 0*deg, 360*deg);
     G4LogicalVolume* al_log = new G4LogicalVolume(al_solid, mat_Al, name + "_Al_Log");
-    G4UserLimits* userLimits_Al = new G4UserLimits(thickness_Al / 2.0);
+    G4UserLimits* userLimits_Al = new G4UserLimits(thickness_Al / 10.0);
     al_log->SetUserLimits(userLimits_Al);
     new G4PVPlacement(0, G4ThreeVector(0, 0, membrane_H/2.0 - thickness_Al/2.0), al_log, name + "_Al_Phys", memb_mother_log, false, 0, true);
 
@@ -1087,14 +1088,6 @@ IntermediateRegion->AddRootLogicalVolume(extMother_log);
 extMother_log->SetVisAttributes(G4VisAttributes::GetInvisible());
 
 // Mother Nb Volume Solid
-/* //la versione tubs interseca il cmm
-
-G4Tubs* Nb_Assembly_solid = new G4Tubs("Nb_Assembly_Solid", 
-                                      0.0, Nb_Assembly_Rout, 
-                                      Nb_Assembly_H/2.0, 
-                                      0.0*deg, 360.0*deg);
-
-*/
 
 const G4int numZPlanesNbAss = 6;
 G4double zPlanesNbAss[] = {
@@ -3517,7 +3510,7 @@ G4double z_THF0_assoluta = 110.0 * mm;
 G4double z_DetAssembly_centro = extMother_Z_world + 65 * mm; ///////////// TBD!!!! //////
 G4double z_THF0_relativa = z_THF0_assoluta - z_DetAssembly_centro;
 
-BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, 60.0*nm, 30.0*nm, false, DetAssembly_log);
+BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, lastNbTube_Rout, 60.0*nm, 30.0*nm, false, Nb_Assembly_log);
 
 
 
