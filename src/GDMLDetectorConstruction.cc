@@ -3507,9 +3507,7 @@ ExternalRegion->AddRootLogicalVolume(DEA2_log);
 
 // --- FILTRO THF0  ---
 G4double z_THF0_assoluta = 110.0 * mm;
-G4double z_DetAssembly_centro = extMother_Z_world + 65 * mm; ///////////// TBD!!!! //////
-G4double z_THF0_relativa = z_THF0_assoluta - z_DetAssembly_centro;
-
+G4double z_THF0_relativa = z_THF0_relativa = lastNbTube_z_center + lastNbTube_H / 2.0 + frame_H / 2.0;
 BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, lastNbTube_Rout, 60.0*nm, 30.0*nm, false, Nb_Assembly_log);
 
 
