@@ -248,6 +248,21 @@ void BuildThermalFilter(std::string name,
                         G4bool has_mesh,         // true se ha la griglia
                         G4LogicalVolume* mother_log) // Il volume madre specifico per questo filtro
 {
+    G4NistManager* nist = G4NistManager::Instance();
+    G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
+    G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
+
+    // Definizione Polimmide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
+    G4Material* mat_PI = nist->FindOrBuildMaterial("G4_POLYIMIDE"); 
+    if(!mat_PI) {
+        G4Element* elC = nist->FindOrBuildElement("C");
+        G4Element* elH = nist->FindOrBuildElement("H");
+        G4Element* elN = nist->FindOrBuildElement("N");
+        G4Element* elO = nist->FindOrBuildElement("O");
+        mat_PI = new G4Material("Polyimide", 1.43*g/cm3, 4);
+        mat_PI->AddElement(elC, 22); mat_PI->AddElement(elH, 10);
+        mat_PI->AddElement(elN, 2);  mat_PI->AddElement(elO, 4);
+    }
 
     // Dimensioni del frame
     G4double frame_H = 2.0 * mm; 
