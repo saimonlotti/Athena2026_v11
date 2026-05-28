@@ -247,8 +247,12 @@ void BuildThermalFilter(std::string name,
                         G4double frame_H,       // Altezza della cornice
                         G4double thickness_PI,   // Spessore Polimmide (nm)
                         G4double thickness_Al,   // Spessore Alluminio (nm)
+                        G4LogicalVolume* mother_log, // Il volume madre specifico per questo filtro
+                        G4Region* region,
                         G4bool has_mesh,         // true se ha la griglia
-                        G4LogicalVolume* mother_log) // Il volume madre specifico per questo filtro
+                        G4double mesh_pitch,
+                        G4double bar_width,
+                        G4double mesh_H) 
 {
     G4NistManager* nist = G4NistManager::Instance();
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
@@ -276,7 +280,7 @@ void BuildThermalFilter(std::string name,
     G4Tubs* frame_solid = new G4Tubs(name + "_Frame_Solid", frame_Rin, frame_Rext, frame_H / 2.0, 0*deg, 360*deg);
     G4LogicalVolume* frame_log = new G4LogicalVolume(frame_solid, mat_Al, name + "_Frame_Log");
     new G4PVPlacement(0, G4ThreeVector(0, 0, z_relative), frame_log, name + "_Frame_Phys", mother_log, false, 0, true);
-
+frame_log->SetRegion(region);
     // ------------------------------------------------------------
     // MEMBRANA (PI + Al) con Step Limiter
     // ------------------------------------------------------------
@@ -289,6 +293,7 @@ void BuildThermalFilter(std::string name,
     G4LogicalVolume* pi_log = new G4LogicalVolume(pi_solid, mat_PI, name + "_PI_Log");
     G4UserLimits* userLimits_PI = new G4UserLimits(thickness_PI / 10.0);
     pi_log->SetUserLimits(userLimits_PI);
+    pi_log->SetRegion(region);
     new G4PVPlacement(0, G4ThreeVector(0, 0, -membrane_H/2.0 + thickness_PI/2.0), pi_log, name + "_PI_Phys", memb_mother_log, false, 0, true);
 
     // Strato Alluminio
@@ -297,7 +302,8 @@ void BuildThermalFilter(std::string name,
     G4UserLimits* userLimits_Al = new G4UserLimits(thickness_Al / 10.0);
     al_log->SetUserLimits(userLimits_Al);
     new G4PVPlacement(0, G4ThreeVector(0, 0, membrane_H/2.0 - thickness_Al/2.0), al_log, name + "_Al_Phys", memb_mother_log, false, 0, true);
-
+    al_log ->SetRegion(region);
+    
     // Posizionamento membrana nella cornice
     new G4PVPlacement(0, G4ThreeVector(0, 0, z_relative), memb_mother_log, name + "_MembMother_Phys", mother_log, false, 0, true);
 
@@ -305,15 +311,14 @@ void BuildThermalFilter(std::string name,
     // GRIGLIA DI SUPPORTO (Se presente)
     // ------------------------------------------------------------
     if (has_mesh) {
-        G4double mesh_pitch = 0.5 * mm;  
-        G4double bar_width  = 0.04 * mm; 
-        G4double mesh_H     = 0.1 * mm;  
 
         G4Tubs* mesh_container_solid = new G4Tubs(name + "_MeshContainer_Solid", 0.0, frame_Rin, mesh_H / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* mesh_container_log = new G4LogicalVolume(mesh_container_solid, mat_Galactic, name + "_MeshContainer_Log");
+        mesh_container_log->SetRegion(region);
 
         G4Box* mesh_bar_solid = new G4Box(name + "_MeshBar_Solid", bar_width / 2.0, frame_Rin, mesh_H / 2.0);
         G4LogicalVolume* mesh_bar_log = new G4LogicalVolume(mesh_bar_solid, mat_Al, name + "_MeshBar_Log");
+        mesh_bar_log->SetRegion(region);
 
         G4int copyNo = 0;
         for (G4double pos = -frame_Rin; pos < frame_Rin; pos += mesh_pitch) {
@@ -3505,11 +3510,25 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, filter2_z_pos),
 ExternalRegion->AddRootLogicalVolume(DEA2_log);
 
 
+
+/*
+Uso della funzione di costruzione dei filtri:
+BuildThermalFilter(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
+*/
+
+
 // --- FILTRO THF0  ---
 G4double z_THF0_assoluta = 110.0 * mm;
 G4double THF0_frame_H = 2.0 * mm;
 G4double z_THF0_relativa = z_THF0_relativa = lastNbTube_z_center + lastNbTube_H / 2.0 + THF0_frame_H / 2.0;
-BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, lastNbTube_Rout, THF0_frame_H, 60.0*nm, 30.0*nm, false, Nb_Assembly_log);
+BuildThermalFilter("THF0", z_THF0_relativa, 50.0 * mm, lastNbTube_Rout, THF0_frame_H, 60.0 * nm, 30.0 * nm, Nb_Assembly_log, InnerRegion, false, 0, 0, 0);
+
+// --- FILTRO THF4  ---
+
+G4double z_THF4_assoluta = 145.0 * mm;
+G4double THF4_frame_H = 2.0 * mm;
+G4double z_THF4_relativa = cryoTopTube_H / 2.0 + cryoTopTube_z_rel + THF4_frame_H / 2.0;
+BuildThermalFilter("THF4", z_THF4_relativa, 50.0 * mm, cryoTopTube_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, extMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
 
 
 
