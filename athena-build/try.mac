@@ -41,5 +41,5 @@
 /random/setSeeds 132 2014
 /process/list  
 
- /runAction/setTotalEvents 10
- /run/beamOn 10
+ /runAction/setTotalEvents 100
+ /run/beamOn 100

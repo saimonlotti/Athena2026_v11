@@ -137,6 +137,7 @@ void EventAction::EndOfEventAction(const G4Event* evt)
                 G4double num             = hit->GetChamberNb();
                 G4double Gtime           = hit->GetGlobalTime();
 
+
                 // Only write hit if there is non-zero energy deposit
                 if(Edep != 0) {
         
@@ -153,6 +154,7 @@ void EventAction::EndOfEventAction(const G4Event* evt)
 		      << VertexKinE << '\t'
 		      << CProcessName << '\t'
 		      << num << '\t'
+		      << Position.getZ() << '\t' //temp to check surface position in absolute coordinates
 		      << Gtime
 		      << '\n';
                 }

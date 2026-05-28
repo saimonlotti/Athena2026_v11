@@ -709,7 +709,8 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double win_z_pos = -shell_H / 2.0 + 15.4 * mm + win_H / 2.0;
     G4double frame_z_center = win_z_pos + T2Shelll_z_rel; 
     G4double FPAframeBox_halfThick = 26.9 / 2.0 * mm;
-    G4double FPAframeBox_radial_dist = 158.85 * mm; 
+//    G4double FPAframeBox_radial_dist = 158.85 * mm; 
+    G4double FPAframeBox_radial_dist = 142 * mm; 
     G4double FPAframeBox_z_offset = frame_z_center;
     G4double EMC_ADR_H  = 244.0 * mm;
     G4double EMC_ADR_Rin    = 190.0 * mm;
@@ -741,8 +742,10 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double baseRing_Rout = 262.5 * mm;
     G4double baseRing_H    = 8.0 * mm;
     G4double plate_z_pos = EMC_ADR_local_tube_z + EMC_ADR_H / 2.0 ; 
-    G4double rim_z_pos = plate_z_pos + (plate_H / 2.0) + (rim_H / 2.0); 
-    G4double EMC_ADR_baseRing_z_pos = rim_z_pos + rim_H / 2.0 - baseRing_H / 2.0;
+
+    G4double EMC_ADR_baseRing_z_pos = plate_z_pos + (plate_H / 2.0) + (rim_H / 2.0) + rim_H / 2.0 - baseRing_H / 2.0;
+    G4double rim_z_pos = EMC_ADR_baseRing_z_pos - (baseRing_H / 2.0) - (rim_H / 2.0); 
+    
     G4double EMC_ADR_cone_H     = 392.0 * mm;
     G4double EMC_ADR_cone_R1in  = 237.5 * mm; // Bottom
     G4double EMC_ADR_cone_R1out = 238.5 * mm; // Bottom
@@ -780,15 +783,16 @@ cryophy->AddElement(elFe, 14.0*perCent);
     G4double filter1_Rin     = 73.5 * mm;
     G4double filter1_RoutTop = 105.0 * mm;
     G4double filter1_RoutBot = 94.5 * mm; 
-    G4double filter1_z_pos = T5Stage50K_inner_ceiling_Z + T5Stage50K_topLid_H / 2.0 + filter1_H / 2.0;
+    G4double filter1_z_pos = T5Stage50K_inner_ceiling_Z + T5Stage50K_topLid_H + filter1_H / 2.0;
     G4double filter2_H    = 217.0 * mm;
     G4double filter2_Rin  = 96.6 * mm;
     G4double filter2_Rout = 105.0 * mm;
     G4double filter2_z_pos = filter1_z_pos + (filter1_H / 2.0) + (filter2_H / 2.0);
     G4double cryoMother_R = 473.0 * mm;
-    G4double cryoMother_H = 1075.7 * mm;
+    G4double cryoMother_H = 1075.7 * mm + 300 * mm; 
     G4double z_xifu_rel = 334.35 * mm;    //(Z superficie Xifu = 334.35 mm nel world senza shift)
-    G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel; 
+    //G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel; 
+    G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel + 139.357 * mm - 0.00205982 * mm; //superficie del detector in z=0
     G4double DetAssembly_Rout = nbTube_seg_Rin;// 51.50 * mm;
     G4double delta_lowpeek = 6.4*mm; // il gap tra il top del niobio e il top dello shielding di peek
     z_PEEK_Mother = cap_z_center - cap_height/2.0 - PEEK_total_height/2.- delta_lowpeek;
@@ -871,11 +875,21 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, EMC_ADR_outerMother_z_pos),
 // ----------------------------------------------------------------------------------
 
 // 2. Definizione del Solido
+/*
 G4Tubs* fpaMother_solid = new G4Tubs("FPA_Mother_Solid",
                                       0.0 * mm,           // Raggio interno
                                       fpaMother_Rout,     // Raggio esterno (R262.5)
                                       fpaMother_H / 2.0,  // Metà altezza (341.5)
                                       0.0 * deg, 360.0 * deg);
+*/
+
+G4Cons* fpaMother_solid = new G4Cons("FPA_Mother_Solid",
+                                         0.0 * mm, EMC_ADR_cone_R1in - 15 * mm, 
+                                         0.0 * mm, EMC_ADR_cone_R2in - 10 * mm, 
+                                         (fpaMother_H - 25. * mm)/ 2.0,              
+                                         0.0 * deg, 360.0 * deg);
+
+
 
 // 3. Volume Logico
 G4LogicalVolume* fpaMother_log = new G4LogicalVolume(fpaMother_solid, 
@@ -900,11 +914,52 @@ IntermediateRegion->AddRootLogicalVolume(fpaMother_log);
 // ----------------------------------------------------------------------------------
 
 // 2. Definizione del Solido (Cilindro pieno per contenere tutto)
+/*
 G4Tubs* extMother_solid = new G4Tubs("ExternalShield_Mother_Solid",
                                       0.0 * mm,           // Raggio interno
-                                      extMother_Rout,     // Raggio esterno (R87.50)
-                                      extMother_H / 2.0,  // Metà altezza (127.0)
-                                      0.0 * deg, 360.0 * deg);
+                                      extMother_Rout,     // 
+                                      extMother_H / 2.0,  // 
+                                      0.0 * deg, 360.0 * deg);*/
+
+const G4int MnumZPlanes = 10;
+
+G4double MzPlanes[MnumZPlanes] = {
+    -extMother_H / 2.0,
+    -extMother_H / 2.0 + 55 * mm,  
+    -extMother_H / 2.0 + 55.1 * mm,  
+    -extMother_H / 2.0 + 58 * mm,        
+    -extMother_H / 2.0 + 58.1 * mm,   
+    extMother_H / 2.0 - 64.1 * mm,   
+    extMother_H / 2.0 - 64 * mm,   
+    extMother_H / 2.0 - 23.75 * mm,
+    extMother_H / 2.0 - 23.74 * mm,
+    extMother_H / 2.0 - 10 * mm //lo accorcio per evitare sovrapposizioni cn emcadrtopcap      
+};
+
+// 3. Raggio interno (rimane 0.0 perché il volume madre è un solido pieno)
+G4double MrInner[MnumZPlanes] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+
+// 4. Raggio esterno per ciascun piano Z
+G4double MrOuter[MnumZPlanes] = {
+    20.0 * mm,  
+    20.0 * mm,          
+    extMother_Rout + 0.1 * mm,         
+    extMother_Rout + 0.1 * mm,         
+    78.5 * mm,      
+    78.5 * mm,      
+    cryoTopTube_Rout + 0.1 * mm,
+    cryoTopTube_Rout + 0.1 * mm,
+    fpaNeck_RinTop - 0.1 * mm,
+    fpaNeck_RinTop - 0.1 * mm
+};
+
+// 5. Creazione del nuovo solido Polycone
+G4Polycone* extMother_solid = new G4Polycone("ExternalShield_Mother_Solid",
+                                             0.0 * deg, 360.0 * deg,
+                                             MnumZPlanes,
+                                             MzPlanes,
+                                             MrInner,
+                                             MrOuter);
 
 // 3. Volume Logico
 G4LogicalVolume* extMother_log = new G4LogicalVolume(extMother_solid, 
@@ -913,7 +968,7 @@ G4LogicalVolume* extMother_log = new G4LogicalVolume(extMother_solid,
 
 
 new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, extMother_Z_world + 65 * mm), 
+                  G4ThreeVector(0, 0, extMother_Z_world + 64 * mm), 
                   extMother_log, 
                   "ExternalShield_Mother_Phys", 
                   fpaMother_log, 
@@ -2946,7 +3001,7 @@ IntermediateRegion->AddRootLogicalVolume(fpaShellTop_log);
 
 // Usiamo i raggi del cono alla base (R1)
 G4Tubs* T2ShellBase_solid = new G4Tubs("T2ShellBase_Solid", 
-                                   0,   //
+                                   20 * mm,   //
                                    shell_R1out,  
                                    fpaBaseThick/2., 
                                    0.0*deg, 360.0*deg);
@@ -2968,7 +3023,7 @@ IntermediateRegion->AddRootLogicalVolume(T2ShellBase_log);
 
 // Usiamo il raggio del cono alla sommità (R2)
 G4Tubs* T2ShellTop_solid = new G4Tubs("T2ShellTop_Solid", 
-                                  topHoleRadius, // Raggio interno (per il collo)
+                                  fpaNeck_Rin, // Raggio interno (per il collo)
                                   shell_R2out,   // Raggio esterno (combacia col cono)
                                   fpaShellTopThick/2., 
                                   0.0*deg, 360.0*deg);
@@ -3061,7 +3116,7 @@ for (G4int i = 0; i < 3; i++) {
 
     // --- ROTAZIONE ---
     G4RotationMatrix rotB;
-    rotB.rotateX(90.0 * deg );
+    rotB.rotateX(80.0 * deg );
     rotB.rotateZ(angle + 90 * deg);
 
     // --- POSIZIONE ---

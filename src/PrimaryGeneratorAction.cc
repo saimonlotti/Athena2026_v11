@@ -256,9 +256,15 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
 
     const G4ThreeVector dir = (p1 - p0); // Geant4 normalizza internamente
 
+    /*
     particleGun->SetParticleEnergy(energy);
     particleGun->SetParticlePosition(p0);
     particleGun->SetParticleMomentumDirection(dir);
+    */
+    particleGun->SetParticleEnergy(1.*GeV);
+    particleGun->SetParticlePosition(G4ThreeVector(0.1 * mm, 0.1 * mm,50.*cm));
+    particleGun->SetParticleMomentumDirection(G4ThreeVector(0.,0.,-1.));
+    
   }
 
   particleGun->GeneratePrimaryVertex(anEvent);
