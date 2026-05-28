@@ -240,6 +240,95 @@ void ColorizeByMaterial() {
     }
 }
 
+void BuildThermalFilter(std::string name,
+                        G4double z_relative,     // coordinata Z relativa al centro del suo volume madre
+                        G4double inner_diameter, // I.D. del filtro
+                        G4double thickness_PI,   // Spessore Polimmide (nm)
+                        G4double thickness_Al,   // Spessore Alluminio (nm)
+                        G4bool has_mesh,         // true se ha la griglia
+                        G4LogicalVolume* mother_log) // Il volume madre specifico per questo filtro
+{
+    G4NistManager* nist = G4NistManager::Instance();
+    G4Material* mat_Al = nist->FindOrBuildElement("G4_Al");
+    G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
+
+    // Definizione Polimmide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
+    G4Material* mat_PI = nist->FindOrBuildMaterial("G4_POLYIMIDE"); 
+    if(!mat_PI) {
+        G4Element* elC = nist->FindOrBuildElement("C");
+        G4Element* elH = nist->FindOrBuildElement("H");
+        G4Element* elN = nist->FindOrBuildElement("N");
+        G4Element* elO = nist->FindOrBuildElement("O");
+        mat_PI = new G4Material("Polyimide", 1.43*g/cm3, 4);
+        mat_PI->AddElement(elC, 22); mat_PI->AddElement(elH, 10);
+        mat_PI->AddElement(elN, 2);  mat_PI->AddElement(elO, 4);
+    }
+
+    // Dimensioni del frame
+    G4double frame_H = 2.0 * mm; 
+    G4double frame_Rin = inner_diameter / 2.0;
+    G4double frame_Rext = frame_Rin + 5.0 * mm; // Rext = Rin + 5mm
+
+    // ------------------------------------------------------------
+    // CORNICE DI ALLUMINIO
+    // ------------------------------------------------------------
+    G4Tubs* frame_solid = new G4Tubs(name + "_Frame_Solid", frame_Rin, frame_Rext, frame_H / 2.0, 0*deg, 360*deg);
+    G4LogicalVolume* frame_log = new G4LogicalVolume(frame_solid, mat_Al, name + "_Frame_Log");
+    new G4PVPlacement(0, G4ThreeVector(0, 0, z_relative), frame_log, name + "_Frame_Phys", mother_log, false, 0, true);
+
+    // ------------------------------------------------------------
+    // MEMBRANA (PI + Al) con Step Limiter
+    // ------------------------------------------------------------
+    G4double membrane_H = thickness_PI + thickness_Al;
+    G4Tubs* memb_mother_solid = new G4Tubs(name + "_MembMother_Solid", 0.0, frame_Rin, membrane_H / 2.0, 0*deg, 360*deg);
+    G4LogicalVolume* memb_mother_log = new G4LogicalVolume(memb_mother_solid, mat_Galactic, name + "_MembMother_Log");
+
+    // Strato Polimmide
+    G4Tubs* pi_solid = new G4Tubs(name + "_PI_Solid", 0.0, frame_Rin, thickness_PI / 2.0, 0*deg, 360*deg);
+    G4LogicalVolume* pi_log = new G4LogicalVolume(pi_solid, mat_PI, name + "_PI_Log");
+    G4UserLimits* userLimits_PI = new G4UserLimits(thickness_PI / 2.0);
+    pi_log->SetUserLimits(userLimits_PI);
+    new G4PVPlacement(0, G4ThreeVector(0, 0, -membrane_H/2.0 + thickness_PI/2.0), pi_log, name + "_PI_Phys", memb_mother_log, false, 0, true);
+
+    // Strato Alluminio
+    G4Tubs* al_solid = new G4Tubs(name + "_Al_Solid", 0.0, frame_Rin, thickness_Al / 2.0, 0*deg, 360*deg);
+    G4LogicalVolume* al_log = new G4LogicalVolume(al_solid, mat_Al, name + "_Al_Log");
+    G4UserLimits* userLimits_Al = new G4UserLimits(thickness_Al / 2.0);
+    al_log->SetUserLimits(userLimits_Al);
+    new G4PVPlacement(0, G4ThreeVector(0, 0, membrane_H/2.0 - thickness_Al/2.0), al_log, name + "_Al_Phys", memb_mother_log, false, 0, true);
+
+    // Posizionamento membrana nella cornice
+    new G4PVPlacement(0, G4ThreeVector(0, 0, z_relative), memb_mother_log, name + "_MembMother_Phys", mother_log, false, 0, true);
+
+    // ------------------------------------------------------------
+    // GRIGLIA DI SUPPORTO (Se presente)
+    // ------------------------------------------------------------
+    if (has_mesh) {
+        G4double mesh_pitch = 0.5 * mm;  
+        G4double bar_width  = 0.04 * mm; 
+        G4double mesh_H     = 0.1 * mm;  
+
+        G4Tubs* mesh_container_solid = new G4Tubs(name + "_MeshContainer_Solid", 0.0, frame_Rin, mesh_H / 2.0, 0*deg, 360*deg);
+        G4LogicalVolume* mesh_container_log = new G4LogicalVolume(mesh_container_solid, mat_Galactic, name + "_MeshContainer_Log");
+
+        G4Box* mesh_bar_solid = new G4Box(name + "_MeshBar_Solid", bar_width / 2.0, frame_Rin, mesh_H / 2.0);
+        G4LogicalVolume* mesh_bar_log = new G4LogicalVolume(mesh_bar_solid, mat_Al, name + "_MeshBar_Log");
+
+        G4int copyNo = 0;
+        for (G4double pos = -frame_Rin; pos < frame_Rin; pos += mesh_pitch) {
+            new G4PVPlacement(0, G4ThreeVector(pos, 0, 0), mesh_bar_log, name + "_MeshBar_V_Phys", mesh_container_log, false, copyNo++, false);
+            G4RotationMatrix* rotGrid = new G4RotationMatrix();
+            rotGrid->rotateZ(90 * deg);
+            new G4PVPlacement(rotGrid, G4ThreeVector(0, pos, 0), mesh_bar_log, name + "_MeshBar_H_Phys", mesh_container_log, false, copyNo++, false);
+        }
+
+        G4double mesh_Z_offset = z_relative + (membrane_H / 2.0) + (mesh_H / 2.0);
+        new G4PVPlacement(0, G4ThreeVector(0, 0, mesh_Z_offset), mesh_container_log, name + "_MeshGrid_Phys", mother_log, false, 0, true);
+    }
+}
+
+
+
 G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 {
   
@@ -361,6 +450,21 @@ G4Material* cryophy = new G4Material("Cryophy", 8.72*g/cm3, 3);
 cryophy->AddElement(elNi, 81.0*perCent);
 cryophy->AddElement(elMo, 5.0*perCent);
 cryophy->AddElement(elFe, 14.0*perCent);
+
+// Definizione della Polimmide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
+G4Material* mat_PI = nist->FindOrBuildMaterial("G4_POLYIMIDE"); 
+if(!mat_PI) {
+    G4Element* elC = nist->FindOrBuildElement("C");
+    G4Element* elH = nist->FindOrBuildElement("H");
+    G4Element* elN = nist->FindOrBuildElement("N");
+    G4Element* elO = nist->FindOrBuildElement("O");
+    mat_PI = new G4Material("Polyimide", 1.43*g/cm3, 4);
+    mat_PI->AddElement(elC, 22);
+    mat_PI->AddElement(elH, 10);
+    mat_PI->AddElement(elN, 2);
+    mat_PI->AddElement(elO, 4);
+}
+
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////// regions declaration /////////////////////////////////////////////////////
@@ -3408,8 +3512,12 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, filter2_z_pos),
 ExternalRegion->AddRootLogicalVolume(DEA2_log);
 
 
+// --- FILTRO THF0  ---
+G4double z_THF0_assoluta = 110.0 * mm;
+G4double z_DetAssembly_centro = extMother_Z_world + 65 * mm; ///////////// TBD!!!! //////
+G4double z_THF0_relativa = z_THF0_assoluta - z_DetAssembly_centro;
 
-
+BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, 60.0*nm, 30.0*nm, false, DetAssembly_log);
 
 
 
