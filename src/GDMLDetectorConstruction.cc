@@ -244,6 +244,7 @@ void BuildThermalFilter(std::string name,
                         G4double z_relative,     // coordinata Z relativa al centro del suo volume madre
                         G4double inner_diameter, // I.D. del filtro
                         G4double frame_OD,      // O.D. della cornice
+                        G4double frame_H,       // Altezza della cornice
                         G4double thickness_PI,   // Spessore Polimmide (nm)
                         G4double thickness_Al,   // Spessore Alluminio (nm)
                         G4bool has_mesh,         // true se ha la griglia
@@ -266,7 +267,6 @@ void BuildThermalFilter(std::string name,
     }
 
     // Dimensioni del frame
-    G4double frame_H = 2.0 * mm; 
     G4double frame_Rin = inner_diameter / 2.0;
     G4double frame_Rext = frame_OD; // 
 
@@ -3507,8 +3507,9 @@ ExternalRegion->AddRootLogicalVolume(DEA2_log);
 
 // --- FILTRO THF0  ---
 G4double z_THF0_assoluta = 110.0 * mm;
-G4double z_THF0_relativa = z_THF0_relativa = lastNbTube_z_center + lastNbTube_H / 2.0 + frame_H / 2.0;
-BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, lastNbTube_Rout, 60.0*nm, 30.0*nm, false, Nb_Assembly_log);
+G4double THF0_frame_H = 2.0 * mm;
+G4double z_THF0_relativa = z_THF0_relativa = lastNbTube_z_center + lastNbTube_H / 2.0 + THF0_frame_H / 2.0;
+BuildThermalFilter("THF0", z_THF0_relativa, 50.0*mm, lastNbTube_Rout, THF0_frame_H, 60.0*nm, 30.0*nm, false, Nb_Assembly_log);
 
 
 
