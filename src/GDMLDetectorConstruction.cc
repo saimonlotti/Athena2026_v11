@@ -3565,14 +3565,14 @@ BuildThermalFilter("THF0", z_THF0_relativa, 50.0 * mm, lastNbTube_Rout, THF0_fra
 G4double z_THF4_assoluta = 145.0 * mm;
 G4double THF4_frame_H = 2.0 * mm;
 G4double z_THF4_relativa = fpaNeck2_H / 2.0 + fpaNeck2_z_rel + 65 * mm + THF4_frame_H / 2.0;
-BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
+BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck2_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
 
 // --- FILTRO THF50  ---
 //(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
 G4double z_THF50_assoluta = 260.0 * mm;
 G4double THF50_frame_H = 2.0 * mm;
 G4double z_THF50_relativa =  T5Stage50K_topLid_z  - T5Stage50K_topLid_H / 2.0 -  THF50_frame_H / 2.0;
-BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, fpaNeck_Rout, THF50_frame_H, 60.0 * nm, 30.0 * nm, cryoMother_log, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
+BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 10 * mm, THF50_frame_H, 60.0 * nm, 30.0 * nm, cryoMother_log, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
 
 
 //------------------------------------------------------------------------------------------------------
