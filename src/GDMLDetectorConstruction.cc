@@ -310,27 +310,64 @@ frame_log->SetRegion(region);
     // ------------------------------------------------------------
     // GRIGLIA DI SUPPORTO (Se presente)
     // ------------------------------------------------------------
+    
     if (has_mesh) {
 
         G4Tubs* mesh_container_solid = new G4Tubs(name + "_MeshContainer_Solid", 0.0, frame_Rin, mesh_H / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* mesh_container_log = new G4LogicalVolume(mesh_container_solid, mat_Galactic, name + "_MeshContainer_Log");
         mesh_container_log->SetRegion(region);
 
-        G4Box* mesh_bar_solid = new G4Box(name + "_MeshBar_Solid", bar_width / 2.0, frame_Rin, mesh_H / 2.0);
-        G4LogicalVolume* mesh_bar_log = new G4LogicalVolume(mesh_bar_solid, mat_Al, name + "_MeshBar_Log");
-        mesh_bar_log->SetRegion(region);
-
         G4int copyNo = 0;
-        for (G4double pos = -frame_Rin; pos < frame_Rin; pos += mesh_pitch) {
-            new G4PVPlacement(0, G4ThreeVector(pos, 0, 0), mesh_bar_log, name + "_MeshBar_V_Phys", mesh_container_log, false, copyNo++, false);
-            G4RotationMatrix* rotGrid = new G4RotationMatrix();
-            rotGrid->rotateZ(90 * deg);
-            new G4PVPlacement(rotGrid, G4ThreeVector(0, pos, 0), mesh_bar_log, name + "_MeshBar_H_Phys", mesh_container_log, false, copyNo++, false);
+        
+        // Calcoliamo quanti passi servono dal centro al bordo per mantenere la mesh simmetrica rispetto a (0,0)
+        G4int n_steps = std::floor(frame_Rin / mesh_pitch);
+
+        for (G4int i = -n_steps; i <= n_steps; ++i) {
+            G4double pos = i * mesh_pitch;
+            
+            // Evitiamo il millesimo di millimetro sul bordo per non avere problemi di tolleranza numerica
+            if (std::abs(pos) >= frame_Rin - 0.01*mm) continue; 
+
+            // Calcolo analitico della mezza lunghezza della sbarra in quella specifica posizione
+            G4double half_len = std::sqrt(frame_Rin * frame_Rin - pos * pos);
+            
+            // Se la sbarra è più corta dello spessore del filo stesso (sui bordi estremi), saltala
+            if (half_len <= bar_width / 2.0) continue;
+
+            // --- BARRETTE VERTICALI ---
+            // Creiamo un solido dedicato con la lunghezza corretta per questa posizione
+            G4Box* v_bar_solid = new G4Box(name + "_MeshBar_V_Solid_" + std::to_string(copyNo), 
+                                           bar_width / 2.0,  // Metà spessore filo
+                                           half_len,         // TAGLIATO SU MISURA PER IL CERCHIO
+                                           mesh_H / 2.0);
+            
+            G4LogicalVolume* v_bar_log = new G4LogicalVolume(v_bar_solid, mat_Al, name + "_MeshBar_V_Log_" + std::to_string(copyNo));
+            v_bar_log->SetRegion(region);
+            
+            new G4PVPlacement(0, G4ThreeVector(pos, 0, 0), v_bar_log, name + "_MeshBar_V_Phys_" + std::to_string(copyNo), mesh_container_log, false, copyNo, false);
+
+            // --- BARRETTE ORIZZONTALI ---
+            // Invece di usare le matrici di rotazione (che consumano memoria), scambiamo le mezze lunghezze X e Y nel G4Box
+            G4Box* h_bar_solid = new G4Box(name + "_MeshBar_H_Solid_" + std::to_string(copyNo), 
+                                           half_len,         // TAGLIATO SU MISURA PER IL CERCHIO
+                                           bar_width / 2.0,  // Metà spessore filo
+                                           mesh_H / 2.0);
+            
+            G4LogicalVolume* h_bar_log = new G4LogicalVolume(h_bar_solid, mat_Al, name + "_MeshBar_H_Log_" + std::to_string(copyNo));
+            h_bar_log->SetRegion(region);
+            
+            new G4PVPlacement(0, G4ThreeVector(0, pos, 0), h_bar_log, name + "_MeshBar_H_Phys_" + std::to_string(copyNo), mesh_container_log, false, copyNo, false);
+
+            copyNo++;
         }
 
+        // Posizionamento finale della griglia corretta
         G4double mesh_Z_offset = z_relative + (membrane_H / 2.0) + (mesh_H / 2.0);
         new G4PVPlacement(0, G4ThreeVector(0, 0, mesh_Z_offset), mesh_container_log, name + "_MeshGrid_Phys", mother_log, false, 0, true);
     }
+
+
+
 }
 
 
@@ -3527,8 +3564,8 @@ BuildThermalFilter("THF0", z_THF0_relativa, 50.0 * mm, lastNbTube_Rout, THF0_fra
 
 G4double z_THF4_assoluta = 145.0 * mm;
 G4double THF4_frame_H = 2.0 * mm;
-G4double z_THF4_relativa = cryoTopTube_H / 2.0 + cryoTopTube_z_rel + THF4_frame_H / 2.0;
-BuildThermalFilter("THF4", z_THF4_relativa, 50.0 * mm, cryoTopTube_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, extMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
+G4double z_THF4_relativa = fpaNeck2_H / 2.0 + fpaNeck2_z_rel + 65 * mm + THF4_frame_H / 2.0;
+BuildThermalFilter("THF4", z_THF4_relativa, 50.0 * mm, cryoTopTube_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
 
 
 
