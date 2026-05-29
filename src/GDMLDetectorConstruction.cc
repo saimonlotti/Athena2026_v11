@@ -701,9 +701,9 @@ if(!mat_PI) {
     G4double SupStructHexPlate_apo_in = 17.31 * mm;
     G4double SupStructHexPlate_thick = 25.86 * mm;
     G4double SupStructHexPlate_apo_out = SupStructHexPlate_apo_in + SupStructHexPlate_thick;
-    G4double expHall_x = 3*m;
-    G4double expHall_y = 3*m;
-    G4double expHall_z = 3*m;
+    G4double expHall_x = 10*m;
+    G4double expHall_y = 10*m;
+    G4double expHall_z = 10*m;
     G4double arrayelement_size = 317 * um;
 
     G4double absorber_size = 310.6 * um;
