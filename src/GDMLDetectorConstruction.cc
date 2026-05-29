@@ -4218,7 +4218,7 @@ for (G4int i = 0; i < nPositions; i++) {
         G4Tubs* be_solid = new G4Tubs("Thick_Be_Solid", 0.0, FW_Aperture_R, t_be / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* be_log = new G4LogicalVolume(be_solid, Be, "Thick_Be_Log");
         
-        new G4PVPlacement(0, filter_pos, be_log, "Thick_Be_Phys", CMM_FilterWheel_log, false, 0, true);
+        new G4PVPlacement(0, filter_pos, be_log, "Thick_Be_Phys", FW_Envelope_log, false, 0, true);
     }
 }
 
