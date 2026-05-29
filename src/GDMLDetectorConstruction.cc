@@ -454,16 +454,23 @@ void BuildVGrooveStage(std::string name,
     // ====================================================================
     // 2. IL PAVIMENTO (Con FORO CIRCOLARE)
     // ====================================================================
+
+    G4double hole_offsetX = -150.0 * mm; 
+    G4double hole_offsetY = 0.0 * mm; 
+
+    // Creiamo il vettore di traslazione 
+    G4ThreeVector hole_translation(hole_offsetX, hole_offsetY, 0.0);
+
     G4Box* floor_outer = new G4Box("FloorOuter", floor_X/2.0, floor_Y/2.0, t_sandwich/2.0);
     // Sostituito G4Box con G4Tubs per avere il foro cilindrico perfetto
     G4Tubs* floor_hole  = new G4Tubs("FloorHole", 0.0, hole_diameter/2.0, t_sandwich/2.0 + 1*mm, 0*deg, 360*deg);
-    G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer, floor_hole);
+    G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer, floor_hole, 0, hole_translation);
     G4LogicalVolume* floor_log = new G4LogicalVolume(floor_mother_solid, mat_Al, name + "_Floor_Log");
 
     // Core interno del pavimento
     G4Box* c_floor_out = new G4Box("CF_Out", floor_X/2.0, floor_Y/2.0, t_core/2.0);
     G4Tubs* c_floor_hol = new G4Tubs("CF_Hol", 0.0, hole_diameter/2.0, t_core/2.0 + 1*mm, 0*deg, 360*deg);
-    G4SubtractionSolid* core_floor_solid = new G4SubtractionSolid("CF_Solid", c_floor_out, c_floor_hol);
+    G4SubtractionSolid* core_floor_solid = new G4SubtractionSolid("CF_Solid", c_floor_out, c_floor_hol, 0, hole_translation);
     G4LogicalVolume* core_floor_log = new G4LogicalVolume(core_floor_solid, mat_Honeycomb, name + "_FloorCore_Log");
 
     if(region) { floor_log->SetRegion(region); core_floor_log->SetRegion(region); }
