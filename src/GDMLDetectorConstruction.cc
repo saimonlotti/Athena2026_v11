@@ -4083,7 +4083,7 @@ G4double v_gap      = - 100.0 * mm;  //
 // --- VG1 (170K) ---
 BuildVGrooveStage("VG1_170K", 
                   1.877*m, 2.379*m,   // floor_X (corto), floor_Y (lungo)
-                  0.600*m,            // Diametro del foro circolare
+                  0.464*m,            // Diametro del foro circolare
                   0.0 * mm,           // Spostamento del foro lungo X
                   2.706*m,            // wall_H (lunghezza pannello)
                   2.379*m, 1.200*m,   // bottom_Y (lato lungo di base), top_Y (sommità stretta)
@@ -4093,7 +4093,7 @@ BuildVGrooveStage("VG1_170K",
 // --- VG2 (90K) ---
 BuildVGrooveStage("VG2_90K", 
                   1.677*m, 2.179*m,   // Scalato di 100 mm per lato
-                  0.500*m, 
+                  0.486*m, 
                     0.0 * mm,           // Spostamento del foro lungo X
                   2.506*m,            //
                   2.179*m, 1.100*m,   // Connesso al lato lungo Y di VG2
@@ -4103,7 +4103,7 @@ BuildVGrooveStage("VG2_90K",
 // --- VG3 (50K) ---
 BuildVGrooveStage("VG3_50K", 
                   1.477*m, 1.979*m,   //
-                  0.400*m, 
+                  0.370*m, 
                   0.0 * mm,           // Spostamento del foro lungo X
                   2.306*m, 
                   1.979*m, 1.000*m,   // Connesso al lato lungo Y di VG3
@@ -4247,9 +4247,9 @@ ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 // --- NUOVO BLOCCO: COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
 // ==================================================================================
 G4double PLC_Thickness = 80.0 * mm;
-G4double PLC_Floor_X   = 650.0 * mm; // Ingombro X indicativo del piano di base
-G4double PLC_Floor_Y   = 650.0 * mm; // Ingombro Y indicativo del piano di base
-G4double PLC_Hole_R    = 95.0 * mm;  // Apertura per il passaggio del fascio cono (zona CAS/MXS)
+G4double PLC_Floor_X   = 1.0 * m; // Ingombro X indicativo del piano di base
+G4double PLC_Floor_Y   = 1.0 * m; // Ingombro Y indicativo del piano di base
+G4double PLC_Hole_R    = 110.0 * mm;  // Apertura per il passaggio del fascio cono (zona CAS/MXS)
 
 G4Box* plc_floor_outer = new G4Box("PLC_Floor_Outer", PLC_Floor_X / 2.0, PLC_Floor_Y / 2.0, PLC_Thickness / 2.0);
 G4Tubs* plc_floor_hole = new G4Tubs("PLC_Floor_Hole", 0.0, PLC_Hole_R, PLC_Thickness, 0*deg, 360*deg);
