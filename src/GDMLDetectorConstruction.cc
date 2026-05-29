@@ -4119,15 +4119,26 @@ BuildVGrooveStage("VG3_50K",
 // -------------------- X-IFU Filter Wheel (NewAthena E. Bozzo) ------------------
 // ----------------------------------------------------------------------------------
 
-// --- 1. Parametri Geometrici da Report ---
+// --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
+// Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
+// 0 = Open
+// 1 = OBF Thin
+// 2 = OBF Thick
+// 3 = Fe Sources / Thick Filter / Spare
+// 4 = Closed (Pannello pieno)
+G4int activePosition = 1; // Esempio: Seleziona OBF Thin
+
+// --- 2. Parametri Geometrici da Report ---
 G4int nPositions = 5;                                      // Configurazione NewAthena 
-G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
+G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm [cite: 49]
 G4double FW_Rout         = 230.0 * mm;                     // Raggio esterno stimato della ruota
 G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
 G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
 G4double FW_Center_Dist  = 135.0 * mm;                     // Distanza dei centri dei filtri dal perno
 
-// --- 2. Costruzione dei Solidi Base (Dischi Pieni) ---
+// NOTA: Assicurati che t_Au sia definito precedentemente nel tuo codice (es. G4double t_Au = 0.1 * mm;)
+
+// --- 3. Costruzione dei Solidi Base (Dischi Pieni) ---
 // Ruota Esterna (Madre - Oro)
 G4Tubs* FW_disk_Au = new G4Tubs("FW_Disk_Au", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
 G4VSolid* FW_final_Au = FW_disk_Au;
@@ -4136,11 +4147,11 @@ G4VSolid* FW_final_Au = FW_disk_Au;
 G4Tubs* FW_disk_Al = new G4Tubs("FW_Disk_Al", FW_Rin + t_Au, FW_Rout - t_Au, (FW_H - 2.0 * t_Au) / 2.0, 0.0*deg, 360.0*deg);
 G4VSolid* FW_final_Al = FW_disk_Al;
 
-// --- 3. Sottrazione Booleana dei Pozzetti dei Filtri ---
+// --- 4. Sottrazione Booleana dei Pozzetti dei Filtri ---
 // Distribuiamo i fori sui 5 slot a intervalli di 72 gradi (360 / 5)
 for (G4int i = 0; i < nPositions; i++) {
     
-    // Lo slot 4 lo teniamo come posizione "CLOSED": non sottraiamo il foro, la ruota resta piena
+    // Lo slot 4 lo teniamo come posizione "CLOSED": non sottraiamo il foro, la ruota resta piena 
     if (i == 4) continue; 
     
     G4double angle = i * (360.0 / nPositions) * deg;
@@ -4156,7 +4167,7 @@ for (G4int i = 0; i < nPositions; i++) {
     FW_final_Al = new G4SubtractionSolid("FW_Solid_Al", FW_final_Al, hole_Al, 0, hole_pos);
 }
 
-// --- 4. Volumi Logici e Accoppiamento Madre-Figlia ---
+// --- 5. Volumi Logici e Accoppiamento Madre-Figlia ---
 // Volume Logico Madre (Oro)
 G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final_Au, Au, "CMM_FilterWheel_Log");
 
@@ -4173,12 +4184,20 @@ new G4PVPlacement(0,
                   0, 
                   true); // Overlap check interno attivo
 
-// --- 5. Posizionamento della Filter Wheel nel Setup (extMother) ---
+// --- 6. Calcolo della Rotazione e Posizionamento della Filter Wheel ---
 
-G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm; //t_sandwich = 20.0 * mm;
+// Calcoliamo l'angolo associato alla posizione selezionata
+G4double active_angle = activePosition * (360.0 / nPositions) * deg;
 
-new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, filterWheel_z_rel), 
+// Creiamo la matrice di rotazione per portare lo slot attivo sull'asse di allineamento
+G4RotationMatrix* FW_rot = new G4RotationMatrix();
+FW_rot->rotateZ(-active_angle); // Il segno MENO ruota lo slot selezionato verso la coordinata globale (0,0)
+
+G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm; 
+
+// Posizionamento della ruota con la matrice di rotazione aggiornata
+new G4PVPlacement(FW_rot, 
+                  G4ThreeVector(-FW_Center_Dist, 0, filterWheel_z_rel), 
                   CMM_FilterWheel_log, 
                   "CMM_FilterWheel_Phys", 
                   WorldLogVol, 
@@ -4186,13 +4205,8 @@ new G4PVPlacement(0,
                   0, 
                   true); // Overlap check nel mondo attivo
 
-// --- 6. Assegnazione alla Regione di Competenza ---
+// --- 7. Assegnazione alla Regione di Competenza ---
 ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
-
-
-
-
-
 
 //------------------------------------------------------------------------------------------------------
 //--------------------------  Sensitive Detectors  -------------------------------------------------
