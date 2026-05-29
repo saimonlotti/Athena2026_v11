@@ -1175,16 +1175,16 @@ G4double cryoMother_R_narrow = filter2_Rout + 10.0 * mm;
 // --- 2. Definizione dei Piani Z e dei Raggi per il G4Polycone ---
 const G4int numZPlanesCM = 4;
 
-G4double zPlanes[numZPlanesCM] = {
+G4double zPlanesCM[numZPlanesCM] = {
     -cryoMother_H / 2.0,                             // 0: Base inferiore del cilindro grande
      cryoMother_H / 2.0 - filter2_H - filter1_H,                // 1: Fine del cilindro grande (inizio restringimento)
      cryoMother_H / 2.0 - filter2_H - filter1_H + 1.0 * mm,     // 2: Fine del biseau/rampa di transizione obliqua
      cryoMother_H / 2.0                              // 3: Estremità superiore (cima del collo stretto)
 };
 
-G4double rInner[numZPlanesCM] = { 0.0, 0.0, 0.0, 0.0 }; // Solido pieno internamente
+G4double rInnerCM[numZPlanesCM] = { 0.0, 0.0, 0.0, 0.0 }; // Solido pieno internamente
 
-G4double rOuter[numZPlanesCM] = {
+G4double rOuterCM[numZPlanesCM] = {
     cryoMother_R,         // 0: Raggio massimo originale
     cryoMother_R,         // 1: Mantiene il raggio massimo fino alla transizione
     cryoMother_R_narrow,  // 2: Raggio ridotto dopo la rampa obliqua
@@ -1195,9 +1195,9 @@ G4double rOuter[numZPlanesCM] = {
 G4Polycone* cryoMother_solid = new G4Polycone("CryoMother_Solid",
                                              0.0 * deg, 360.0 * deg,
                                              numZPlanesCM,
-                                             zPlanes,
-                                             rInner,
-                                             rOuter);
+                                             zPlanesCM,
+                                             rInnerCM,
+                                             rOuterCM);
 
 G4LogicalVolume* cryoMother_log = new G4LogicalVolume(cryoMother_solid, 
                                                       G4_Galactic, 
