@@ -442,7 +442,6 @@ void BuildVGrooveStage(std::string name,
 {
     G4NistManager* nist = G4NistManager::Instance();
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
-    G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
     
     G4Material* mat_Honeycomb = G4Material::GetMaterial("Honeycomb", false);
     if(!mat_Honeycomb) {
