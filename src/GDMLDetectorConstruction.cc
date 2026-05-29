@@ -698,6 +698,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
   G4Material* PEEK = G4Material::GetMaterial("PEEK", false);
   G4Material* cryophy = G4Material::GetMaterial("Cryophy", false);
   G4Material* mat_Honeycomb = G4Material::GetMaterial("Honeycomb", false);
+    (void)SS304L; (void)GlassPolyimide; (void)cryophy; (void)mat_Honeycomb;
 
 
 
