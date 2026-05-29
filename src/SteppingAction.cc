@@ -25,7 +25,8 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep)
 { 
   G4StepPoint* endPoint = aStep->GetPostStepPoint();
   G4String procName = endPoint->GetProcessDefinedStep()->GetProcessName();
-  aStep->GetPostStepPoint()->GetGlobalTime()/second;
+    // evaluate global time if needed; suppress unused-value warning
+    (void)aStep->GetPostStepPoint()->GetGlobalTime();
 
 
   // Check if this step produced any secondaries

@@ -241,7 +241,7 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
     const G4String pname = particleGun->GetParticleDefinition()->GetParticleName();
 
     const G4double energy = SampleEnergyForParticle(pname);
-    
+    (void)energy; // currently not used (kept for future use)
        // Scrivi energia su file (in MeV, una riga per evento)
        //if (fEnergies.is_open()) {
        //fEnergies << std::setprecision(10) << (energy / MeV) << "\n";

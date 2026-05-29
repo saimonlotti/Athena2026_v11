@@ -299,7 +299,8 @@ void BuildThermalFilter(std::string name,
     G4NistManager* nist = G4NistManager::Instance();
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
-
+    
+    (void)mat_Galactic; // may be unused in some configurations
     // Definizione Polimide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
     // Avoid creating duplicate materials when this function is called multiple times:
     G4Material* mat_PI = G4Material::GetMaterial("Polyimide", false);
@@ -583,6 +584,15 @@ G4Element* elCu = G4NistManager::Instance()->FindOrBuildElement("Cu");
 G4Element* elZn = G4NistManager::Instance()->FindOrBuildElement("Zn");
 G4Element* elMo = G4NistManager::Instance()->FindOrBuildElement("Mo");
 
+    // Silence potential unused-variable warnings for materials/elements
+    (void)H; (void)O; (void)Si; (void)Cu; (void)Bi; (void)Al; (void)Ni; (void)Au;
+    (void)N; (void)Fe; (void)C; (void)Mn; (void)P; (void)S; (void)Cr; (void)air; (void)Mo;
+    (void)Nb; (void)Ti; (void)BC; (void)Mg; (void)Zn; (void)W; (void)Pa; (void)Be; (void)G4_Galactic;
+    (void)tmp;
+
+    (void)elH; (void)elC; (void)elN; (void)elO; (void)elMg; (void)elAl; (void)elSi;
+    (void)elP; (void)elS; (void)elCl; (void)elCr; (void)elMn; (void)elFe; (void)elNi; (void)elCu; (void)elZn; (void)elMo;
+
 //Aluminum Alloy 6061: Composizione standard: Al 97.9%, Mg 1.0%, Si 0.6%, Cu 0.28%, Cr 0.22% 
 //https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061t6
 G4Material* Al6061 = new G4Material("Al6061", 2.70*g/cm3, 5);
@@ -729,6 +739,7 @@ if(!mat_Honeycomb) {
     G4double absorber_size = 310.6 * um;
     G4double z_position = arrayelement_thickness * 0.5;
     G4double TES_z = z_position;
+    (void)TES_z; // suppress unused-variable warning
     G4double ACD_Mother_apothem = frame_apothem_ext;
     G4double ACD_Mother_Z_Half = ACDthickness * 0.5;
     G4double phiStart_ACD = 0;
@@ -805,6 +816,7 @@ if(!mat_Honeycomb) {
     G4double rel_z_bevel = rel_z_base + PEEK_base_thick/2.0 + cone_H + bevel_H/2.0;
     G4double rel_z_collar = rel_z_base + PEEK_base_thick/2.0 + cone_H + collar_H/2.0;
     G4double z_world = 10.0 * mm;
+    (void)z_world; // suppress unused-variable warning
     G4double NbShieldPiece1_height = 24.00 * mm;
     G4double flare_height = 3.98 * mm;
     G4double Nb_Assembly_H = 220.0 * mm;
@@ -813,6 +825,7 @@ if(!mat_Honeycomb) {
     G4double NbShieldPiece1_R_out = 10.50 * mm;
     G4double flare_rel_z = NbShieldPiece1_rel_z + NbShieldPiece1_height/2.0 + flare_height/2.0;
     G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
+    (void)fpa_z_shift;
     G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0);
     G4double Nb_Assembly_z_world = 0;
     G4double extMother_Z_world_shift = - 37 * mm; // -37 per allineare il cryophi con fpa shell
@@ -956,12 +969,15 @@ if(!mat_Honeycomb) {
     G4double T0ColdFingerBase_z_center = supTube_z_center - (supTube_H * 0.5) + bottom_offset + (T0ColdFingerBase_Z / 2.0);
     G4double T0ColdFingerTube_z_center = T0ColdFingerBase_z_center + T0ColdFingerBase_Z/2.0 + series_gap + (T0ColdFingerTube_H / 2.0);
     G4double T0ColdFingerFunnel_z_center = T0ColdFingerTube_z_center + T0ColdFingerTube_H/2.0 + series_gap + T0ColdFingerFunnel_H/2.0;
+    (void)T0ColdFingerFunnel_z_center;
     //G4double fpaMother_H    = 683.00 * mm;
 
     G4double fpaMother_H    = 443.00 * mm - 110 * mm + 30 * mm;
     G4double fpaMother_Rout = 252.50 * mm; 
+    (void)fpaMother_Rout;
     G4double z_shift_internal = 159.237 * mm; 
     G4double extMother_pos_z = z_shift_internal - (-39.507 * mm); // cryoMainTube_Phys è piazzato a z = -39.507 dentro extMother_log.
+    (void)extMother_pos_z;
     G4double fpa_z_world = 0.0 * mm; // posizione mother FPA 
     G4double plateThick = 8.0 * mm;
     G4double T2StageHolder_z_rel   = - 175 * mm; // posizione della piastra di supporto FPA rispetto alla mother FPA 
@@ -976,6 +992,7 @@ if(!mat_Honeycomb) {
     G4double box_radial_dist   = - 99.13 * mm; // Distanza per le scatole
     //G4double frame_z_center = - 35.0 * mm; // Quota per i telai //allineato con shell
     G4double box_z_center   = - 24.5 * mm; // Quota per le scatole
+    (void)box_z_center;
     G4double fpaBaseThick = 4.6 * mm;
     G4double fpaShellTopThick = 2.0 * mm;
     G4double topHoleRadius = 30.0 * mm;
@@ -1015,9 +1032,11 @@ if(!mat_Honeycomb) {
     G4double EMC_ADR_top = cryoTube1_bottom - gap_cryo_to_EMC_ADR;
     G4double EMC_ADRTube_z_pos = EMC_ADR_top - (EMC_ADR_H / 2.0);
     G4double EMC_ADRBase_z_pos = EMC_ADR_top - EMC_ADR_H - (EMC_ADR_base_H / 2.0);
+    (void)EMC_ADRTube_z_pos; (void)EMC_ADRBase_z_pos;
     G4double EMC_ADR_outerMother_R = 262.5 * mm;
     G4double EMC_ADR_outerMother_H = 685.0 * mm + 30 * mm;
     G4double cryoBottom = cryoTube1_z_rel - (cryoTube1_H / 2.0);
+    (void)cryoBottom;
     G4double EMC_ADR_outerMother_shift = 63.5 * mm;
     //G4double EMC_ADR_outerMother_z_pos = cryoBottom - EMC_ADR_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
     G4double EMC_ADR_outerMother_z_pos = 0.0 * mm; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
@@ -1091,6 +1110,7 @@ if(!mat_Honeycomb) {
     z_PEEK_Mother = cap_z_center - cap_height/2.0 - PEEK_total_height/2.- delta_lowpeek;
     G4double WaferCoating_thick = 3 * um;
     G4double Wafer_PEEK_dist = 2.6*mm;
+    (void)Wafer_PEEK_dist;
 //    G4double DetAssembly_z_rel = Wafer_z_pos - Wafer_thick/2.0 - WaferCoating_thick/2.0 - 0.7 * mm  - ACD_Mother_Z_Half; 
     G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 ; 
     G4double Wafer_inner_apothem = 6.8 * mm;
@@ -4048,7 +4068,8 @@ BuildThermalFilter(name, z_relative, inner_diameter, frame_OD, frame_H, thicknes
 // --- FILTRO THF0  ---
 G4double z_THF0_assoluta = 110.0 * mm;
 G4double THF0_frame_H = 2.0 * mm;
-G4double z_THF0_relativa = z_THF0_relativa = lastNbTube_z_center + lastNbTube_H / 2.0 + THF0_frame_H / 2.0;
+G4double z_THF0_relativa = lastNbTube_z_center + lastNbTube_H / 2.0 + THF0_frame_H / 2.0;
+    (void)z_THF0_assoluta; (void)z_THF0_relativa;
 BuildThermalFilter("THF0", z_THF0_relativa, 50.0 * mm, lastNbTube_Rout, THF0_frame_H, 60.0 * nm, 30.0 * nm, Nb_Assembly_log, InnerRegion, false, 0, 0, 0);
 
 // --- FILTRO THF4  ---
@@ -4059,6 +4080,7 @@ G4double z_THF4_relativa = fpaNeck2_H / 2.0 + fpaNeck2_z_rel + 65 * mm + THF4_fr
 //BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
 // è più largo dell'apertura dello shield. o non va li o le dimensioni non sono aggiornate
 BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout + 2 * mm, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
+    (void)z_THF4_assoluta;
 
 // --- FILTRO THF50  ---
 //(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)

@@ -78,6 +78,7 @@ G4bool TESSD::ProcessHits(G4Step* aStep,G4TouchableHistory*)
   newHit->SetChamberNb(theTouchable()->GetCopyNumber(1));
   newHit->SetMotherChamberNb (theTouchable()->GetReplicaNumber(1));
   G4int chamberNb = theTouchable()->GetCopyNumber(1);
+  (void)chamberNb; // suppress unused-variable warning (value kept for debugging)
 
 
 //info on the momenta

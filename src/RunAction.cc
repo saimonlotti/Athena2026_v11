@@ -26,6 +26,7 @@ RunAction::~RunAction()
 
 void RunAction::BeginOfRunAction(const G4Run* aRun)
 {
+  (void)aRun; // suppress unused-parameter warning
   //G4cout << "### Run " << aRun->GetRunID() << " start." << G4endl;
 
 // Apri in append testo

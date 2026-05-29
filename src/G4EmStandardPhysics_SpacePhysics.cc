@@ -214,6 +214,7 @@ void G4EmStandardPhysics_SpacePhysics::ConstructProcess()
   G4MuMultipleScattering* pmsc = new G4MuMultipleScattering();
   pmsc->AddEmModel(0, new G4WentzelVIModel());
   G4CoulombScattering* pss = new G4CoulombScattering();
+  (void)pss; // suppress unused-variable warning when not used further
   
   G4hMultipleScattering* hmsc = new G4hMultipleScattering("ionmsc");
 

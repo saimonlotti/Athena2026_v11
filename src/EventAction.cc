@@ -80,6 +80,7 @@ void EventAction::EndOfEventAction(const G4Event* evt)
     // Get trajectory information (if needed)
     G4TrajectoryContainer* trajectoryContainer = evt->GetTrajectoryContainer();
     G4int n_trajectories = (trajectoryContainer) ? trajectoryContainer->entries() : 0;
+    (void)n_trajectories; // suppress unused-variable warning when trajectories aren't used
 
     // Get hits collection IDs (only once per run)
     if(ACDhitsCollectionIndex < 0) {

@@ -167,7 +167,9 @@ G4ThreeVector origin(Xposition,Yposition,0);
 void mesh5Parameterisation::ComputeDimensions
 (G4Box& trackerChamber, const G4int copyNo, const G4VPhysicalVolume*) const
 {
-
+	// suppress warnings for unused parameters (function intentionally empty)
+	(void)trackerChamber;
+	(void)copyNo;
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

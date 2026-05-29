@@ -14,6 +14,7 @@ TrackingAction::TrackingAction(RunAction* runAction)
 
 void TrackingAction::PreUserTrackingAction(const G4Track* aTrack)
 {
+    (void)aTrack; // suppress unused-parameter warning while function is intentionally empty
     // Process only the first step of each track
     /*if(aTrack->GetCurrentStepNumber() == 0)
     {
