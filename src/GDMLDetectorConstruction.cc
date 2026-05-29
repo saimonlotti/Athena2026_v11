@@ -624,11 +624,11 @@ if(!mat_PI) {
     mat_PI->AddElement(elO, 4);
 }
 
-if(!mat_Honeycomb) {
+
     G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // Densità scalata al 3%
     mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
     mat_Honeycomb->AddMaterial(Al6061, 1.0);
-}
+
 
 
 
