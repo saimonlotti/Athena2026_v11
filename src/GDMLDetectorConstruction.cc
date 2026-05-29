@@ -451,6 +451,7 @@ G4LogicalVolume* CreateSandwichPanel(G4String name,
 // Costruisce un V-Groove completo
 // ===============================
 
+/*
 void BuildVGrooveStage(std::string name,
                        G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
                        G4double hole_diameter,                 // Diametro del foro CIRCOLARE
@@ -536,8 +537,92 @@ void BuildVGrooveStage(std::string name,
     new G4PVPlacement(wall_rot, G4ThreeVector(global_wall_X, 0, global_wall_Z), wall_out_log, name + "_Wall_Phys", mother_log, false, 0, true);
 }
 
+*/
 
+void BuildVGrooveStage(std::string name,
+                       G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
+                       G4double hole_diameter,                 // Diametro del foro CIRCOLARE
+                       G4double hole_offsetX,                  // Spostamento del foro lungo X (negativo se verso -X)
+                       G4double wall_H,                        // Lunghezza della parete lungo la sua pendenza
+                       G4double bottom_Y,                      // Base inferiore della parete (lato lungo Y)
+                       G4double top_Y,                         // Base superiore della parete (lato lungo Y)
+                       G4double z_position,                    // Quota Z assoluta del pavimento rispetto al sensore
+                       G4LogicalVolume* mother_log,
+                       G4Region* region)
+{
+    G4NistManager* nist = G4NistManager::Instance();
+    G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
+    G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
+    
+    G4Material* mat_Honeycomb = G4Material::GetMaterial("Honeycomb", false);
+    if(!mat_Honeycomb) {
+        G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
+        mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
+        mat_Honeycomb->AddMaterial(mat_Al, 1.0);
+    }
 
+    G4double t_sandwich = 20.0 * mm; // Spessore totale del pannello
+    G4double t_core     = 19.4 * mm; // Spessore del core interno
+    G4double tilt_angle = -7.0 * deg; // Angolo di svasatura da CAD
+
+    // ====================================================================
+    // 1. COSTRUZIONE E POSIZIONAMENTO DIRETTO DEL PAVIMENTO
+    // ====================================================================
+
+    // Creiamo il vettore di traslazione 
+    G4ThreeVector hole_translation(hole_offsetX, 0.0, 0.0);
+
+    G4Box* floor_outer = new G4Box("FloorOuter", floor_X/2.0, floor_Y/2.0, t_sandwich/2.0);
+    G4Tubs* floor_hole  = new G4Tubs("FloorHole", 0.0, hole_diameter/2.0, t_sandwich/2.0 + 1*mm, 0*deg, 360*deg); // Foro cilindrico
+    G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer, floor_hole, 0, hole_translation);
+    G4LogicalVolume* floor_log = new G4LogicalVolume(floor_mother_solid, mat_Al, name + "_Floor_Log");
+
+    // Core Honeycomb del pavimento
+    G4Box* c_floor_out = new G4Box("CF_Out", floor_X/2.0, floor_Y/2.0, t_core/2.0);
+    G4Tubs* c_floor_hol = new G4Tubs("CF_Hol", 0.0, hole_diameter/2.0, t_core/2.0 + 1*mm, 0*deg, 360*deg);
+    G4SubtractionSolid* core_floor_solid = new G4SubtractionSolid("CF_Solid", c_floor_out, c_floor_hol, 0, hole_translation);
+    G4LogicalVolume* core_floor_log = new G4LogicalVolume(core_floor_solid, mat_Honeycomb, name + "_FloorCore_Log");
+
+    if(region) { floor_log->SetRegion(region); core_floor_log->SetRegion(region); }
+    
+    // Incastro dell'honeycomb nel pavimento
+    new G4PVPlacement(0, G4ThreeVector(0, 0, 0), core_floor_log, name + "_FloorCore_Phys", floor_log, false, 0, true);
+    
+    // Posizionamento del pavimento direttamente nel volume Mondiale (World) alla sua quota Z
+    new G4PVPlacement(0, G4ThreeVector(0, 0, z_position), floor_log, name + "_Floor_Phys", mother_log, false, 0, true);
+
+    // ====================================================================
+    // 2. COSTRUZIONE E POSIZIONAMENTO DIRETTO DELLA PARETE VERTICALE
+    // ====================================================================
+    G4Trd* wall_out_solid = new G4Trd(name + "_W_Solid", 
+                                      t_sandwich/2.0, t_sandwich/2.0, // Spessore su X
+                                      bottom_Y/2.0, top_Y/2.0,         // Larghezze su Y
+                                      wall_H/2.0);                     // Lunghezza pendenza
+    G4LogicalVolume* wall_out_log = new G4LogicalVolume(wall_out_solid, mat_Al, name + "_Wall_Log");
+
+    G4Trd* wall_core_solid = new G4Trd(name + "_WC_Solid", 
+                                       t_core/2.0, t_core/2.0, 
+                                       bottom_Y/2.0, top_Y/2.0, 
+                                       wall_H/2.0);
+    G4LogicalVolume* wall_core_log = new G4LogicalVolume(wall_core_solid, mat_Honeycomb, name + "_WallCore_Log");
+
+    if(region) { wall_out_log->SetRegion(region); wall_core_log->SetRegion(region); }
+    
+    // Incastro dell'honeycomb nella parete
+    new G4PVPlacement(0, G4ThreeVector(0,0,0), wall_core_log, name + "_WallCore_Phys", wall_out_log, false, 0, true);
+
+    // Rotazione modificata: inclina su Y e poi capovolge a 180° su X
+    G4RotationMatrix* wall_rot = new G4RotationMatrix();
+    wall_rot->rotateY(tilt_angle); 
+    wall_rot->rotateX(180.0 * deg); // <--- AGGIUNTO: Ruota sottosopra il trapezio
+
+    // Calcolo della posizione globale (ora specchiata verso il basso rispetto a z_position)
+    G4double global_wall_X = - (floor_X / 2.0) - (wall_H / 2.0) * std::sin(tilt_angle);
+    G4double global_wall_Z = z_position - (t_sandwich / 2.0) - (wall_H / 2.0) * std::cos(tilt_angle) - 5 * mm; // <--- MODIFICATO: Segni invertiti per andare in -Z
+
+    // Posizionamento della parete direttamente nel volume Mondiale (World)
+    new G4PVPlacement(wall_rot, G4ThreeVector(global_wall_X, 0, global_wall_Z), wall_out_log, name + "_Wall_Phys", mother_log, false, 0, true);
+}
 
 
 
@@ -4097,7 +4182,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
 //(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
 G4double z_ETHF_assoluta = 630.0 * mm; //dovrebbe essere ad altezza della vg1
 G4double ETHF_frame_H = 2.0 * mm;
-BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 125.0 * mm + 2 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
+BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 125.0 * mm + 10 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
 
 
 
@@ -4109,7 +4194,7 @@ BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 125.0 * mm + 2 * mm, ETH
     // Parametri: name, floor_X, floor_Y, hole_X, hole_Y, wall_H, bottom_X, bottom_Y, top_X, top_Y, z_pos, mother, region
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
-   
+
 //G4double z_base_VG1 = 250.0 * mm; 
 G4double z_base_VG1 = z_ETHF_assoluta;
 
