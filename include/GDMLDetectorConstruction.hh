@@ -238,6 +238,9 @@ class GDMLDetectorConstruction : public G4VUserDetectorConstruction
      G4LogicalVolume*   AuShield_log;
      G4LogicalVolume*   PEEKSideCoating_log;
      G4LogicalVolume*   AuSideCoating_log;
+    
+    // Helper to build complex materials (moved out of Construct for readability)
+    void BuildMaterials();
 
 
     // Physical volumes

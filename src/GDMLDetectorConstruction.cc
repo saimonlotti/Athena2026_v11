@@ -196,6 +196,114 @@ void ColorizeByMaterial() {
         lv->SetVisAttributes(visAtt);
     }
 }
+
+// Minimal helper: create composite/custom materials used in Construct()
+void GDMLDetectorConstruction::BuildMaterials()
+{
+    G4NistManager* nist = G4NistManager::Instance();
+
+    // Elements
+    G4Element* elH  = nist->FindOrBuildElement("H");
+    G4Element* elC  = nist->FindOrBuildElement("C");
+    G4Element* elN  = nist->FindOrBuildElement("N");
+    G4Element* elO  = nist->FindOrBuildElement("O");
+    G4Element* elMg = nist->FindOrBuildElement("Mg");
+    G4Element* elAl = nist->FindOrBuildElement("Al");
+    G4Element* elSi = nist->FindOrBuildElement("Si");
+    G4Element* elP  = nist->FindOrBuildElement("P");
+    G4Element* elS  = nist->FindOrBuildElement("S");
+    G4Element* elCl = nist->FindOrBuildElement("Cl");
+    G4Element* elCr = nist->FindOrBuildElement("Cr");
+    G4Element* elMn = nist->FindOrBuildElement("Mn");
+    G4Element* elFe = nist->FindOrBuildElement("Fe");
+    G4Element* elNi = nist->FindOrBuildElement("Ni");
+    G4Element* elCu = nist->FindOrBuildElement("Cu");
+    G4Element* elZn = nist->FindOrBuildElement("Zn");
+    G4Element* elMo = nist->FindOrBuildElement("Mo");
+
+    // Aluminum Alloy 6061
+    if(!G4Material::GetMaterial("Al6061", false)) {
+        G4Material* Al6061 = new G4Material("Al6061", 2.70*g/cm3, 5);
+        Al6061->AddElement(elAl, 97.9*perCent);
+        Al6061->AddElement(elMg, 1.0*perCent);
+        Al6061->AddElement(elSi, 0.6*perCent);
+        Al6061->AddElement(elCu, 0.28*perCent);
+        Al6061->AddElement(elCr, 0.22*perCent);
+    }
+
+    // Stainless Steel 304L
+    if(!G4Material::GetMaterial("StainlessSteel304L", false)) {
+        G4Material* SS304L = new G4Material("StainlessSteel304L", 8.00*g/cm3, 4);
+        SS304L->AddElement(elFe, 69.0*perCent);
+        SS304L->AddElement(elCr, 19.0*perCent);
+        SS304L->AddElement(elNi, 10.0*perCent);
+        SS304L->AddElement(elMn, 2.0*perCent);
+    }
+
+    // FR4
+    if(!G4Material::GetMaterial("FR4", false)) {
+        G4Material* FR4 = new G4Material("FR4", 1.85*g/cm3, 5);
+        FR4->AddElement(elSi, 10);
+        FR4->AddElement(elO, 25);
+        FR4->AddElement(elC, 21);
+        FR4->AddElement(elH, 25);
+        FR4->AddElement(elCl, 1);
+    }
+
+    // Glass Polyimide
+    if(!G4Material::GetMaterial("GlassPolyimide", false)) {
+        G4Material* GlassPolyimide = new G4Material("GlassPolyimide", 1.95*g/cm3, 2);
+        GlassPolyimide->AddElement(elC, 44*perCent);
+        GlassPolyimide->AddElement(elO, 56*perCent);
+    }
+
+    // SiO2
+    if(!G4Material::GetMaterial("SiO2", false)) {
+        G4Material* SiO2 = new G4Material("SiO2", 2.32*g/cm3, 2);
+        SiO2->AddElement(elSi, 1);
+        SiO2->AddElement(elO, 2);
+    }
+
+    // Si3N4
+    if(!G4Material::GetMaterial("SiliconNitride", false)) {
+        G4Material* Si3N4 = new G4Material("SiliconNitride", 3.17*g/cm3, 2);
+        Si3N4->AddElement(elSi, 3);
+        Si3N4->AddElement(elN, 4);
+    }
+
+    // Kapton
+    if(!G4Material::GetMaterial("Kapton", false)) {
+        G4Material* Kapton = new G4Material("Kapton", 1.42*g/cm3, 4);
+        Kapton->AddElement(elC, 22);
+        Kapton->AddElement(elH, 10);
+        Kapton->AddElement(elN, 2);
+        Kapton->AddElement(elO, 5);
+    }
+
+    // PEEK
+    if(!G4Material::GetMaterial("PEEK", false)) {
+        G4Material* PEEK = new G4Material("PEEK", 1.30*g/cm3, 3);
+        PEEK->AddElement(elC, 19);
+        PEEK->AddElement(elH, 14);
+        PEEK->AddElement(elO, 3);
+    }
+
+    // Cryophy
+    if(!G4Material::GetMaterial("Cryophy", false)) {
+        G4Material* cryophy = new G4Material("Cryophy", 8.72*g/cm3, 3);
+        cryophy->AddElement(elNi, 81.0*perCent);
+        cryophy->AddElement(elMo, 5.0*perCent);
+        cryophy->AddElement(elFe, 14.0*perCent);
+    }
+
+    // Honeycomb
+    if(!G4Material::GetMaterial("Honeycomb", false)) {
+        G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
+        G4Material* mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
+        G4Material* Al6061 = G4Material::GetMaterial("Al6061", false);
+        if(Al6061) mat_Honeycomb->AddMaterial(Al6061, 1.0);
+    }
+}
 */
 
 void ColorizeByMaterial() {
@@ -523,144 +631,20 @@ void BuildVGrooveStage(std::string name,
 
 G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 {
-  
-// --------------- Material Definitions --------------------------------------
-// -------------------------------------------------------------------------------------------
-/*
-   In this section, basic materials are first retrieved from the NIST database.
-   Then, custom composite materials (or materials with adjusted densities) are defined
-   for various detector components.
-*/
+  // Build materials in helper to reduce Construct() size
+  BuildMaterials();
 
-// ----- Retrieve Basic Materials from the NIST Manager -----
-G4Material* H   = G4NistManager::Instance()->FindOrBuildMaterial("G4_H");
-G4Material* O   = G4NistManager::Instance()->FindOrBuildMaterial("G4_O");
-G4Material* Si  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Si");
-G4Material* Cu  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Cu");
-G4Material* Bi  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Bi");
-G4Material* Al  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Al");
-G4Material* Ni  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Ni");
-G4Material* Au  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Au");
-G4Material* N   = G4NistManager::Instance()->FindOrBuildMaterial("G4_N");
-G4Material* Fe  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Fe");
-G4Material* C   = G4NistManager::Instance()->FindOrBuildMaterial("G4_C");
-G4Material* Mn  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Mn");
-G4Material* P   = G4NistManager::Instance()->FindOrBuildMaterial("G4_P");
-G4Material* S   = G4NistManager::Instance()->FindOrBuildMaterial("G4_S");
-G4Material* Cr  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Cr");
-G4Material* air = G4NistManager::Instance()->FindOrBuildMaterial("G4_AIR");
-G4Material* Mo  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Mo");
-G4Material* Nb  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Nb");
-G4Material* Ti  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Ti");
-G4Material* BC  = G4NistManager::Instance()->FindOrBuildMaterial("G4_BORON_CARBIDE");
-G4Material* Mg  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Mg");
-G4Material* Zn  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Zn");
-G4Material* W   = G4NistManager::Instance()->FindOrBuildMaterial("G4_W");
-G4Material* Pa  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Pa");
-G4Material* Be  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Be");
-G4Material* G4_Galactic  = G4NistManager::Instance()->FindOrBuildMaterial("G4_Galactic");
-
-G4Material* tmp  = G4_Galactic; //materiale temporaneo per i solidi
-
-// Elementi necessari per le miscele
-G4NistManager* nist = G4NistManager::Instance();
-
-
-G4Element* elH  = G4NistManager::Instance()->FindOrBuildElement("H");
-G4Element* elC  = G4NistManager::Instance()->FindOrBuildElement("C");
-G4Element* elN  = G4NistManager::Instance()->FindOrBuildElement("N");
-G4Element* elO  = G4NistManager::Instance()->FindOrBuildElement("O");
-G4Element* elMg = G4NistManager::Instance()->FindOrBuildElement("Mg");
-G4Element* elAl = G4NistManager::Instance()->FindOrBuildElement("Al");
-G4Element* elSi = G4NistManager::Instance()->FindOrBuildElement("Si");
-G4Element* elP  = G4NistManager::Instance()->FindOrBuildElement("P");
-G4Element* elS  = G4NistManager::Instance()->FindOrBuildElement("S");
-G4Element* elCl = G4NistManager::Instance()->FindOrBuildElement("Cl");
-G4Element* elCr = G4NistManager::Instance()->FindOrBuildElement("Cr");
-G4Element* elMn = G4NistManager::Instance()->FindOrBuildElement("Mn");
-G4Element* elFe = G4NistManager::Instance()->FindOrBuildElement("Fe");
-G4Element* elNi = G4NistManager::Instance()->FindOrBuildElement("Ni");
-G4Element* elCu = G4NistManager::Instance()->FindOrBuildElement("Cu");
-G4Element* elZn = G4NistManager::Instance()->FindOrBuildElement("Zn");
-G4Element* elMo = G4NistManager::Instance()->FindOrBuildElement("Mo");
-
-    // Silence potential unused-variable warnings for materials/elements
-    (void)H; (void)O; (void)Si; (void)Cu; (void)Bi; (void)Al; (void)Ni; (void)Au;
-    (void)N; (void)Fe; (void)C; (void)Mn; (void)P; (void)S; (void)Cr; (void)air; (void)Mo;
-    (void)Nb; (void)Ti; (void)BC; (void)Mg; (void)Zn; (void)W; (void)Pa; (void)Be; (void)G4_Galactic;
-    (void)tmp;
-
-    (void)elH; (void)elC; (void)elN; (void)elO; (void)elMg; (void)elAl; (void)elSi;
-    (void)elP; (void)elS; (void)elCl; (void)elCr; (void)elMn; (void)elFe; (void)elNi; (void)elCu; (void)elZn; (void)elMo;
-
-//Aluminum Alloy 6061: Composizione standard: Al 97.9%, Mg 1.0%, Si 0.6%, Cu 0.28%, Cr 0.22% 
-//https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061t6
-G4Material* Al6061 = new G4Material("Al6061", 2.70*g/cm3, 5);
-Al6061->AddElement(elAl, 97.9*perCent);
-Al6061->AddElement(elMg, 1.0*perCent);
-Al6061->AddElement(elSi, 0.6*perCent);
-Al6061->AddElement(elCu, 0.28*perCent);
-Al6061->AddElement(elCr, 0.22*perCent);
-
-//Stainless Steel 304L: Versione a basso contenuto di carbonio: Fe 69%, Cr 19%, Ni 10%, Mn 2%.
-//https://www.azom.com/article.aspx?ArticleID=965
-G4Material* SS304L = new G4Material("StainlessSteel304L", 8.00*g/cm3, 4);
-SS304L->AddElement(elFe, 69.0*perCent);
-SS304L->AddElement(elCr, 19.0*perCent);
-SS304L->AddElement(elNi, 10.0*perCent);
-SS304L->AddElement(elMn, 2.0*perCent);
-
-//FR4 (Vetronite): Basato su tabella Si10 O25 C21 H25 Cl
-G4Material* FR4 = new G4Material("FR4", 1.85*g/cm3, 5);
-FR4->AddElement(elSi, 10);
-FR4->AddElement(elO,  25);
-FR4->AddElement(elC,  21);
-FR4->AddElement(elH,  25);
-FR4->AddElement(elCl, 1);
-
-//Glass Polyimide: di soliito contiene N e H  --> check con edoardo
-G4Material* GlassPolyimide = new G4Material("GlassPolyimide", 1.95*g/cm3, 2);
-GlassPolyimide->AddElement(elC, 44*perCent);
-GlassPolyimide->AddElement(elO, 56*perCent);
-
-//Si02
-G4Material* SiO2 = new G4Material("SiO2", 2.32*g/cm3, 2);
-SiO2->AddElement(elSi, 1);
-SiO2->AddElement(elO,  2);
-
-//Si3N4
-G4Material* Si3N4 = new G4Material("SiliconNitride", 3.17*g/cm3, 2);
-    Si3N4->AddElement(elSi, 3);
-    Si3N4->AddElement(elN, 4);
-
-//kapton 
-//https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=179
-G4Material* Kapton = new G4Material("Kapton", 1.42*g/cm3, 4);
-Kapton->AddElement(elC, 22);
-Kapton->AddElement(elH, 10);
-Kapton->AddElement(elN, 2);
-Kapton->AddElement(elO, 5);
-
-// PEEK (C19 H14 O3)
-G4Material* PEEK = new G4Material("PEEK", 1.30*g/cm3, 3);
-PEEK->AddElement(elC, 19);
-PEEK->AddElement(elH, 14);
-PEEK->AddElement(elO, 3);
-
-// Cryophy (81% Ni, 5% Mo, 14% Fe)
-G4Material* cryophy = new G4Material("Cryophy", 8.72*g/cm3, 3);
-cryophy->AddElement(elNi, 81.0*perCent);
-cryophy->AddElement(elMo, 5.0*perCent);
-cryophy->AddElement(elFe, 14.0*perCent);
-
-
-
-G4Material* mat_Honeycomb = G4Material::GetMaterial("mat_Honeycomb", false);
-if(!mat_Honeycomb) {
-    G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
-    mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
-    mat_Honeycomb->AddMaterial(Al6061, 1.0);
-}
+  // Retrieve custom materials created by BuildMaterials() for local use
+  G4Material* Al6061 = G4Material::GetMaterial("Al6061", false);
+  G4Material* SS304L = G4Material::GetMaterial("StainlessSteel304L", false);
+  G4Material* FR4 = G4Material::GetMaterial("FR4", false);
+  G4Material* GlassPolyimide = G4Material::GetMaterial("GlassPolyimide", false);
+  G4Material* SiO2 = G4Material::GetMaterial("SiO2", false);
+  G4Material* Si3N4 = G4Material::GetMaterial("SiliconNitride", false);
+  G4Material* Kapton = G4Material::GetMaterial("Kapton", false);
+  G4Material* PEEK = G4Material::GetMaterial("PEEK", false);
+  G4Material* cryophy = G4Material::GetMaterial("Cryophy", false);
+  G4Material* mat_Honeycomb = G4Material::GetMaterial("Honeycomb", false);
 
 
 
