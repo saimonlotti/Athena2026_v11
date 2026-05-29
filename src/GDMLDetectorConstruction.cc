@@ -421,6 +421,13 @@ void BuildVGrooveStage(std::string name,
     G4NistManager* nist = G4NistManager::Instance();
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
+    G4Material* mat_Honeycomb = G4Material::GetMaterial("mat_Honeycomb", false);
+    if(!mat_Honeycomb) {
+        G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
+        mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
+        mat_Honeycomb->AddMaterial(Al6061, 1.0);
+    }
+
 
     G4double t_sandwich = 20.0 * mm; // Spessore totale
     G4double t_skin     = 0.3 * mm;  //
@@ -3713,7 +3720,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
     G4double z_base_VG1 = 2000.0 * mm; 
-    G4double v_gap      = 100.0 * mm;  // CORRETTO: 100 mm ($0.100\text{ m}$) come da disegno CAD
+    G4double v_gap      = 100.0 * mm; 
 
     // --- VG1 (170K) ---
     BuildVGrooveStage("VG1_170K", 
