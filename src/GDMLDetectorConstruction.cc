@@ -669,19 +669,7 @@ cryophy->AddElement(elNi, 81.0*perCent);
 cryophy->AddElement(elMo, 5.0*perCent);
 cryophy->AddElement(elFe, 14.0*perCent);
 
-// Definizione della Polimmide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
-G4Material* mat_PI = nist->FindOrBuildMaterial("G4_POLYIMIDE"); 
-if(!mat_PI) {
-    G4Element* elC = nist->FindOrBuildElement("C");
-    G4Element* elH = nist->FindOrBuildElement("H");
-    G4Element* elN = nist->FindOrBuildElement("N");
-    G4Element* elO = nist->FindOrBuildElement("O");
-    mat_PI = new G4Material("Polyimide", 1.43*g/cm3, 4);
-    mat_PI->AddElement(elC, 22);
-    mat_PI->AddElement(elH, 10);
-    mat_PI->AddElement(elN, 2);
-    mat_PI->AddElement(elO, 4);
-}
+
 
 G4Material* mat_Honeycomb = G4Material::GetMaterial("mat_Honeycomb", false);
 if(!mat_Honeycomb) {
@@ -1252,7 +1240,7 @@ G4Tubs* extMother_solid = new G4Tubs("ExternalShield_Mother_Solid",
                                       extMother_H / 2.0,  // 
                                       0.0 * deg, 360.0 * deg);*/
 
-const G4int MnumZPlanes = 10;
+const G4int MnumZPlanes = 8;
 
 G4double MzPlanes[MnumZPlanes] = {
     -extMother_H / 2.0,
@@ -1262,13 +1250,13 @@ G4double MzPlanes[MnumZPlanes] = {
     -extMother_H / 2.0 + 58.1 * mm,   
     extMother_H / 2.0 - 64.1 * mm,   
     extMother_H / 2.0 - 64 * mm,   
-    extMother_H / 2.0 - 23.75 * mm,
-    extMother_H / 2.0 - 23.74 * mm,
-    extMother_H / 2.0 - 10 * mm //lo accorcio per evitare sovrapposizioni cn emcadrtopcap      
+    extMother_H / 2.0 - 23.75 * mm//,
+    //extMother_H / 2.0 - 23.74 * mm,
+    //extMother_H / 2.0 - 10 * mm //lo accorcio per evitare sovrapposizioni cn emcadrtopcap      
 };
 
 // 3. Raggio interno (rimane 0.0 perché il volume madre è un solido pieno)
-G4double MrInner[MnumZPlanes] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+G4double MrInner[MnumZPlanes] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 
 // 4. Raggio esterno per ciascun piano Z
 G4double MrOuter[MnumZPlanes] = {
@@ -1279,9 +1267,9 @@ G4double MrOuter[MnumZPlanes] = {
     78.5 * mm,      
     78.5 * mm,      
     cryoTopTube_Rout + 0.1 * mm,
-    cryoTopTube_Rout + 0.1 * mm,
-    fpaNeck_RinTop - 0.1 * mm,
-    fpaNeck_RinTop - 0.1 * mm
+    cryoTopTube_Rout + 0.1 * mm//,
+    //fpaNeck_RinTop - 0.1 * mm,
+    //fpaNeck_RinTop - 0.1 * mm
 };
 
 // 5. Creazione del nuovo solido Polycone
