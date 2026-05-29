@@ -4133,7 +4133,7 @@ G4int activePosition = 2; //
 // --- 2. Parametri Geometrici ---
 G4int nPositions = 5;                                     
 G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
-G4double FW_Rout         = 270.0 * mm;                     // Raggio esterno stimato della ruota
+G4double FW_Rout         = 255.0 * mm;                     // Raggio esterno stimato della ruota
 G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
 G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
 G4double FW_Center_Dist  = 155.0 * mm;                     // Distanza dei centri dei filtri dal perno
