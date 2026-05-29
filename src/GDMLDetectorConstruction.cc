@@ -4175,7 +4175,7 @@ new G4PVPlacement(0,
 
 // --- 5. Posizionamento della Filter Wheel nel Setup (extMother) ---
 
-G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0; //t_sandwich = 20.0 * mm;
+G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm; //t_sandwich = 20.0 * mm;
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, filterWheel_z_rel), 
