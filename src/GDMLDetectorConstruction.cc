@@ -414,130 +414,10 @@ frame_log->SetRegion(region);
 
 
 
-// Funzione helper per le Vgroove
-G4LogicalVolume* CreateSandwichPanel(G4String name, 
-                                     G4double min_width, G4double max_width, 
-                                     G4double thickness, G4double length,
-                                     G4Material* mat_Al, G4Material* mat_Honeycomb, G4Material* mat_Galactic,
-                                     G4Region* region) 
-{
-    G4double t_skin = 0.3 * mm;   //
-    G4double t_core = 19.4 * mm;  //
-
-    // 1. Volume logico madre del pannello (Trasparente)
-    G4Trd* mother_solid = new G4Trd(name + "_M_Solid", min_width/2, max_width/2, thickness/2, thickness/2, length/2);
-    G4LogicalVolume* mother_log = new G4LogicalVolume(mother_solid, mat_Galactic, name + "_M_Log");
-    if(region) mother_log->SetRegion(region);
-
-    // 2. Strato Centrale: Honeycomb Core
-    G4Trd* core_solid = new G4Trd(name + "_C_Solid", min_width/2, max_width/2, t_core/2, t_core/2, length/2);
-    G4LogicalVolume* core_log = new G4LogicalVolume(core_solid, mat_Honeycomb, name + "_C_Log");
-    if(region) core_log->SetRegion(region);
-    new G4PVPlacement(0, G4ThreeVector(0,0,0), core_log, name + "_Core_Phys", mother_log, false, 0, true);
-
-    // 3. Strati Esterri: Alluminio Skin (S1 e S2)
-    G4Trd* skin_solid = new G4Trd(name + "_S_Solid", min_width/2, max_width/2, t_skin/2, t_skin/2, length/2);
-    G4LogicalVolume* skin_log = new G4LogicalVolume(skin_solid, mat_Al, name + "_S_Log");
-    if(region) skin_log->SetRegion(region);
-    
-    // Posizionamento delle due skin ai lati del core
-    new G4PVPlacement(0, G4ThreeVector(0, -thickness/2 + t_skin/2, 0), skin_log, name + "_Skin1_Phys", mother_log, false, 0, true);
-    new G4PVPlacement(0, G4ThreeVector(0,  thickness/2 - t_skin/2, 0), skin_log, name + "_Skin2_Phys", mother_log, false, 0, true);
-
-    return mother_log;
-}
-
 // ===============================
 // Costruisce un V-Groove completo
 // ===============================
 
-/*
-void BuildVGrooveStage(std::string name,
-                       G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
-                       G4double hole_diameter,                 // Diametro del foro CIRCOLARE
-                       G4double hole_offsetX,                        // Spostamento del foro lungo X (negativo se verso -X)
-                       G4double wall_H,                        // Lunghezza della parete lungo la sua pendenza
-                       G4double bottom_Y,                      // Base inferiore della parete (lato lungo Y)
-                       G4double top_Y,                         // Base superiore della parete (lato lungo Y)
-                       G4double z_position,                    // Quota Z assoluta del pavimento rispetto al sensore
-                       G4LogicalVolume* mother_log,
-                       G4Region* region)
-{
-    G4NistManager* nist = G4NistManager::Instance();
-    G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
-    G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
-    
-    G4Material* mat_Honeycomb = G4Material::GetMaterial("Honeycomb", false);
-    if(!mat_Honeycomb) {
-        G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
-        mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
-        mat_Honeycomb->AddMaterial(mat_Al, 1.0);
-    }
-
-    G4double t_sandwich = 20.0 * mm; // Spessore totale del pannello
-    G4double t_core     = 19.4 * mm; // Spessore del core interno
-    G4double tilt_angle = -7.0 * deg; // Angolo di svasatura da CAD
-
-    // ====================================================================
-    // 1. COSTRUZIONE E POSIZIONAMENTO DIRETTO DEL PAVIMENTO
-    // ====================================================================
-
-
-    // Creiamo il vettore di traslazione 
-    G4ThreeVector hole_translation(hole_offsetX, 0.0, 0.0);
-
-    G4Box* floor_outer = new G4Box("FloorOuter", floor_X/2.0, floor_Y/2.0, t_sandwich/2.0);
-    G4Tubs* floor_hole  = new G4Tubs("FloorHole", 0.0, hole_diameter/2.0, t_sandwich/2.0 + 1*mm, 0*deg, 360*deg); // Foro cilindrico
-    G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer, floor_hole, 0, hole_translation);
-    G4LogicalVolume* floor_log = new G4LogicalVolume(floor_mother_solid, mat_Al, name + "_Floor_Log");
-
-    // Core Honeycomb del pavimento
-    G4Box* c_floor_out = new G4Box("CF_Out", floor_X/2.0, floor_Y/2.0, t_core/2.0);
-    G4Tubs* c_floor_hol = new G4Tubs("CF_Hol", 0.0, hole_diameter/2.0, t_core/2.0 + 1*mm, 0*deg, 360*deg);
-    G4SubtractionSolid* core_floor_solid = new G4SubtractionSolid("CF_Solid", c_floor_out, c_floor_hol, 0, hole_translation);
-    G4LogicalVolume* core_floor_log = new G4LogicalVolume(core_floor_solid, mat_Honeycomb, name + "_FloorCore_Log");
-
-    if(region) { floor_log->SetRegion(region); core_floor_log->SetRegion(region); }
-    
-    // Incastro dell'honeycomb nel pavimento
-    new G4PVPlacement(0, G4ThreeVector(0, 0, 0), core_floor_log, name + "_FloorCore_Phys", floor_log, false, 0, true);
-    
-    // Posizionamento del pavimento direttamente nel volume Mondiale (World) alla sua quota Z
-    new G4PVPlacement(0, G4ThreeVector(0, 0, z_position), floor_log, name + "_Floor_Phys", mother_log, false, 0, true);
-
-    // ====================================================================
-    // 2. COSTRUZIONE E POSIZIONAMENTO DIRETTO DELLA PARETE VERTICALE
-    // ====================================================================
-    G4Trd* wall_out_solid = new G4Trd(name + "_W_Solid", 
-                                      t_sandwich/2.0, t_sandwich/2.0, // Spessore su X
-                                      bottom_Y/2.0, top_Y/2.0,         // Larghezze su Y
-                                      wall_H/2.0);                     // Lunghezza pendenza
-    G4LogicalVolume* wall_out_log = new G4LogicalVolume(wall_out_solid, mat_Al, name + "_Wall_Log");
-
-    G4Trd* wall_core_solid = new G4Trd(name + "_WC_Solid", 
-                                       t_core/2.0, t_core/2.0, 
-                                       bottom_Y/2.0, top_Y/2.0, 
-                                       wall_H/2.0);
-    G4LogicalVolume* wall_core_log = new G4LogicalVolume(wall_core_solid, mat_Honeycomb, name + "_WallCore_Log");
-
-    if(region) { wall_out_log->SetRegion(region); wall_core_log->SetRegion(region); }
-    
-    // Incastro dell'honeycomb nella parete
-    new G4PVPlacement(0, G4ThreeVector(0,0,0), wall_core_log, name + "_WallCore_Phys", wall_out_log, false, 0, true);
-
-    // Rotazione per inclinarla sul lato lungo sinistro (-X)
-    G4RotationMatrix* wall_rot = new G4RotationMatrix();
-    wall_rot->rotateY(tilt_angle); 
-
-    // Calcolo della posizione globale per ancorare la parete al bordo del pavimento (-floor_X/2)
-    G4double global_wall_X = - (floor_X / 2.0) - (wall_H / 2.0) * std::sin(tilt_angle);
-    G4double global_wall_Z = z_position + (t_sandwich / 2.0) + (wall_H / 2.0) * std::cos(tilt_angle) + 5 * mm; // Piccolo offset per evitare problemi di sovrapposizione
-
-    // Posizionamento della parete direttamente nel volume Mondiale (World)
-    new G4PVPlacement(wall_rot, G4ThreeVector(global_wall_X, 0, global_wall_Z), wall_out_log, name + "_Wall_Phys", mother_log, false, 0, true);
-}
-
-*/
 
 void BuildVGrooveStage(std::string name,
                        G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
@@ -4295,14 +4175,14 @@ new G4PVPlacement(0,
                   true); // Overlap check interno attivo
 
 // --- 5. Posizionamento della Filter Wheel nel Setup (extMother) ---
-// Modifica questa coordinata Z in base alla reale posizione lungo l'asse ottico dello spettrometro
-G4double filterWheel_z_rel = cryoTopTube_z_rel + (cryoTopTube_H / 2.0) + (FW_H / 2.0) + 5.0 * mm; 
+
+G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0; //t_sandwich = 20.0 * mm;
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, filterWheel_z_rel), 
                   CMM_FilterWheel_log, 
                   "CMM_FilterWheel_Phys", 
-                  extMother_log, 
+                  WorldLogVol, 
                   false, 
                   0, 
                   true); // Overlap check nel mondo attivo
