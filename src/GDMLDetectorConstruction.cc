@@ -4121,22 +4121,22 @@ BuildVGrooveStage("VG3_50K",
 
 // --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
 // Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
-// 0 = Open [cite: 28]
-// 1 = OBF Thin [cite: 30]
-// 2 = OBF Thick [cite: 30]
+// 0 = Open
+// 1 = OBF Thin 
+// 2 = OBF Thick 
 // 3 = Thick Filter (Berillio) 
-// 4 = Closed (Pannello pieno) [cite: 27]
+// 4 = Closed (Pannello pieno) 
 G4int activePosition = 1; // Esempio: Seleziona OBF Thin
 
 // --- 2. Parametri Geometrici da Report ---
-G4int nPositions = 5;                                      // Configurazione NewAthena [cite: 36]
-G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm [cite: 49]
+G4int nPositions = 5;                                     
+G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
 G4double FW_Rout         = 230.0 * mm;                     // Raggio esterno stimato della ruota
 G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
 G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
 G4double FW_Center_Dist  = 135.0 * mm;                     // Distanza dei centri dei filtri dal perno
 
-// --- 3. Costruzione del Solido Base Monolitico (Alluminio, senza doratura) ---
+// --- 3. Costruzione del Solido Base Monolitico (Alluminio) ---
 G4Tubs* FW_disk = new G4Tubs("FW_Disk_Solid", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
 G4VSolid* FW_final = FW_disk;
 
@@ -4144,7 +4144,7 @@ G4VSolid* FW_final = FW_disk;
 // Distribuiamo i fori sui 5 slot a intervalli di 72 gradi (360 / 5)
 for (G4int i = 0; i < nPositions; i++) {
     
-    // Lo slot 4 lo teniamo come posizione "CLOSED": la ruota resta piena [cite: 27]
+    // Lo slot 4 lo teniamo come posizione "CLOSED": la ruota resta piena
     if (i == 4) continue; 
     
     G4double angle = i * (360.0 / nPositions) * deg;
@@ -4160,15 +4160,15 @@ for (G4int i = 0; i < nPositions; i++) {
 G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final, Al6061, "CMM_FilterWheel_Log");
 
 // ==================================================================================
-// --- 5.5 POPOLAMENTO DEI FILTRI REALI COME VOLUMI FIGLI (Sorgente Fe rimossa) ---
+// --------------- POPOLAMENTO DEI FILTRI COME VOLUMI FIGLI --------------------
 // ==================================================================================
 G4NistManager* nist = G4NistManager::Instance();
-G4Material* mat_Polyimide = nist->FindOrBuildMaterial("G4_KAPTON"); // Poliimmide per OBF [cite: 49]
+G4Material* mat_Polyimide = nist->FindOrBuildMaterial("G4_KAPTON"); // Poliimmide per OBF 
 G4Material* mat_Al        = nist->FindOrBuildMaterial("G4_Al");     // Rivestimento in Alluminio 
 G4Material* mat_Be        = nist->FindOrBuildMaterial("G4_Be");     // Berillio per Thick Filter 
 
 for (G4int i = 0; i < nPositions; i++) {
-    if (i == 4) continue; // Posizione CLOSED: nessuna sottomembrana inserita [cite: 27]
+    if (i == 4) continue;
 
     // Calcolo della posizione del centro del pozzetto i-esimo nel sistema locale della ruota
     G4double angle = i * (360.0 / nPositions) * deg;
@@ -4176,10 +4176,10 @@ for (G4int i = 0; i < nPositions; i++) {
     filter_pos.rotateZ(angle);
 
     if (i == 0) {
-        // SLOT 0: OPEN -> Nessun volume inserito, passa il vuoto del World [cite: 28]
+        // SLOT 0: OPEN -> Nessun volume inserito, passa il vuoto del World
     }
     else if (i == 1) {
-        // SLOT 1: OBF THIN (Filtro Sottile) [cite: 30]
+        // SLOT 1: OBF THIN (Filtro Sottile)
         G4double t_poly = 45.0 * nm; 
         G4double t_al   = 30.0 * nm; 
 
@@ -4194,7 +4194,7 @@ for (G4int i = 0; i < nPositions; i++) {
         new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thin_al_log, "OBF_Thin_Al_Phys", CMM_FilterWheel_log, false, 0, true);
     }
     else if (i == 2) {
-        // SLOT 2: OBF THICK (Filtro Spesso) [cite: 30]
+        // SLOT 2: OBF THICK (Filtro Spesso)
         G4double t_poly = 75.0 * nm; 
         G4double t_al   = 60.0 * nm; 
 
@@ -4209,7 +4209,7 @@ for (G4int i = 0; i < nPositions; i++) {
         new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thick_al_log, "OBF_Thick_Al_Phys", CMM_FilterWheel_log, false, 0, true);
     }
     else if (i == 3) {
-        // SLOT 3: THICK FILTER (Solo Berillio, senza sorgenti Fe) 
+        // SLOT 3: THICK FILTER (Solo Berillio, senza sorgente Fe) 
         G4double t_be = 100.0 * um; 
         
         G4Tubs* be_solid = new G4Tubs("Thick_Be_Solid", 0.0, FW_Aperture_R, t_be / 2.0, 0*deg, 360*deg);
@@ -4219,18 +4219,18 @@ for (G4int i = 0; i < nPositions; i++) {
     }
 }
 
-// --- 6. Calcolo della Rotazione e Posizionamento della Filter Wheel ---
+// --- 6. Rotazione e Posizionamento della Filter Wheel ---
 
 // Calcoliamo l'angolo associato alla posizione selezionata
 G4double active_angle = activePosition * (360.0 / nPositions) * deg;
 
-// Creiamo la matrice di rotazione per portare lo slot attivo sull'asse di allineamento
+// Creiamo la matrice di rotazione per portare lo slot attivo sull'asse 
 G4RotationMatrix* FW_rot = new G4RotationMatrix();
 FW_rot->rotateZ(-active_angle); // Il segno MENO ruota lo slot selezionato verso la coordinata globale (0,0)
 
 G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm; 
 
-// Posizionamento della ruota monolitica nel World (i filtri figli si sposteranno solidalmente)
+// Posizionamento della ruota nel World
 new G4PVPlacement(FW_rot, 
                   G4ThreeVector(-FW_Center_Dist, 0, filterWheel_z_rel), 
                   CMM_FilterWheel_log, 
@@ -4242,6 +4242,12 @@ new G4PVPlacement(FW_rot,
 
 // --- 7. Assegnazione alla Regione di Competenza ---
 ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
+
+
+
+
+
+
 
 //------------------------------------------------------------------------------------------------------
 //--------------------------  Sensitive Detectors  -------------------------------------------------
