@@ -204,14 +204,13 @@ void ColorizeByMaterial() {
     
     for (auto const& lv : *lvStore) {
         G4Material* mat = lv->GetMaterial();
-        if (!mat) continue; // Controllo di sicurezza
+        if (!mat) continue; 
 
         G4String matName = mat->GetName();
         G4double currentDensity = mat->GetDensity();
         G4VisAttributes* visAtt = new G4VisAttributes();
 
-        // Variabili di colore e visibilità di default
-        G4Colour finalColor(1.0, 1.0, 1.0, 0.1); // Default bianco trasparente
+        G4Colour finalColor(1.0, 1.0, 1.0, 0.1); 
         G4bool isVisible = true;
         G4bool forceSolid = true;
 
@@ -220,13 +219,14 @@ void ColorizeByMaterial() {
             G4double refDensity = nist->FindOrBuildMaterial("G4_Au")->GetDensity();
             G4double densityRatio = currentDensity / refDensity;
             G4double alpha = 0.8 * densityRatio;
-            finalColor = G4Colour(1.0, 0.9, 0.0, std::clamp(alpha, 0.05, 1.0));
+            // Sostituito std::clamp con std::max/std::min per compatibilità C++11
+            finalColor = G4Colour(1.0, 0.9, 0.0, std::max(0.05, std::min(alpha, 1.0)));
         }
         else if (matName == "G4_Nb" || matName == "Nb") {
             G4double refDensity = nist->FindOrBuildMaterial("G4_Nb")->GetDensity();
             G4double densityRatio = currentDensity / refDensity;
             G4double alpha = 0.6 * densityRatio;
-            finalColor = G4Colour(0.4, 0.7, 1.0, std::clamp(alpha, 0.05, 1.0));
+            finalColor = G4Colour(0.4, 0.7, 1.0, std::max(0.05, std::min(alpha, 1.0)));
         }
         else if (matName == "Cryophy") {
             finalColor = G4Colour(0.3, 0.3, 0.3, 0.8);
@@ -237,27 +237,21 @@ void ColorizeByMaterial() {
             G4double refDensity = nist->FindOrBuildMaterial("G4_Cu")->GetDensity();
             G4double densityRatio = currentDensity / refDensity;
             G4double alpha = 0.7 * densityRatio;
-            finalColor = G4Colour(0.8, 0.4, 0.1, std::clamp(alpha, 0.05, 1.0));
+            finalColor = G4Colour(0.8, 0.4, 0.1, std::max(0.05, std::min(alpha, 1.0)));
         }
 
-        // --- Alluminio e varianti (Incluso il tuo Honeycomb) ---
+        // --- Alluminio e varianti (Incluso Honeycomb) ---
         else if (matName.contains("Al") || matName.contains("Honeycomb") || matName == "Honeycomb") {
             G4double refDensity = nist->FindOrBuildMaterial("G4_Al")->GetDensity();
             G4double densityRatio = currentDensity / refDensity;
-            
-            // Applica il rapporto all'opacità base dell'alluminio (0.5)
             G4double alpha = 0.5 * densityRatio;
-            
-            // Limitiamo l'alpha minimo a 0.05 per far sì che l'honeycomb (3% di densità) 
-            // rimanga debolmente visibile a schermo anziché sparire del tutto
-            finalColor = G4Colour(0.6, 0.6, 0.6, std::clamp(alpha, 0.05, 1.0));
+            finalColor = G4Colour(0.6, 0.6, 0.6, std::max(0.05, std::min(alpha, 1.0)));
         }
 
         // --- Materiali Plastici e Compositi ---
         else if (matName == "PEEK" || matName.contains("Polyimide") || matName == "Polyimide") {
-            // Usiamo la densità intrinseca rispetto a un valore tipico delle plastiche (~1.3 g/cm3)
             G4double alpha = 1.0 * (currentDensity / (1.3 * g/cm3));
-            finalColor = G4Colour(0.9, 0.9, 0.8, std::clamp(alpha, 0.1, 1.0));
+            finalColor = G4Colour(0.9, 0.9, 0.8, std::max(0.1, std::min(alpha, 1.0)));
         }
         else if (matName == "ElectronicMix_Material" || matName == "DEA1_Material") {
             finalColor = G4Colour(0.2, 0.6, 0.2, 0.6);
@@ -268,7 +262,7 @@ void ColorizeByMaterial() {
             G4double refDensity = nist->FindOrBuildMaterial("G4_Si")->GetDensity();
             G4double densityRatio = currentDensity / refDensity;
             G4double alpha = 0.4 * densityRatio;
-            finalColor = G4Colour(0.0, 0.4, 0.8, std::clamp(alpha, 0.05, 1.0));
+            finalColor = G4Colour(0.0, 0.4, 0.8, std::max(0.05, std::min(alpha, 1.0)));
         }
         else if (matName == "SiliconNitride" || matName == "Si3N4") {
             finalColor = G4Colour(0.0, 1.0, 1.0, 0.6);
@@ -279,7 +273,6 @@ void ColorizeByMaterial() {
             isVisible = false;
         }
 
-        // Applicazione degli attributi calcolati
         visAtt->SetColour(finalColor);
         visAtt->SetVisibility(isVisible);
         visAtt->SetForceSolid(forceSolid);
