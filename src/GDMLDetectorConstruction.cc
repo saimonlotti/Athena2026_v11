@@ -370,6 +370,8 @@ frame_log->SetRegion(region);
 
 }
 
+
+
 // Funzione helper per le Vgroove
 G4LogicalVolume* CreateSandwichPanel(G4String name, 
                                      G4double min_width, G4double max_width, 
@@ -419,7 +421,6 @@ void BuildVGrooveStage(std::string name,
     G4NistManager* nist = G4NistManager::Instance();
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
-    G4Material* mat_Honeycomb = G4Material::GetMaterial("Al_Honeycomb");
 
     G4double t_sandwich = 20.0 * mm; // Spessore totale
     G4double t_skin     = 0.3 * mm;  //
@@ -624,11 +625,12 @@ if(!mat_PI) {
     mat_PI->AddElement(elO, 4);
 }
 
-
-    G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // Densità scalata al 3%
-    G4Material* mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
+G4Material* mat_Honeycomb = G4Material::GetMaterial("mat_Honeycomb", false);
+if(!mat_Honeycomb) {
+    G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
+    mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
     mat_Honeycomb->AddMaterial(Al6061, 1.0);
-
+}
 
 
 
