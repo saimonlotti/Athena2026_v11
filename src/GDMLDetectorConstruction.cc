@@ -4162,7 +4162,6 @@ G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final, Al6061, "CM
 // ==================================================================================
 // --------------- POPOLAMENTO DEI FILTRI COME VOLUMI FIGLI --------------------
 // ==================================================================================
-G4NistManager* nist = G4NistManager::Instance();
 G4Material* mat_Polyimide = nist->FindOrBuildMaterial("G4_KAPTON"); // Poliimmide per OBF 
 G4Material* mat_Al        = nist->FindOrBuildMaterial("G4_Al");     // Rivestimento in Alluminio 
 G4Material* mat_Be        = nist->FindOrBuildMaterial("G4_Be");     // Berillio per Thick Filter 
