@@ -409,13 +409,12 @@ G4LogicalVolume* CreateSandwichPanel(G4String name,
 // Costruisce un V-Groove completo
 // ===============================
 void BuildVGrooveStage(std::string name,
-                       G4double floor_X, G4double floor_Y,     // Dimensioni del pavimento
-                       G4double hole_diameter,                 // Diametro del foro CIRCOLARE
-                       G4double wall_slant_L,                  // Lunghezza della parete lungo la sua pendenza
-                       G4double wall_bottom_X,                 // Larghezza base della parete (dove tocca il pavimento)
-                       G4double wall_top_X,                    // Larghezza sommità della parete
-                       G4double tilt_angle,                    // Angolo di inclinazione della parete rispetto alla verticale
-                       G4double z_position,                    // Quota Z globale della base del pavimento
+                       G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
+                       G4double hole_diameter,                 // Diametro del foro CIRCOLARE (ex hole_X)
+                       G4double wall_H,                        // Lunghezza della parete lungo la sua pendenza
+                       G4double bottom_Y,                      // Base inferiore della parete (lato lungo Y)
+                       G4double top_Y,                         // Base superiore della parete (lato lungo Y)
+                       G4double z_position,                    // Quota Z di base (livello pavimento)
                        G4LogicalVolume* mother_log,
                        G4Region* region)
 {
@@ -423,7 +422,7 @@ void BuildVGrooveStage(std::string name,
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
     
-    // Gestione sicura del materiale Honeycomb (Previene i warning di duplicazione del log)
+    // CORRETTO: Nome coerente per evitare il warning di duplicazione del log
     G4Material* mat_Honeycomb = G4Material::GetMaterial("Honeycomb", false);
     if(!mat_Honeycomb) {
         G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
@@ -432,80 +431,81 @@ void BuildVGrooveStage(std::string name,
     }
 
     G4double t_sandwich = 20.0 * mm; // Spessore totale del pannello
-    G4double t_core     = 19.4 * mm; // Spessore del nido d'ape interno
-
-    // ====================================================================
-    // 1. VOLUME CONTENITORE DELLO STADIO (Per una gerarchia pulita in HepRep)
-    // ====================================================================
-    G4double stage_box_X = std::max({floor_X, wall_bottom_X, wall_top_X}) + 20.0*mm;
-    G4double stage_box_Y = floor_Y + wall_slant_L * std::sin(tilt_angle) + 20.0*mm;
-    G4double stage_box_Z = t_sandwich + wall_slant_L * std::cos(tilt_angle) + 20.0*mm;
-
-    G4Box* stage_solid = new G4Box(name + "_Stage_Solid", stage_box_X/2.0, stage_box_Y/2.0, stage_box_Z/2.0);
-    G4LogicalVolume* stage_log = new G4LogicalVolume(stage_solid, mat_Galactic, name + "_Stage_Log");
-    if(region) stage_log->SetRegion(region);
-
-    // Coordinate locali interne al contenitore dello stadio
-    G4double local_floor_Z = -stage_box_Z / 2.0 + t_sandwich / 2.0;
-
-    // ====================================================================
-    // 2. IL PAVIMENTO (Sandwich con Foro Circolare)
-    // ====================================================================
-    // Madre del pavimento: fatta in Alluminio Pieno (Agisce direttamente come skin superiore/inferiore)
-    G4Box* floor_outer_M = new G4Box("FloorOuter_M", floor_X/2.0, floor_Y/2.0, t_sandwich/2.0);
-    G4Tubs* floor_hole_M = new G4Tubs("FloorHole_M", 0.0, hole_diameter/2.0, t_sandwich/2.0 + 1.0*mm, 0*deg, 360*deg); // CILINDRO
-    G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer_M, floor_hole_M);
-    G4LogicalVolume* floor_mother_log = new G4LogicalVolume(floor_mother_solid, mat_Al, name + "_Floor_Log");
-
-    // Nucleo interno del pavimento: Honeycomb inserito dentro la madre al centro
-    G4Box* floor_outer_C = new G4Box("FloorOuter_C", floor_X/2.0, floor_Y/2.0, t_core/2.0);
-    G4Tubs* floor_hole_C = new G4Tubs("FloorHole_C", 0.0, hole_diameter/2.0, t_core/2.0 + 1.0*mm, 0*deg, 360*deg);
-    G4SubtractionSolid* floor_core_solid = new G4SubtractionSolid(name + "_FloorCore_Solid", floor_outer_C, floor_hole_C);
-    G4LogicalVolume* floor_core_log = new G4LogicalVolume(floor_core_solid, mat_Honeycomb, name + "_FloorCore_Log");
-
-    if(region) { floor_mother_log->SetRegion(region); floor_core_log->SetRegion(region); }
-
-    // Con un solo piazzamento abbiamo creato le skin da 0.3mm sopra e sotto senza conflitti di facce complanari!
-    new G4PVPlacement(0, G4ThreeVector(0,0,0), floor_core_log, name + "_FloorCore_Phys", floor_mother_log, false, 0, true);
+    G4double t_core     = 19.4 * mm; // Spessore del core interno
     
-    // Posizioniamo il pavimento completato nello Stage Container
-    new G4PVPlacement(0, G4ThreeVector(0, 0, local_floor_Z), floor_mother_log, name + "_Floor_Phys", stage_log, false, 0, true);
+    // Impostiamo l'angolo di inclinazione della parete verso l'esterno (es. 7 gradi da CAD)
+    G4double tilt_angle = 7.0 * deg; 
 
     // ====================================================================
-    // 3. LA SINGOLA PARETE OBLIQUE (Pannello Trapezoidale ad "L")
+    // 1. STAGE MOTHER (Contenitore logico per una gerarchia pulita)
     // ====================================================================
-    // Definita come un G4Trd (X=larghezza del trapezoid, Y=spessore del pannello, Z=altezza inclinata)
-    G4Trd* wall_mother_solid = new G4Trd(name + "_WallM_Solid", 
-                                         wall_bottom_X/2.0, wall_top_X/2.0, // Larghezze del trapezoid
-                                         t_sandwich/2.0, t_sandwich/2.0,     // Spessore totale (20 mm)
-                                         wall_slant_L/2.0);                  // Lunghezza inclinata
-    G4LogicalVolume* wall_mother_log = new G4LogicalVolume(wall_mother_solid, mat_Al, name + "_Wall_Log");
+    G4double stage_H = t_sandwich + wall_H * std::cos(tilt_angle) + 10.0*mm;
+    G4double stage_X = floor_X + wall_H * std::sin(tilt_angle) + 10.0*mm;
+    G4double stage_Y = std::max(floor_Y, top_Y) + 10.0*mm;
 
-    // Inseriamo il core Honeycomb dentro la parete di Alluminio
-    G4Trd* wall_core_solid = new G4Trd(name + "_WallC_Solid", 
-                                       wall_bottom_X/2.0, wall_top_X/2.0, 
-                                       t_core/2.0, t_core/2.0,               // Spessore del core (19.4 mm)
-                                       wall_slant_L/2.0);
+    G4Box* stage_solid = new G4Box(name + "_Stage_Solid", stage_X/2.0, stage_Y/2.0, stage_H/2.0);
+    G4LogicalVolume* stage_mother_log = new G4LogicalVolume(stage_solid, mat_Galactic, name + "_Stage_Log");
+    if(region) stage_mother_log->SetRegion(region);
+
+    // Centramento locale dei componenti nel contenitore
+    G4double local_floor_Z = -stage_H / 2.0 + t_sandwich / 2.0;
+    G4double local_floor_X = (wall_H * std::sin(tilt_angle)) / 2.0;
+
+    // ====================================================================
+    // 2. IL PAVIMENTO (Con FORO CIRCOLARE)
+    // ====================================================================
+    G4Box* floor_outer = new G4Box("FloorOuter", floor_X/2.0, floor_Y/2.0, t_sandwich/2.0);
+    // Sostituito G4Box con G4Tubs per avere il foro cilindrico perfetto
+    G4Tubs* floor_hole  = new G4Tubs("FloorHole", 0.0, hole_diameter/2.0, t_sandwich/2.0 + 1*mm, 0*deg, 360*deg);
+    G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer, floor_hole);
+    G4LogicalVolume* floor_log = new G4LogicalVolume(floor_mother_solid, mat_Al, name + "_Floor_Log");
+
+    // Core interno del pavimento
+    G4Box* c_floor_out = new G4Box("CF_Out", floor_X/2.0, floor_Y/2.0, t_core/2.0);
+    G4Tubs* c_floor_hol = new G4Tubs("CF_Hol", 0.0, hole_diameter/2.0, t_core/2.0 + 1*mm, 0*deg, 360*deg);
+    G4SubtractionSolid* core_floor_solid = new G4SubtractionSolid("CF_Solid", c_floor_out, c_floor_hol);
+    G4LogicalVolume* core_floor_log = new G4LogicalVolume(core_floor_solid, mat_Honeycomb, name + "_FloorCore_Log");
+
+    if(region) { floor_log->SetRegion(region); core_floor_log->SetRegion(region); }
+    new G4PVPlacement(0, G4ThreeVector(0, 0, 0), core_floor_log, name + "_FloorCore_Phys", floor_log, false, 0, true);
+    new G4PVPlacement(0, G4ThreeVector(local_floor_X, 0, local_floor_Z), floor_log, name + "_Floor_Phys", stage_mother_log, false, 0, true);
+
+    // ====================================================================
+    // 3. LA PARETE VERTICALE (Ancorata al lato lungo Y e dritta)
+    // ====================================================================
+    // Per connettersi al lato lungo (Y), le dimensioni del trapezoid G4Trd cambiano lungo l'asse Y (dy1, dy2)
+    // Nativamente -Z è il fondo (bottom_Y) e +Z è la cima (top_Y). Questo corregge il "sottosopra".
+    G4Trd* wall_out_solid = new G4Trd(name + "_W_Solid", 
+                                      t_sandwich/2.0, t_sandwich/2.0, // Spessore costante lungo X
+                                      bottom_Y/2.0, top_Y/2.0,         // Larghezze cangianti lungo Y
+                                      wall_H/2.0);                     // Lunghezza pendenza
+    G4LogicalVolume* wall_out_log = new G4LogicalVolume(wall_out_solid, mat_Al, name + "_WallOuter_Log");
+
+    G4Trd* wall_core_solid = new G4Trd(name + "_WC_Solid", 
+                                       t_core/2.0, t_core/2.0, 
+                                       bottom_Y/2.0, top_Y/2.0, 
+                                       wall_H/2.0);
     G4LogicalVolume* wall_core_log = new G4LogicalVolume(wall_core_solid, mat_Honeycomb, name + "_WallCore_Log");
 
-    if(region) { wall_mother_log->SetRegion(region); wall_core_log->SetRegion(region); }
-    new G4PVPlacement(0, G4ThreeVector(0,0,0), wall_core_log, name + "_WallCore_Phys", wall_mother_log, false, 0, true);
+    if(region) { wall_out_log->SetRegion(region); wall_core_log->SetRegion(region); }
+    new G4PVPlacement(0, G4ThreeVector(0,0,0), wall_core_log, name + "_WallCore_Phys", wall_out_log, false, 0, true);
 
-    // Trigonometria per ancorare la parete esattamente sul bordo posteriore del pavimento (+floor_Y/2)
+    // Rotazione intorno a Y per inclinarla verso l'esterno sul lato lungo di sinistra (-X)
     G4RotationMatrix* wall_rot = new G4RotationMatrix();
-    wall_rot->rotateX(tilt_angle); // Ruota all'indietro come nella vista "Destra" del CAD
+    wall_rot->rotateY(tilt_angle); 
 
-    G4double local_wall_Y =  (floor_Y / 2.0) + (wall_slant_L / 2.0) * std::sin(tilt_angle);
-    G4double local_wall_Z =  local_floor_Z + (t_sandwich / 2.0) + (wall_slant_L / 2.0) * std::cos(tilt_angle) + 0.5*mm; // +0.5mm di tolleranza di sicurezza anti-overlap
+    // Posizionamento matematico sul bordo del lato lungo (-floor_X/2)
+    G4double connect_X = local_floor_X - (floor_X / 2.0);
+    G4double local_wall_X = connect_X - (wall_H / 2.0) * std::sin(tilt_angle);
+    G4double local_wall_Z = local_floor_Z + (t_sandwich / 2.0) + (wall_H / 2.0) * std::cos(tilt_angle);
 
-    // Posizioniamo la parete nello Stage Container
-    new G4PVPlacement(wall_rot, G4ThreeVector(0, local_wall_Y, local_wall_Z), wall_mother_log, name + "_Wall_Phys", stage_log, false, 0, true);
+    new G4PVPlacement(wall_rot, G4ThreeVector(local_wall_X, 0, local_wall_Z), wall_out_log, name + "_Wall_Phys", stage_mother_log, false, 0, true);
 
     // ====================================================================
-    // 4. POSIZIONAMENTO DELLO STADIO NEL MONDO
+    // 4. POSIZIONAMENTO GLOBALE
     // ====================================================================
-    G4double global_z_center = z_position + stage_box_Z / 2.0;
-    new G4PVPlacement(0, G4ThreeVector(0, 0, global_z_center), stage_log, name + "_Stage_Phys", mother_log, false, 0, true);
+    G4double global_z_center = z_position + stage_H / 2.0;
+    new G4PVPlacement(0, G4ThreeVector(0, 0, global_z_center), stage_mother_log, name + "_Stage_Phys", mother_log, false, 0, true);
 }
 
 
@@ -3734,36 +3734,36 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
    
-    G4double z_base_VG1 = 200.0 * mm; 
+G4double z_base_VG1 = 200.0 * mm; //200 mm è 2.5 mm sopra la cima del criostato
 G4double v_gap      = 100.0 * mm;  //
 G4double angle_tilt = 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
 
 // --- VG1 (170K) ---
 BuildVGrooveStage("VG1_170K", 
-                  1.877*m, 2.379*m,   // Dimensioni pavimento
-                  0.300*m,            // Diametro del foro circolare dell'asse ottico
-                  2.706*m,            // Lunghezza della parete inclinata
-                  1.877*m, 2.500*m,   // Larghezza parete (base e sommità)
-                  angle_tilt, 
-                  z_base_VG1, WorldLogVol, ExternalRegion);
+                  1.877*m, 2.379*m,   // floor_X (corto), floor_Y (lungo)
+                  0.600*m,            // Diametro del foro circolare
+                  2.706*m,            // wall_H (lunghezza pannello)
+                  2.379*m, 1.200*m,   // bottom_Y (lato lungo di base), top_Y (sommità stretta)
+                  z_base_VG1, 
+                  WorldLogVol, ExternalRegion);
 
 // --- VG2 (90K) ---
 BuildVGrooveStage("VG2_90K", 
-                  1.677*m, 2.179*m,   // Ridotto di 100mm per lato (mantiene il gap costante)
-                  0.280*m, 
+                  1.677*m, 2.179*m,   // Scalato di 100 mm per lato
+                  0.500*m, 
                   2.506*m,            //
-                  1.677*m, 2.300*m, 
-                  angle_tilt, 
-                  z_base_VG1 + v_gap, WorldLogVol, ExternalRegion);
+                  2.179*m, 1.100*m,   // Connesso al lato lungo Y di VG2
+                  z_base_VG1 + v_gap, 
+                  WorldLogVol, ExternalRegion);
 
 // --- VG3 (50K) ---
 BuildVGrooveStage("VG3_50K", 
                   1.477*m, 1.979*m,   //
-                  0.260*m, 
+                  0.400*m, 
                   2.306*m, 
-                  1.477*m, 2.100*m, 
-                  angle_tilt, 
-                  z_base_VG1 + 2.0*v_gap, WorldLogVol, ExternalRegion);
+                  1.979*m, 1.000*m,   // Connesso al lato lungo Y di VG3
+                  z_base_VG1 + 2.0*v_gap, 
+                  WorldLogVol, ExternalRegion);
 
 
 
