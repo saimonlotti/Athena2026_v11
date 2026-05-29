@@ -4225,7 +4225,7 @@ G4double active_angle = activePosition * (360.0 / nPositions) * deg;
 
 // Creiamo la matrice di rotazione per portare lo slot attivo sull'asse 
 G4RotationMatrix* FW_rot = new G4RotationMatrix();
-FW_rot->rotateZ(-active_angle); // Il segno MENO ruota lo slot selezionato verso la coordinata globale (0,0)
+FW_rot->rotateZ(active_angle); 
 
 G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm; 
 
