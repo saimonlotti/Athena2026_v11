@@ -443,7 +443,7 @@ void BuildVGrooveStage(std::string name,
 
     G4double t_sandwich = 20.0 * mm; // Spessore totale del pannello
     G4double t_core     = 19.4 * mm; // Spessore del core interno
-    G4double tilt_angle = -7.0 * deg; // Angolo di svasatura da CAD
+    G4double tilt_angle = 7.0 * deg; // Angolo di svasatura da CAD
 
     // ====================================================================
     // 1. COSTRUZIONE E POSIZIONAMENTO DIRETTO DEL PAVIMENTO
@@ -4079,7 +4079,6 @@ BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 125.0 * mm + 10 * mm, ET
 G4double z_base_VG1 = z_ETHF_assoluta;
 
 G4double v_gap      = - 100.0 * mm;  //
-G4double angle_tilt = - 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
 
 // --- VG1 (170K) ---
 BuildVGrooveStage("VG1_170K", 
