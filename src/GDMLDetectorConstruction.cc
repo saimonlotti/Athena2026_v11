@@ -1263,6 +1263,8 @@ G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0,
                                                 0, 
                                                 true);
 
+    (void)fpa_phys; // suppress unused-variable warning
+
 // 7. Regione
 IntermediateRegion->AddRootLogicalVolume(fpaMother_log);
 
@@ -1430,6 +1432,8 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "D
   + EMC_ADR_outerMother_z_pos
   + (fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm)
   + extMother_Z_world;
+
+        (void)z_surface; // suppress unused-variable warning
 
 // G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl; 
 // Z superficie Xifu = 334.35 mm ---> confermato che è a z=0 nel world dopo aver shiftato il cryoMother.
