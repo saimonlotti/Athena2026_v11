@@ -425,7 +425,7 @@ void BuildVGrooveStage(std::string name,
     if(!mat_Honeycomb) {
         G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // 3% di densità strutturale
         mat_Honeycomb = new G4Material("Honeycomb", honeycomb_density, 1);
-        mat_Honeycomb->AddMaterial(Al6061, 1.0);
+        mat_Honeycomb->AddMaterial(mat_Al, 1.0);
     }
 
 
