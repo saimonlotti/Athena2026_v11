@@ -4133,10 +4133,10 @@ G4int activePosition = 2; //
 // --- 2. Parametri Geometrici ---
 G4int nPositions = 5;                                     
 G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
-G4double FW_Rout         = 230.0 * mm;                     // Raggio esterno stimato della ruota
+G4double FW_Rout         = 270.0 * mm;                     // Raggio esterno stimato della ruota
 G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
 G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
-G4double FW_Center_Dist  = 135.0 * mm;                     // Distanza dei centri dei filtri dal perno
+G4double FW_Center_Dist  = 155.0 * mm;                     // Distanza dei centri dei filtri dal perno
 
 G4Tubs* FW_Envelope_solid = new G4Tubs("FW_Envelope_Solid", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
 G4LogicalVolume* FW_Envelope_log = new G4LogicalVolume(FW_Envelope_solid, G4_Galactic, "FW_Envelope_Log");
@@ -4234,7 +4234,7 @@ G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm;
 new G4PVPlacement(FW_rot, 
                   G4ThreeVector(-FW_Center_Dist, 0, filterWheel_z_rel), 
                   FW_Envelope_log, 
-                  "CMM_FilterWheel_Phys", 
+                  "FW_Envelope_Phys", 
                   WorldLogVol, 
                   false, 
                   0, 
@@ -4248,8 +4248,8 @@ ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 // ---  COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
 // ==================================================================================
 G4double PLC_Thickness = 80.0 * mm;
-G4double PLC_Floor_X   = 2.0 * m; // Ingombro X indicativo del piano di base
-G4double PLC_Floor_Y   = 2.0 * m; // Ingombro Y indicativo del piano di base
+G4double PLC_Floor_X   = 1.5 * m; // Ingombro X indicativo del piano di base
+G4double PLC_Floor_Y   = 1.5 * m; // Ingombro Y indicativo del piano di base
 G4double PLC_Hole_R    = 110.0 * mm;  // Apertura per il passaggio del fascio cono (zona CAS/MXS)
 
 G4Box* plc_floor_outer = new G4Box("PLC_Floor_Outer", PLC_Floor_X / 2.0, PLC_Floor_Y / 2.0, PLC_Thickness / 2.0);
