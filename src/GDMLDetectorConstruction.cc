@@ -4189,12 +4189,12 @@ for (G4int i = 0; i < nPositions; i++) {
         // Membrana di Poliimmide
         G4Tubs* thin_poly_solid = new G4Tubs("OBF_Thin_Poly_Solid", 0.0, FW_Aperture_R, t_poly / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* thin_poly_log = new G4LogicalVolume(thin_poly_solid, mat_Polyimide, "OBF_Thin_Poly_Log");
-        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, -t_poly / 2.0), thin_poly_log, "OBF_Thin_Poly_Phys", CMM_FilterWheel_log, false, 0, true);
+        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, -t_poly / 2.0), thin_poly_log, "OBF_Thin_Poly_Phys", FW_Envelope_log, false, 0, true);
 
         // Rivestimento in Alluminio
         G4Tubs* thin_al_solid = new G4Tubs("OBF_Thin_Al_Solid", 0.0, FW_Aperture_R, t_al / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* thin_al_log = new G4LogicalVolume(thin_al_solid, Al6061, "OBF_Thin_Al_Log");
-        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thin_al_log, "OBF_Thin_Al_Phys", CMM_FilterWheel_log, false, 0, true);
+        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thin_al_log, "OBF_Thin_Al_Phys", FW_Envelope_log, false, 0, true);
     }
     else if (i == 2) {
         // SLOT 2: OBF THICK (Filtro Spesso)
@@ -4204,12 +4204,12 @@ for (G4int i = 0; i < nPositions; i++) {
         // Membrana di Poliimmide
         G4Tubs* thick_poly_solid = new G4Tubs("OBF_Thick_Poly_Solid", 0.0, FW_Aperture_R, t_poly / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* thick_poly_log = new G4LogicalVolume(thick_poly_solid, mat_Polyimide, "OBF_Thick_Poly_Log");
-        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, -t_poly / 2.0), thick_poly_log, "OBF_Thick_Poly_Phys", CMM_FilterWheel_log, false, 0, true);
+        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, -t_poly / 2.0), thick_poly_log, "OBF_Thick_Poly_Phys", FW_Envelope_log, false, 0, true);
 
         // Rivestimento in Alluminio
         G4Tubs* thick_al_solid = new G4Tubs("OBF_Thick_Al_Solid", 0.0, FW_Aperture_R, t_al / 2.0, 0*deg, 360*deg);
         G4LogicalVolume* thick_al_log = new G4LogicalVolume(thick_al_solid, Al6061, "OBF_Thick_Al_Log");
-        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thick_al_log, "OBF_Thick_Al_Phys", CMM_FilterWheel_log, false, 0, true);
+        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thick_al_log, "OBF_Thick_Al_Phys", FW_Envelope_log, false, 0, true);
     }
     else if (i == 3) {
         // SLOT 3: THICK FILTER (Solo Berillio, senza sorgente Fe) 
