@@ -4247,8 +4247,8 @@ ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 // --- NUOVO BLOCCO: COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
 // ==================================================================================
 G4double PLC_Thickness = 80.0 * mm;
-G4double PLC_Floor_X   = 1.0 * m; // Ingombro X indicativo del piano di base
-G4double PLC_Floor_Y   = 1.0 * m; // Ingombro Y indicativo del piano di base
+G4double PLC_Floor_X   = 2.0 * m; // Ingombro X indicativo del piano di base
+G4double PLC_Floor_Y   = 2.0 * m; // Ingombro Y indicativo del piano di base
 G4double PLC_Hole_R    = 110.0 * mm;  // Apertura per il passaggio del fascio cono (zona CAS/MXS)
 
 G4Box* plc_floor_outer = new G4Box("PLC_Floor_Outer", PLC_Floor_X / 2.0, PLC_Floor_Y / 2.0, PLC_Thickness / 2.0);
