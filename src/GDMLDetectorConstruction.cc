@@ -631,6 +631,59 @@ void BuildVGrooveStage(std::string name,
 
 G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 {
+    // Basic NIST materials and elements needed throughout Construct()
+    G4NistManager* nist = G4NistManager::Instance();
+    G4Material* H   = nist->FindOrBuildMaterial("G4_H");
+    G4Material* O   = nist->FindOrBuildMaterial("G4_O");
+    G4Material* Si  = nist->FindOrBuildMaterial("G4_Si");
+    G4Material* Cu  = nist->FindOrBuildMaterial("G4_Cu");
+    G4Material* Bi  = nist->FindOrBuildMaterial("G4_Bi");
+    G4Material* Al  = nist->FindOrBuildMaterial("G4_Al");
+    G4Material* Ni  = nist->FindOrBuildMaterial("G4_Ni");
+    G4Material* Au  = nist->FindOrBuildMaterial("G4_Au");
+    G4Material* N   = nist->FindOrBuildMaterial("G4_N");
+    G4Material* Fe  = nist->FindOrBuildMaterial("G4_Fe");
+    G4Material* C   = nist->FindOrBuildMaterial("G4_C");
+    G4Material* Mn  = nist->FindOrBuildMaterial("G4_Mn");
+    G4Material* P   = nist->FindOrBuildMaterial("G4_P");
+    G4Material* S   = nist->FindOrBuildMaterial("G4_S");
+    G4Material* Cr  = nist->FindOrBuildMaterial("G4_Cr");
+    G4Material* air = nist->FindOrBuildMaterial("G4_AIR");
+    G4Material* Mo  = nist->FindOrBuildMaterial("G4_Mo");
+    G4Material* Nb  = nist->FindOrBuildMaterial("G4_Nb");
+    G4Material* Ti  = nist->FindOrBuildMaterial("G4_Ti");
+    G4Material* BC  = nist->FindOrBuildMaterial("G4_BORON_CARBIDE");
+    G4Material* Mg  = nist->FindOrBuildMaterial("G4_Mg");
+    G4Material* Zn  = nist->FindOrBuildMaterial("G4_Zn");
+    G4Material* W   = nist->FindOrBuildMaterial("G4_W");
+    G4Material* Pa  = nist->FindOrBuildMaterial("G4_Pa");
+    G4Material* Be  = nist->FindOrBuildMaterial("G4_Be");
+    G4Material* G4_Galactic  = nist->FindOrBuildMaterial("G4_Galactic");
+
+    G4Element* elH  = nist->FindOrBuildElement("H");
+    G4Element* elC  = nist->FindOrBuildElement("C");
+    G4Element* elN  = nist->FindOrBuildElement("N");
+    G4Element* elO  = nist->FindOrBuildElement("O");
+    G4Element* elMg = nist->FindOrBuildElement("Mg");
+    G4Element* elAl = nist->FindOrBuildElement("Al");
+    G4Element* elSi = nist->FindOrBuildElement("Si");
+    G4Element* elP  = nist->FindOrBuildElement("P");
+    G4Element* elS  = nist->FindOrBuildElement("S");
+    G4Element* elCl = nist->FindOrBuildElement("Cl");
+    G4Element* elCr = nist->FindOrBuildElement("Cr");
+    G4Element* elMn = nist->FindOrBuildElement("Mn");
+    G4Element* elFe = nist->FindOrBuildElement("Fe");
+    G4Element* elNi = nist->FindOrBuildElement("Ni");
+    G4Element* elCu = nist->FindOrBuildElement("Cu");
+    G4Element* elZn = nist->FindOrBuildElement("Zn");
+    G4Element* elMo = nist->FindOrBuildElement("Mo");
+
+    // silence unused warnings where appropriate
+    (void)H;(void)O;(void)Si;(void)Cu;(void)Bi;(void)Al;(void)Ni;(void)Au;
+    (void)N;(void)Fe;(void)C;(void)Mn;(void)P;(void)S;(void)Cr;(void)air;(void)Mo;
+    (void)Nb;(void)Ti;(void)BC;(void)Mg;(void)Zn;(void)W;(void)Pa;(void)Be;(void)G4_Galactic;
+    (void)elH;(void)elC;(void)elN;(void)elO;(void)elMg;(void)elAl;(void)elSi;(void)elP;(void)elS;
+    (void)elCl;(void)elCr;(void)elMn;(void)elFe;(void)elNi;(void)elCu;(void)elZn;(void)elMo;
   // Build materials in helper to reduce Construct() size
   BuildMaterials();
 
