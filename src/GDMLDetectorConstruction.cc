@@ -454,6 +454,7 @@ G4LogicalVolume* CreateSandwichPanel(G4String name,
 void BuildVGrooveStage(std::string name,
                        G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
                        G4double hole_diameter,                 // Diametro del foro CIRCOLARE
+                       G4double hole_offsetX,                        // Spostamento del foro lungo X (negativo se verso -X)
                        G4double wall_H,                        // Lunghezza della parete lungo la sua pendenza
                        G4double bottom_Y,                      // Base inferiore della parete (lato lungo Y)
                        G4double top_Y,                         // Base superiore della parete (lato lungo Y)
@@ -480,11 +481,9 @@ void BuildVGrooveStage(std::string name,
     // 1. COSTRUZIONE E POSIZIONAMENTO DIRETTO DEL PAVIMENTO
     // ====================================================================
 
-    G4double hole_offsetX = -150.0 * mm; 
-    G4double hole_offsetY = 0.0 * mm; 
 
     // Creiamo il vettore di traslazione 
-    G4ThreeVector hole_translation(hole_offsetX, hole_offsetY, 0.0);
+    G4ThreeVector hole_translation(hole_offsetX, 0.0, 0.0);
 
     G4Box* floor_outer = new G4Box("FloorOuter", floor_X/2.0, floor_Y/2.0, t_sandwich/2.0);
     G4Tubs* floor_hole  = new G4Tubs("FloorHole", 0.0, hole_diameter/2.0, t_sandwich/2.0 + 1*mm, 0*deg, 360*deg); // Foro cilindrico
@@ -3780,6 +3779,7 @@ G4double angle_tilt = - 7.0 * deg;   // Angolo ricavato dal CAD per lo svasament
 BuildVGrooveStage("VG1_170K", 
                   1.877*m, 2.379*m,   // floor_X (corto), floor_Y (lungo)
                   0.600*m,            // Diametro del foro circolare
+                  0.0 * mm,           // Spostamento del foro lungo X
                   2.706*m,            // wall_H (lunghezza pannello)
                   2.379*m, 1.200*m,   // bottom_Y (lato lungo di base), top_Y (sommità stretta)
                   z_base_VG1, 
@@ -3789,6 +3789,7 @@ BuildVGrooveStage("VG1_170K",
 BuildVGrooveStage("VG2_90K", 
                   1.677*m, 2.179*m,   // Scalato di 100 mm per lato
                   0.500*m, 
+                    0.0 * mm,           // Spostamento del foro lungo X
                   2.506*m,            //
                   2.179*m, 1.100*m,   // Connesso al lato lungo Y di VG2
                   z_base_VG1 + v_gap, 
@@ -3798,6 +3799,7 @@ BuildVGrooveStage("VG2_90K",
 BuildVGrooveStage("VG3_50K", 
                   1.477*m, 1.979*m,   //
                   0.400*m, 
+                  0.0 * mm,           // Spostamento del foro lungo X
                   2.306*m, 
                   1.979*m, 1.000*m,   // Connesso al lato lungo Y di VG3
                   z_base_VG1 + 2.0*v_gap, 
