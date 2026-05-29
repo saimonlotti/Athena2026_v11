@@ -3721,7 +3721,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
                       1.877*m, 2.379*m,   // Base inferiore della piramide
                       1.000*m, 1.200*m,   // Base superiore della piramide
                       z_base_VG1, 
-                      World_log, OuterRegion);
+                      WorldLogVol, ExternalRegion);
 
     // --- VG2 (90K) ---
     // Scalato di un gap di 100 mm rispetto a VG1
@@ -3733,7 +3733,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
                       1.677*m, 2.179*m, 
                       0.900*m, 1.100*m, 
                       z_base_VG2, 
-                      World_log, OuterRegion);
+                      WorldLogVol, ExternalRegion);
 
     // --- VG3 (50K) ---
     // Scalato di altri 100 mm rispetto a VG2
@@ -3745,7 +3745,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
                       1.477*m, 1.979*m, 
                       0.800*m, 1.000*m, 
                       z_base_VG3, 
-                      World_log, OuterRegion);
+                      WorldLogVol, ExternalRegion);
 
 
 
