@@ -4119,6 +4119,9 @@ BuildVGrooveStage("VG3_50K",
 // -------------------- X-IFU Filter Wheel (NewAthena E. Bozzo) ------------------
 // ----------------------------------------------------------------------------------
 
+G4Tubs* FW_Envelope_solid = new G4Tubs("FW_Envelope_Solid", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
+G4LogicalVolume* FW_Envelope_log = new G4LogicalVolume(FW_Envelope_solid, mat_Galactic, "FW_Envelope_Log");
+
 // --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
 // Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
 // 0 = Open
@@ -4126,7 +4129,7 @@ BuildVGrooveStage("VG3_50K",
 // 2 = OBF Thick 
 // 3 = Thick Filter (Berillio) 
 // 4 = Closed (Pannello pieno) 
-G4int activePosition = 1; // 
+G4int activePosition = 2; // 
 
 // --- 2. Parametri Geometrici ---
 G4int nPositions = 5;                                     
@@ -4158,13 +4161,12 @@ for (G4int i = 0; i < nPositions; i++) {
 
 // --- 5. Volume Logico della Filter Wheel (Monoblocco Al6061) ---
 G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final, Al6061, "CMM_FilterWheel_Log");
+new G4PVPlacement(0, G4ThreeVector(0, 0, 0), CMM_FilterWheel_log, "CMM_FilterWheel_Phys", FW_Envelope_log, false, 0, true);
 
 // ==================================================================================
 // --------------- POPOLAMENTO DEI FILTRI COME VOLUMI FIGLI --------------------
 // ==================================================================================
 G4Material* mat_Polyimide = nist->FindOrBuildMaterial("G4_KAPTON"); // Poliimmide per OBF 
-G4Material* mat_Al        = nist->FindOrBuildMaterial("G4_Al");     // Rivestimento in Alluminio 
-G4Material* mat_Be        = nist->FindOrBuildMaterial("G4_Be");     // Berillio per Thick Filter 
 
 for (G4int i = 0; i < nPositions; i++) {
     if (i == 4) continue;
@@ -4189,7 +4191,7 @@ for (G4int i = 0; i < nPositions; i++) {
 
         // Rivestimento in Alluminio
         G4Tubs* thin_al_solid = new G4Tubs("OBF_Thin_Al_Solid", 0.0, FW_Aperture_R, t_al / 2.0, 0*deg, 360*deg);
-        G4LogicalVolume* thin_al_log = new G4LogicalVolume(thin_al_solid, mat_Al, "OBF_Thin_Al_Log");
+        G4LogicalVolume* thin_al_log = new G4LogicalVolume(thin_al_solid, Al6061, "OBF_Thin_Al_Log");
         new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thin_al_log, "OBF_Thin_Al_Phys", CMM_FilterWheel_log, false, 0, true);
     }
     else if (i == 2) {
@@ -4204,7 +4206,7 @@ for (G4int i = 0; i < nPositions; i++) {
 
         // Rivestimento in Alluminio
         G4Tubs* thick_al_solid = new G4Tubs("OBF_Thick_Al_Solid", 0.0, FW_Aperture_R, t_al / 2.0, 0*deg, 360*deg);
-        G4LogicalVolume* thick_al_log = new G4LogicalVolume(thick_al_solid, mat_Al, "OBF_Thick_Al_Log");
+        G4LogicalVolume* thick_al_log = new G4LogicalVolume(thick_al_solid, Al6061, "OBF_Thick_Al_Log");
         new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thick_al_log, "OBF_Thick_Al_Phys", CMM_FilterWheel_log, false, 0, true);
     }
     else if (i == 3) {
@@ -4212,7 +4214,7 @@ for (G4int i = 0; i < nPositions; i++) {
         G4double t_be = 100.0 * um; 
         
         G4Tubs* be_solid = new G4Tubs("Thick_Be_Solid", 0.0, FW_Aperture_R, t_be / 2.0, 0*deg, 360*deg);
-        G4LogicalVolume* be_log = new G4LogicalVolume(be_solid, mat_Be, "Thick_Be_Log");
+        G4LogicalVolume* be_log = new G4LogicalVolume(be_solid, Be, "Thick_Be_Log");
         
         new G4PVPlacement(0, filter_pos, be_log, "Thick_Be_Phys", CMM_FilterWheel_log, false, 0, true);
     }
@@ -4220,31 +4222,28 @@ for (G4int i = 0; i < nPositions; i++) {
 
 // --- 6. Rotazione e Posizionamento della Filter Wheel ---
 
-// Calcoliamo l'angolo associato alla posizione selezionata
 G4double active_angle = activePosition * (360.0 / nPositions) * deg;
-
-// Creiamo la matrice di rotazione per portare lo slot attivo sull'asse 
 G4RotationMatrix* FW_rot = new G4RotationMatrix();
-FW_rot->rotateZ(active_angle); 
+FW_rot->rotateZ(active_angle); // Orientamento orario corretto
 
 G4double filterWheel_z_rel = z_base_VG1 + 20.0/2.0 * mm + FW_H / 2.0 + 300 * mm; 
 
-// Posizionamento della ruota nel World
+// Posizioniamo l'intero blocco (Ruota + Filtri interni) nel World
 new G4PVPlacement(FW_rot, 
                   G4ThreeVector(-FW_Center_Dist, 0, filterWheel_z_rel), 
-                  CMM_FilterWheel_log, 
+                  FW_Envelope_log, 
                   "CMM_FilterWheel_Phys", 
                   WorldLogVol, 
                   false, 
                   0, 
-                  true); // Overlap check nel mondo attivo
+                  true);
 
 // --- 7. Assegnazione alla Regione di Competenza ---
 ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 
 
 // ==================================================================================
-// --- NUOVO BLOCCO: COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
+// ---  COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
 // ==================================================================================
 G4double PLC_Thickness = 80.0 * mm;
 G4double PLC_Floor_X   = 2.0 * m; // Ingombro X indicativo del piano di base
