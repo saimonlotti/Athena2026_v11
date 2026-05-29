@@ -497,7 +497,7 @@ void BuildVGrooveStage(std::string name,
     wall_rot->rotateX(180.0 * deg);
 
     // Calcolo della posizione globale (ora specchiata verso il basso rispetto a z_position)
-    G4double global_wall_X = - (floor_X / 2.0) - (wall_H / 2.0) * std::sin(tilt_angle);
+    G4double global_wall_X = - (floor_X / 2.0) + (wall_H / 2.0) * std::sin(tilt_angle);
     G4double global_wall_Z = z_position - (t_sandwich / 2.0) - (wall_H / 2.0) * std::cos(tilt_angle) - 5 * mm; // <--- MODIFICATO: Segni invertiti per andare in -Z
 
     // Posizionamento della parete direttamente nel volume Mondiale (World)
