@@ -124,54 +124,11 @@ void PrintLogicalVolumesAndRegions() {
     }
 
     outFile.close();
-}// --- Colorazione Automatica basata sul Materiale ---
+}
 
-/*void ColorizeByMaterial() {
-    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
-    
-    for (auto const& lv : *lvStore) {
-        G4Material* mat = lv->GetMaterial();
-        G4String matName = mat->GetName();
-        G4VisAttributes* visAtt = new G4VisAttributes();
+// --- Colorazione Automatica basata sul Materiale ---
 
-        // Logica di assegnazione colori
-        if (matName == "G4_Au" || matName == "Au") {
-            visAtt->SetColour(G4Colour(1.0, 0.9, 0.0)); // Giallo Oro
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Bi" || matName == "Bi") {
-            visAtt->SetColour(G4Colour(0.5, 0.0, 0.5)); // Viola
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Si" || matName == "Si") {
-            visAtt->SetColour(G4Colour(0.4, 0.4, 0.4, 0.6)); // Grigio Bluastro trasparente
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "SiliconNitride" || matName == "Si3N4") {
-            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0)); // Cyan
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "Al6061" || matName == "G4_Al") {
-            visAtt->SetColour(G4Colour(0.5, 0.5, 0.5)); // Alluminio
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Galactic" || matName == "G4_AIR" && matName != "tmp") {
-            visAtt->SetVisibility(false); // Nascondi i volumi di vuoto/aria
-        }
-        else if (matName == "tmp") {
-            visAtt->SetColour(G4Colour(0.1, 0.1, 0.1)); // materiali da definire in grigio scuro
-            visAtt->SetForceSolid(true);}
-        else {
-            // Colore di default per materiali non specificati
-            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.2)); 
-            visAtt->SetVisibility(true);
-        }
-
-        lv->SetVisAttributes(visAtt);
-    }
-}//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-*/
-
+/*
 void ColorizeByMaterial() {
     G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
     
@@ -239,6 +196,98 @@ void ColorizeByMaterial() {
         lv->SetVisAttributes(visAtt);
     }
 }
+*/
+
+void ColorizeByMaterial() {
+    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
+    G4NistManager* nist = G4NistManager::Instance();
+    
+    for (auto const& lv : *lvStore) {
+        G4Material* mat = lv->GetMaterial();
+        if (!mat) continue; // Controllo di sicurezza
+
+        G4String matName = mat->GetName();
+        G4double currentDensity = mat->GetDensity();
+        G4VisAttributes* visAtt = new G4VisAttributes();
+
+        // Variabili di colore e visibilità di default
+        G4Colour finalColor(1.0, 1.0, 1.0, 0.1); // Default bianco trasparente
+        G4bool isVisible = true;
+        G4bool forceSolid = true;
+
+        // --- Metalli Nobili e Schermi ---
+        if (matName == "G4_Au" || matName == "Au") {
+            G4double refDensity = nist->FindOrBuildMaterial("G4_Au")->GetDensity();
+            G4double densityRatio = currentDensity / refDensity;
+            G4double alpha = 0.8 * densityRatio;
+            finalColor = G4Colour(1.0, 0.9, 0.0, std::clamp(alpha, 0.05, 1.0));
+        }
+        else if (matName == "G4_Nb" || matName == "Nb") {
+            G4double refDensity = nist->FindOrBuildMaterial("G4_Nb")->GetDensity();
+            G4double densityRatio = currentDensity / refDensity;
+            G4double alpha = 0.6 * densityRatio;
+            finalColor = G4Colour(0.4, 0.7, 1.0, std::clamp(alpha, 0.05, 1.0));
+        }
+        else if (matName == "Cryophy") {
+            finalColor = G4Colour(0.3, 0.3, 0.3, 0.8);
+        }
+        
+        // --- Rame e varianti ---
+        else if (matName.contains("Cu") || matName.contains("Copper")) {
+            G4double refDensity = nist->FindOrBuildMaterial("G4_Cu")->GetDensity();
+            G4double densityRatio = currentDensity / refDensity;
+            G4double alpha = 0.7 * densityRatio;
+            finalColor = G4Colour(0.8, 0.4, 0.1, std::clamp(alpha, 0.05, 1.0));
+        }
+
+        // --- Alluminio e varianti (Incluso il tuo Honeycomb) ---
+        else if (matName.contains("Al") || matName.contains("Honeycomb") || matName == "Honeycomb") {
+            G4double refDensity = nist->FindOrBuildMaterial("G4_Al")->GetDensity();
+            G4double densityRatio = currentDensity / refDensity;
+            
+            // Applica il rapporto all'opacità base dell'alluminio (0.5)
+            G4double alpha = 0.5 * densityRatio;
+            
+            // Limitiamo l'alpha minimo a 0.05 per far sì che l'honeycomb (3% di densità) 
+            // rimanga debolmente visibile a schermo anziché sparire del tutto
+            finalColor = G4Colour(0.6, 0.6, 0.6, std::clamp(alpha, 0.05, 1.0));
+        }
+
+        // --- Materiali Plastici e Compositi ---
+        else if (matName == "PEEK" || matName.contains("Polyimide") || matName == "Polyimide") {
+            // Usiamo la densità intrinseca rispetto a un valore tipico delle plastiche (~1.3 g/cm3)
+            G4double alpha = 1.0 * (currentDensity / (1.3 * g/cm3));
+            finalColor = G4Colour(0.9, 0.9, 0.8, std::clamp(alpha, 0.1, 1.0));
+        }
+        else if (matName == "ElectronicMix_Material" || matName == "DEA1_Material") {
+            finalColor = G4Colour(0.2, 0.6, 0.2, 0.6);
+        }
+
+        // --- Semiconduttori e Membrane ---
+        else if (matName == "G4_Si" || matName == "Si") {
+            G4double refDensity = nist->FindOrBuildMaterial("G4_Si")->GetDensity();
+            G4double densityRatio = currentDensity / refDensity;
+            G4double alpha = 0.4 * densityRatio;
+            finalColor = G4Colour(0.0, 0.4, 0.8, std::clamp(alpha, 0.05, 1.0));
+        }
+        else if (matName == "SiliconNitride" || matName == "Si3N4") {
+            finalColor = G4Colour(0.0, 1.0, 1.0, 0.6);
+        }
+
+        // --- Volumi di supporto e Vuoto ---
+        else if (matName == "G4_Galactic" || matName == "G4_AIR") {
+            isVisible = false;
+        }
+
+        // Applicazione degli attributi calcolati
+        visAtt->SetColour(finalColor);
+        visAtt->SetVisibility(isVisible);
+        visAtt->SetForceSolid(forceSolid);
+        
+        lv->SetVisAttributes(visAtt);
+    }
+}
+
 
 void BuildThermalFilter(std::string name,
                         G4double z_relative,     // coordinata Z relativa al centro del suo volume madre
@@ -432,7 +481,7 @@ void BuildVGrooveStage(std::string name,
 
     G4double t_sandwich = 20.0 * mm; // Spessore totale del pannello
     G4double t_core     = 19.4 * mm; // Spessore del core interno
-    G4double tilt_angle = 7.0 * deg; // Angolo di svasatura da CAD
+    G4double tilt_angle = -7.0 * deg; // Angolo di svasatura da CAD
 
     // ====================================================================
     // 1. COSTRUZIONE E POSIZIONAMENTO DIRETTO DEL PAVIMENTO
