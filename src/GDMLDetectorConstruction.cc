@@ -3734,7 +3734,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
    
-    G4double z_base_VG1 = 2000.0 * mm; 
+    G4double z_base_VG1 = 200.0 * mm; 
 G4double v_gap      = 100.0 * mm;  //
 G4double angle_tilt = 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
 
