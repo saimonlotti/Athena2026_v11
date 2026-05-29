@@ -617,7 +617,7 @@ void BuildVGrooveStage(std::string name,
     wall_rot->rotateX(180.0 * deg);
 
     // Calcolo della posizione globale (ora specchiata verso il basso rispetto a z_position)
-    G4double global_wall_X = - (floor_X / 2.0) + (wall_H / 2.0) * std::sin(tilt_angle);
+    G4double global_wall_X = - (floor_X / 2.0) - abs((wall_H / 2.0) * std::sin(tilt_angle));
     G4double global_wall_Z = z_position - (t_sandwich / 2.0) - (wall_H / 2.0) * std::cos(tilt_angle) - 5 * mm; // <--- MODIFICATO: Segni invertiti per andare in -Z
 
     // Posizionamento della parete direttamente nel volume Mondiale (World)
@@ -4199,7 +4199,7 @@ BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 125.0 * mm + 10 * mm, ET
 G4double z_base_VG1 = z_ETHF_assoluta;
 
 G4double v_gap      = - 100.0 * mm;  //
-G4double angle_tilt = 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
+G4double angle_tilt = - 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
 
 // --- VG1 (170K) ---
 BuildVGrooveStage("VG1_170K", 
