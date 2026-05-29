@@ -4097,7 +4097,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
 //(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
 G4double z_ETHF_assoluta = 630.0 * mm; //dovrebbe essere ad altezza della vg1
 G4double ETHF_frame_H = 2.0 * mm;
-BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 250.0 * mm + 2 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
+BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 125.0 * mm + 2 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
 
 
 
