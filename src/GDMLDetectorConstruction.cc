@@ -1173,18 +1173,18 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
 G4double cryoMother_R_narrow = filter2_Rout + 10.0 * mm; 
 
 // --- 2. Definizione dei Piani Z e dei Raggi per il G4Polycone ---
-const G4int numZPlanes = 4;
+const G4int numZPlanesCM = 4;
 
-G4double zPlanes[numZPlanes] = {
+G4double zPlanes[numZPlanesCM] = {
     -cryoMother_H / 2.0,                             // 0: Base inferiore del cilindro grande
      cryoMother_H / 2.0 - filter2_H - filter1_H,                // 1: Fine del cilindro grande (inizio restringimento)
      cryoMother_H / 2.0 - filter2_H - filter1_H + 1.0 * mm,     // 2: Fine del biseau/rampa di transizione obliqua
      cryoMother_H / 2.0                              // 3: Estremità superiore (cima del collo stretto)
 };
 
-G4double rInner[numZPlanes] = { 0.0, 0.0, 0.0, 0.0 }; // Solido pieno internamente
+G4double rInner[numZPlanesCM] = { 0.0, 0.0, 0.0, 0.0 }; // Solido pieno internamente
 
-G4double rOuter[numZPlanes] = {
+G4double rOuter[numZPlanesCM] = {
     cryoMother_R,         // 0: Raggio massimo originale
     cryoMother_R,         // 1: Mantiene il raggio massimo fino alla transizione
     cryoMother_R_narrow,  // 2: Raggio ridotto dopo la rampa obliqua
@@ -1194,7 +1194,7 @@ G4double rOuter[numZPlanes] = {
 // --- 3. Creazione del Solido e del Logico ---
 G4Polycone* cryoMother_solid = new G4Polycone("CryoMother_Solid",
                                              0.0 * deg, 360.0 * deg,
-                                             numZPlanes,
+                                             numZPlanesCM,
                                              zPlanes,
                                              rInner,
                                              rOuter);
@@ -1207,9 +1207,6 @@ G4LogicalVolume* cryoMother_log = new G4LogicalVolume(cryoMother_solid,
 ExternalRegion->AddRootLogicalVolume(cryoMother_log);
 
 // --- 5. Posizionamento Z nel World ---
-// Il calcolo di cryoMother_z_pos che usi rimane perfettamente valido ed invariato
-G4double z_xifu_rel = 334.35 * mm;
-G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel + 139.357 * mm - 0.00205982 * mm;
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
                   cryoMother_log, "CryoMother_Phys",
