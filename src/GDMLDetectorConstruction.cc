@@ -2884,7 +2884,7 @@ G4Tubs* T0SupportRing_solid = new G4Tubs("T0SupportRing_Solid",
                                       T0SupportRing_Rin, T0SupportRing_Rout,
                                       T0SupportRing_H / 2.0,
                                       0.0 * deg, 360.0 * deg);
-G4LogicalVolume* T0SupportRing_log = new G4LogicalVolume(T0SupportRing_solid, Au_mat, "T0SupportRing_Log");
+G4LogicalVolume* T0SupportRing_log = new G4LogicalVolume(T0SupportRing_solid, Au, "T0SupportRing_Log");
 
 // Solido interno di RAME (Figlio) rimpicciolito di t_Au su tutte le facce
 G4Tubs* T0SupportRing_Cu_solid = new G4Tubs("T0SupportRing_Cu_Solid",
@@ -2928,7 +2928,7 @@ Cu_SupportArm->AddElement(elCu, 100*perCent);
 // Madre (Oro)
 G4Tubs* T0SupportTube_solid = new G4Tubs("T0SupportTube_Solid", supTube_Rin, supTube_Rout, 
                                       supTube_H/2.0, 0*deg, 360*deg);
-G4LogicalVolume* T0SupportTube_log = new G4LogicalVolume(T0SupportTube_solid, Au_mat, "T0SupportTube_Log");
+G4LogicalVolume* T0SupportTube_log = new G4LogicalVolume(T0SupportTube_solid, Au, "T0SupportTube_Log");
 
 // Figlio (Rame)
 G4Tubs* T0SupportTube_Cu_solid = new G4Tubs("T0SupportTube_Cu_Solid", supTube_Rin + t_Au, supTube_Rout - t_Au, 
@@ -2943,7 +2943,7 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, supTube_z_center - 35 * mm), T0SupportT
 // --- 3. Radial Arms (Fins) ---
 // Madre (Oro)
 G4Box* T0SupportArm_solid = new G4Box("T0SupportArm_Solid", arm_L/2.0, arm_W/2.0, arm_T/2.0);
-G4LogicalVolume* T0SupportArm_log = new G4LogicalVolume(T0SupportArm_solid, Au_mat, "T0SupportArm_Log");
+G4LogicalVolume* T0SupportArm_log = new G4LogicalVolume(T0SupportArm_solid, Au, "T0SupportArm_Log");
 
 // Figlio (Rame)
 G4Box* T0SupportArm_Cu_solid = new G4Box("T0SupportArm_Cu_Solid", (arm_L - 2.0*t_Au)/2.0, (arm_W - 2.0*t_Au)/2.0, (arm_T - 2.0*t_Au)/2.0);
@@ -2997,7 +2997,7 @@ Cu_BaseBlock->AddElement(elCu, 100*perCent);
 // --- 1. Blocco di Base (G4Box) ---
 // Madre (Oro)
 G4Box* T0ColdFingerBase_solid = new G4Box("T0ColdFingerBase_Solid", T0ColdFingerBase_X/2.0, T0ColdFingerBase_Y/2.0, T0ColdFingerBase_Z/2.0);
-G4LogicalVolume* T0ColdFingerBase_log = new G4LogicalVolume(T0ColdFingerBase_solid, Au_mat, "T0ColdFingerBase_Log");
+G4LogicalVolume* T0ColdFingerBase_log = new G4LogicalVolume(T0ColdFingerBase_solid, Au, "T0ColdFingerBase_Log");
 
 // Figlio (Rame)
 G4Box* T0ColdFingerBase_Cu_solid = new G4Box("T0ColdFingerBase_Cu_Solid", (T0ColdFingerBase_X - 2.0*t_Au)/2.0, (T0ColdFingerBase_Y - 2.0*t_Au)/2.0, (T0ColdFingerBase_Z - 2.0*t_Au)/2.0);
@@ -3015,7 +3015,7 @@ G4double rOutT0ColdFingerTube[nZ_T0ColdFingerTube] = {T0ColdFingerTube_Rout_bot,
 
 // Madre (Oro)
 G4Polycone* T0ColdFingerTube_solid = new G4Polycone("T0ColdFingerTube_Solid", 0*deg, 360*deg, nZ_T0ColdFingerTube, zT0ColdFingerTube, rInT0ColdFingerTube, rOutT0ColdFingerTube);
-G4LogicalVolume* T0ColdFingerTube_log = new G4LogicalVolume(T0ColdFingerTube_solid, Au_mat, "T0ColdFingerTube_Log");
+G4LogicalVolume* T0ColdFingerTube_log = new G4LogicalVolume(T0ColdFingerTube_solid, Au, "T0ColdFingerTube_Log");
 
 // Figlio (Rame) - Scaliamo i vettori per l'interno del Polycone
 G4double zT0ColdFingerTube_Cu[nZ_T0ColdFingerTube] = {-T0ColdFingerTube_H/2.0 + t_Au, T0ColdFingerTube_H/2.0 - t_Au};
@@ -3037,7 +3037,7 @@ G4double rOutT0ColdFingerFunnel[nZ_T0ColdFingerFunnel] = {T0ColdFingerFunnel_Rou
 
 // Madre (Oro)
 G4Polycone* T0ColdFingerFunnel_solid = new G4Polycone("T0ColdFingerFunnel_Solid", 0*deg, 360*deg, nZ_T0ColdFingerFunnel, zT0ColdFingerFunnel, rInT0ColdFingerFunnel, rOutT0ColdFingerFunnel);
-G4LogicalVolume* T0ColdFingerFunnel_log = new G4LogicalVolume(T0ColdFingerFunnel_solid, Au_mat, "T0ColdFingerFunnel_Log");
+G4LogicalVolume* T0ColdFingerFunnel_log = new G4LogicalVolume(T0ColdFingerFunnel_solid, Au, "T0ColdFingerFunnel_Log");
 
 // Figlio (Rame) - Scaliamo i vettori per l'interno del Polycone
 G4double zT0ColdFingerFunnel_Cu[nZ_T0ColdFingerFunnel] = {-T0ColdFingerFunnel_H/2.0 + t_Au, T0ColdFingerFunnel_H/2.0 - t_Au};
