@@ -1152,7 +1152,7 @@ if(!mat_Honeycomb) {
 // ----------------------------------------------------------------------------------
 
 // --- 2. Definizione del Solido e Logico ---
-G4Tubs* cryoMother_solid = new G4Tubs("CryoMother_Solid",
+/*G4Tubs* cryoMother_solid = new G4Tubs("CryoMother_Solid",
                                       0.0 * mm, cryoMother_R,
                                       cryoMother_H / 2.0,
                                       0.0 * deg, 360.0 * deg);
@@ -1168,6 +1168,53 @@ ExternalRegion->AddRootLogicalVolume(cryoMother_log);
 new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
                   cryoMother_log, "CryoMother_Phys",
                   WorldLogVol, false, 0, true);
+*/
+
+G4double cryoMother_R_narrow = filter2_Rout + 10.0 * mm; 
+
+// --- 2. Definizione dei Piani Z e dei Raggi per il G4Polycone ---
+const G4int numZPlanes = 4;
+
+G4double zPlanes[numZPlanes] = {
+    -cryoMother_H / 2.0,                             // 0: Base inferiore del cilindro grande
+     cryoMother_H / 2.0 - filter2_H - filter1_H,                // 1: Fine del cilindro grande (inizio restringimento)
+     cryoMother_H / 2.0 - filter2_H - filter1_H + 1.0 * mm,     // 2: Fine del biseau/rampa di transizione obliqua
+     cryoMother_H / 2.0                              // 3: Estremità superiore (cima del collo stretto)
+};
+
+G4double rInner[numZPlanes] = { 0.0, 0.0, 0.0, 0.0 }; // Solido pieno internamente
+
+G4double rOuter[numZPlanes] = {
+    cryoMother_R,         // 0: Raggio massimo originale
+    cryoMother_R,         // 1: Mantiene il raggio massimo fino alla transizione
+    cryoMother_R_narrow,  // 2: Raggio ridotto dopo la rampa obliqua
+    cryoMother_R_narrow   // 3: Mantiene il raggio ridotto fino alla fine
+};
+
+// --- 3. Creazione del Solido e del Logico ---
+G4Polycone* cryoMother_solid = new G4Polycone("CryoMother_Solid",
+                                             0.0 * deg, 360.0 * deg,
+                                             numZPlanes,
+                                             zPlanes,
+                                             rInner,
+                                             rOuter);
+
+G4LogicalVolume* cryoMother_log = new G4LogicalVolume(cryoMother_solid, 
+                                                      G4_Galactic, 
+                                                      "CryoMother_Log");
+
+// --- 4. Associazione alla Regione Esterna ---
+ExternalRegion->AddRootLogicalVolume(cryoMother_log);
+
+// --- 5. Posizionamento Z nel World ---
+// Il calcolo di cryoMother_z_pos che usi rimane perfettamente valido ed invariato
+G4double z_xifu_rel = 334.35 * mm;
+G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel + 139.357 * mm - 0.00205982 * mm;
+
+new G4PVPlacement(0, G4ThreeVector(0, 0, cryoMother_z_pos),
+                  cryoMother_log, "CryoMother_Phys",
+                  WorldLogVol, false, 0, true);
+
 
 // ----------------------------------------------------------------------------------
 // -------------------- Volume Madre dell'EMC_ADR --------------------------
