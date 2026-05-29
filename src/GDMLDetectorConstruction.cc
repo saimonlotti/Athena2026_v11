@@ -4097,8 +4097,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
 //(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
 G4double z_ETHF_assoluta = 630.0 * mm; //dovrebbe essere ad altezza della vg1
 G4double ETHF_frame_H = 2.0 * mm;
-G4double z_ETHF_relativa = z_ETHF_assoluta ;
-BuildThermalFilter("ETHF", z_ETHF_relativa, 250.0 * mm, 250.0 * mm + 2 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
+BuildThermalFilter("ETHF", z_ETHF_assoluta, 250.0 * mm, 250.0 * mm + 2 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
 
 
 
@@ -4111,7 +4110,9 @@ BuildThermalFilter("ETHF", z_ETHF_relativa, 250.0 * mm, 250.0 * mm + 2 * mm, ETH
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
    
-G4double z_base_VG1 = 250.0 * mm; 
+//G4double z_base_VG1 = 250.0 * mm; 
+G4double z_base_VG1 = z_ETHF_assoluta;
+
 G4double v_gap      = 100.0 * mm;  //
 G4double angle_tilt = - 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
 
