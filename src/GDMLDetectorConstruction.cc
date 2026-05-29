@@ -241,7 +241,7 @@ void ColorizeByMaterial() {
         }
 
         // --- Alluminio e varianti (Incluso Honeycomb) ---
-        else if (matName.contains("Al") || matName.contains("Honeycomb") || matName == "Honeycomb") {
+        else if (matName.contains("Al") || matName.contains("Honeycomb") || matName == "Honeycomb" || matName.contains("DEA") ){
             G4double refDensity = nist->FindOrBuildMaterial("G4_Al")->GetDensity();
             G4double densityRatio = currentDensity / refDensity;
             G4double alpha = 0.5 * densityRatio;
@@ -4092,6 +4092,13 @@ G4double z_THF50_assoluta = 260.0 * mm;
 G4double THF50_frame_H = 2.0 * mm;
 G4double z_THF50_relativa =  T5Stage50K_topLid_z  - T5Stage50K_topLid_H / 2.0 -  THF50_frame_H / 2.0;
 BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, THF50_frame_H, 60.0 * nm, 30.0 * nm, cryoMother_log, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
+
+// --- FILTRO E-THF  ---
+//(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
+G4double z_ETHF_assoluta = 630.0 * mm; //dovrebbe essere ad altezza della vg1
+G4double ETHF_frame_H = 2.0 * mm;
+G4double z_ETHF_relativa = z_ETHF_assoluta ;
+BuildThermalFilter("ETHF", z_ETHF_relativa, 250.0 * mm, 250.0 * mm + 2 * mm, ETHF_frame_H, 150.0 * nm, 30.0 * nm, WorldLogVol, InnerRegion, true, 5 * mm, 50 * um, 100 * um);
 
 
 
