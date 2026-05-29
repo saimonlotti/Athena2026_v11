@@ -530,7 +530,7 @@ void BuildVGrooveStage(std::string name,
 
     // Calcolo della posizione globale per ancorare la parete al bordo del pavimento (-floor_X/2)
     G4double global_wall_X = - (floor_X / 2.0) - (wall_H / 2.0) * std::sin(tilt_angle);
-    G4double global_wall_Z = z_position + (t_sandwich / 2.0) + (wall_H / 2.0) * std::cos(tilt_angle);
+    G4double global_wall_Z = z_position + (t_sandwich / 2.0) + (wall_H / 2.0) * std::cos(tilt_angle) + 1 * mm; // Piccolo offset per evitare problemi di sovrapposizione
 
     // Posizionamento della parete direttamente nel volume Mondiale (World)
     new G4PVPlacement(wall_rot, G4ThreeVector(global_wall_X, 0, global_wall_Z), wall_out_log, name + "_Wall_Phys", mother_log, false, 0, true);
@@ -3803,7 +3803,7 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
    
-G4double z_base_VG1 = 300.0 * mm; 
+G4double z_base_VG1 = 250.0 * mm; 
 G4double v_gap      = 100.0 * mm;  //
 G4double angle_tilt = - 7.0 * deg;   // Angolo ricavato dal CAD per lo svasamento
 
