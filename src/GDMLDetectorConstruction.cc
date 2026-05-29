@@ -3053,7 +3053,7 @@ G4Polycone* CMM_Shield5_solid = new G4Polycone("CMM_Shield5_Solid",
 G4LogicalVolume* CMM_Shield5_log = new G4LogicalVolume(CMM_Shield5_solid, Au, "CMM_Shield5_Log"); // Diventa ORO
 
 // Vettori riscalati per il solido interno (Al6061 - Figlio)
-G4double zPlanes_cryoCone_Al[nZ_cryoCone]    = {-cryoCone_H/2.0 + t_Au, cryoCone_H/2.0 - t_Au};
+G4double zPlanes_cryoCone_Al[nZ_cryoCone]    = {-cryoCone_H/2.0, cryoCone_H/2.0}; 
 G4double rInPlanes_cryoCone_Al[nZ_cryoCone]  = {cryoCone_Rin_bot + t_Au, cryoCone_Rin_top + t_Au};
 G4double rOutPlanes_cryoCone_Al[nZ_cryoCone] = {cryoCone_Rout_bot - t_Au, cryoCone_Rout_top - t_Au};
 
