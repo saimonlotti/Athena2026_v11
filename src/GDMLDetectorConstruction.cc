@@ -3712,8 +3712,8 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
     // Parametri: name, floor_X, floor_Y, hole_X, hole_Y, wall_H, bottom_X, bottom_Y, top_X, top_Y, z_pos, mother, region
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
-    G4double z_base_VG1 = 800.0 * mm;    // Quota Z di inizio dello scudo VG1 rispetto al sensore
-    G4double v_gap      = 100.0 * mm;    // Spostamento di 0.100 m tra i successivi schermi
+    G4double z_base_VG1 = 2000.0 * mm;    // Quota Z di inizio dello scudo VG1 rispetto al sensore
+    G4double v_gap      = 500.0 * mm;    // Spostamento di 0.100 m tra i successivi schermi
 
     // --- VG1 (170K) ---
     BuildVGrooveStage("VG1_170K", 
