@@ -4119,8 +4119,6 @@ BuildVGrooveStage("VG3_50K",
 // -------------------- X-IFU Filter Wheel (NewAthena E. Bozzo) ------------------
 // ----------------------------------------------------------------------------------
 
-G4Tubs* FW_Envelope_solid = new G4Tubs("FW_Envelope_Solid", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
-G4LogicalVolume* FW_Envelope_log = new G4LogicalVolume(FW_Envelope_solid, mat_Galactic, "FW_Envelope_Log");
 
 // --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
 // Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
@@ -4138,6 +4136,9 @@ G4double FW_Rout         = 230.0 * mm;                     // Raggio esterno sti
 G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
 G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
 G4double FW_Center_Dist  = 135.0 * mm;                     // Distanza dei centri dei filtri dal perno
+
+G4Tubs* FW_Envelope_solid = new G4Tubs("FW_Envelope_Solid", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
+G4LogicalVolume* FW_Envelope_log = new G4LogicalVolume(FW_Envelope_solid, mat_Galactic, "FW_Envelope_Log");
 
 // --- 3. Costruzione del Solido Base Monolitico (Alluminio) ---
 G4Tubs* FW_disk = new G4Tubs("FW_Disk_Solid", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
