@@ -407,12 +407,12 @@ G4LogicalVolume* CreateSandwichPanel(G4String name,
 // Costruisce un V-Groove completo
 // ===============================
 void BuildVGrooveStage(std::string name,
-                       G4double floor_X, G4double floor_Y,     // Incombri esterni pavimento
+                       G4double floor_X, G4double floor_Y,     // Ingombri esterni pavimento
                        G4double hole_X, G4double hole_Y,       // Foro centrale pavimento
                        G4double wall_H,                        // Altezza Z della piramide
                        G4double bottom_X, G4double bottom_Y,   // Base inferiore piramide
                        G4double top_X, G4double top_Y,         // Base superiore piramide
-                       G4double z_position,                    // Quota Z globale
+                       G4double z_position,                    // Quota Z di base (livello pavimento)
                        G4LogicalVolume* mother_log,
                        G4Region* region)
 {
@@ -420,18 +420,14 @@ void BuildVGrooveStage(std::string name,
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
     G4Material* mat_Honeycomb = G4Material::GetMaterial("Al_Honeycomb");
-    G4double al_density = 2.70 * g/cm3;
-    G4double honeycomb_density = al_density * 0.03; // 3% di densità
-    G4Material* mat_AlHoneycomb = new G4Material("Al_Honeycomb", honeycomb_density, 1);
-    mat_AlHoneycomb->AddMaterial(mat_Al, 1.0);  
-    
-    G4double t_sandwich = 20.0 * mm; // Spessore totale del sandwich
-    G4double t_skin     = 0.3 * mm;   //
-    G4double t_core     = 19.4 * mm;  //
 
-    // ------------------------------------------------------------
-    // IL PAVIMENTO (Sandwich forato)
-    // ------------------------------------------------------------
+    G4double t_sandwich = 20.0 * mm; // Spessore totale
+    G4double t_skin     = 0.3 * mm;  //
+    G4double t_core     = 19.4 * mm; //
+
+    // ====================================================================
+    // A. IL PAVIMENTO (Sandwich Orizzontale Forato)
+    // ====================================================================
     G4Box* floor_outer = new G4Box(name + "_FloorOuter_Solid", floor_X/2, floor_Y/2, t_sandwich/2);
     G4Box* floor_hole  = new G4Box(name + "_FloorHole_Solid", hole_X/2, hole_Y/2, t_sandwich/2 + 1*mm);
     G4SubtractionSolid* floor_mother_solid = new G4SubtractionSolid(name + "_FloorM_Solid", floor_outer, floor_hole);
@@ -443,57 +439,51 @@ void BuildVGrooveStage(std::string name,
     G4Box* s_floor_hol = new G4Box("SF_Hol", hole_X/2, hole_Y/2, t_skin/2 + 1*mm);
     G4SubtractionSolid* skin_floor_solid = new G4SubtractionSolid("SF_Solid", s_floor_out, s_floor_hol);
     G4LogicalVolume* skin_floor_log = new G4LogicalVolume(skin_floor_solid, mat_Al, name + "_SF_Log");
-    if(region) skin_floor_log->SetRegion(region);
 
     G4Box* c_floor_out = new G4Box("CF_Out", floor_X/2, floor_Y/2, t_core/2);
     G4Box* c_floor_hol = new G4Box("CF_Hol", hole_X/2, hole_Y/2, t_core/2 + 1*mm);
     G4SubtractionSolid* core_floor_solid = new G4SubtractionSolid("CF_Solid", c_floor_out, c_floor_hol);
     G4LogicalVolume* core_floor_log = new G4LogicalVolume(core_floor_solid, mat_Honeycomb, name + "_CF_Log");
-    if(region) core_floor_log->SetRegion(region);
+
+    if(region) { skin_floor_log->SetRegion(region); core_floor_log->SetRegion(region); }
 
     new G4PVPlacement(0, G4ThreeVector(0, 0, -t_sandwich/2 + t_skin/2), skin_floor_log, name + "_FloorSkin1_Phys", floor_mother_log, false, 0, true);
     new G4PVPlacement(0, G4ThreeVector(0, 0, 0), core_floor_log, name + "_FloorCore_Phys", floor_mother_log, false, 0, true);
     new G4PVPlacement(0, G4ThreeVector(0, 0, t_sandwich/2 - t_skin/2), skin_floor_log, name + "_FloorSkin2_Phys", floor_mother_log, false, 0, true);
 
+    // Posizionamento pavimento
     new G4PVPlacement(0, G4ThreeVector(0, 0, z_position), floor_mother_log, name + "_Floor_Phys", mother_log, false, 0, true);
 
-    // ------------------------------------------------------------
-    // LE 4 PARETI INCLINATE
-    // ------------------------------------------------------------
-    
-    // --- 1. PARETI LUNGO L'ASSE X (Left & Right) ---
-    G4double angle_X = std::atan2((bottom_X - top_X) / 2.0, wall_H);
-    G4double slant_L_X = wall_H / std::cos(angle_X);
+    // ====================================================================
+    // B. LE PARETI OBLIQUE (3 Piramidi cave concentriche annidate)
+    // ====================================================================
+    // Per evitare sovrapposizioni sul pavimento, le pareti partono esattamente sopra di esso 
+    G4double z_walls_center = z_position + t_sandwich/2 + wall_H/2;
 
-    G4LogicalVolume* wall_left_log  = CreateSandwichPanel(name + "_W_Left", bottom_Y, top_Y, t_sandwich, slant_L_X, mat_Al, mat_Honeycomb, mat_Galactic, region);
-    G4LogicalVolume* wall_right_log = CreateSandwichPanel(name + "_W_Right", bottom_Y, top_Y, t_sandwich, slant_L_X, mat_Al, mat_Honeycomb, mat_Galactic, region);
+    // --- 1. SKIN ESTERNA (Spessore: 0.3 mm) ---
+    G4Trd* outSkin_O = new G4Trd("OS_O", bottom_X/2, top_X/2, bottom_Y/2, top_Y/2, wall_H/2);
+    G4Trd* outSkin_I = new G4Trd("OS_I", bottom_X/2 - t_skin, top_X/2 - t_skin, bottom_Y/2 - t_skin, top_Y/2 - t_skin, wall_H/2 + 1*mm);
+    G4SubtractionSolid* outSkin_solid = new G4SubtractionSolid(name + "_OS_Solid", outSkin_O, outSkin_I);
+    G4LogicalVolume* outSkin_log = new G4LogicalVolume(outSkin_solid, mat_Al, name + "_SkinOuter_Log");
 
-    G4RotationMatrix* rotLeft = new G4RotationMatrix();
-    rotLeft->rotateY(angle_X);
-    new G4PVPlacement(rotLeft, G4ThreeVector(- (bottom_X + top_X) / 4.0, 0, z_position + wall_H / 2.0), 
-                      wall_left_log, name + "_Wall_Left_Phys", mother_log, false, 0, true);
+    // --- 2. CORE HONEYCOMB (Spessore: 19.4 mm) ---
+    G4Trd* core_O = new G4Trd("C_O", bottom_X/2 - t_skin, top_X/2 - t_skin, bottom_Y/2 - t_skin, top_Y/2 - t_skin, wall_H/2);
+    G4Trd* core_I = new G4Trd("C_I", bottom_X/2 - (t_skin + t_core), top_X/2 - (t_skin + t_core), bottom_Y/2 - (t_skin + t_core), top_Y/2 - (t_skin + t_core), wall_H/2 + 1*mm);
+    G4SubtractionSolid* core_solid = new G4SubtractionSolid(name + "_Core_Solid", core_O, core_I);
+    G4LogicalVolume* core_log = new G4LogicalVolume(core_solid, mat_Honeycomb, name + "_Core_Log");
 
-    G4RotationMatrix* rotRight = new G4RotationMatrix();
-    rotRight->rotateY(-angle_X);
-    new G4PVPlacement(rotRight, G4ThreeVector((bottom_X + top_X) / 4.0, 0, z_position + wall_H / 2.0), 
-                      wall_right_log, name + "_Wall_Right_Phys", mother_log, false, 0, true);
+    // --- 3. SKIN INTERNA (Spessore: 0.3 mm) ---
+    G4Trd* inSkin_O = new G4Trd("IS_O", bottom_X/2 - (t_skin + t_core), top_X/2 - (t_skin + t_core), bottom_Y/2 - (t_skin + t_core), top_Y/2 - (t_skin + t_core), wall_H/2);
+    G4Trd* inSkin_I = new G4Trd("IS_I", bottom_X/2 - t_sandwich, top_X/2 - t_sandwich, bottom_Y/2 - t_sandwich, top_Y/2 - t_sandwich, wall_H/2 + 1*mm);
+    G4SubtractionSolid* inSkin_solid = new G4SubtractionSolid(name + "_IS_Solid", inSkin_O, inSkin_I);
+    G4LogicalVolume* inSkin_log = new G4LogicalVolume(inSkin_solid, mat_Al, name + "_SkinInner_Log");
 
-    // --- 2. PARETI LUNGO L'ASSE Y (Front & Back) ---
-    G4double angle_Y = std::atan2((bottom_Y - top_Y) / 2.0, wall_H);
-    G4double slant_L_Y = wall_H / std::cos(angle_Y);
+    if(region) { outSkin_log->SetRegion(region); core_log->SetRegion(region); inSkin_log->SetRegion(region); }
 
-    G4LogicalVolume* wall_front_log = CreateSandwichPanel(name + "_W_Front", bottom_X, top_X, t_sandwich, slant_L_Y, mat_Al, mat_Honeycomb, mat_Galactic, region);
-    G4LogicalVolume* wall_back_log  = CreateSandwichPanel(name + "_W_Back", bottom_X, top_X, t_sandwich, slant_L_Y, mat_Al, mat_Honeycomb, mat_Galactic, region);
-
-    G4RotationMatrix* rotFront = new G4RotationMatrix();
-    rotFront->rotateX(-angle_Y); // Inclinazione concava verso l'interno
-    new G4PVPlacement(rotFront, G4ThreeVector(0, - (bottom_Y + top_Y) / 4.0, z_position + wall_H / 2.0), 
-                      wall_front_log, name + "_Wall_Front_Phys", mother_log, false, 0, true);
-
-    G4RotationMatrix* rotBack = new G4RotationMatrix();
-    rotBack->rotateX(angle_Y);
-    new G4PVPlacement(rotBack, G4ThreeVector(0, (bottom_Y + top_Y) / 4.0, z_position + wall_H / 2.0), 
-                      wall_back_log, name + "_Wall_Back_Phys", mother_log, false, 0, true);
+    // Posizionamento delle 3 piramidi (Condividono lo stesso centro, si incastrano perfettamente)
+    new G4PVPlacement(0, G4ThreeVector(0, 0, z_walls_center), outSkin_log, name + "_SkinOuter_Phys", mother_log, false, 0, true);
+    new G4PVPlacement(0, G4ThreeVector(0, 0, z_walls_center), core_log, name + "_Core_Phys", mother_log, false, 0, true);
+    new G4PVPlacement(0, G4ThreeVector(0, 0, z_walls_center), inSkin_log, name + "_SkinInner_Phys", mother_log, false, 0, true);
 }
 
 
@@ -634,7 +624,11 @@ if(!mat_PI) {
     mat_PI->AddElement(elO, 4);
 }
 
-
+if(!mat_AlHoneycomb) {
+    G4double honeycomb_density = (2.70 * g/cm3) * 0.03; // Densità scalata al 3%
+    mat_AlHoneycomb = new G4Material("Al_Honeycomb", honeycomb_density, 1);
+    mat_AlHoneycomb->AddMaterial(mat_Al_puro, 1.0);
+}
 
 
 
@@ -3716,42 +3710,40 @@ BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, T
     // Parametri: name, floor_X, floor_Y, hole_X, hole_Y, wall_H, bottom_X, bottom_Y, top_X, top_Y, z_pos, mother, region
     // Ciascuna VG ha internamente la struttura sandwich a 3 strati (Skin-Core-Skin).
     
-    G4double z_base_VG1 = 2000.0 * mm;    // Quota Z di inizio dello scudo VG1 rispetto al sensore
-    G4double v_gap      = 500.0 * mm;    // Spostamento di 0.100 m tra i successivi schermi
+    G4double z_base_VG1 = 2000.0 * mm; 
+    G4double v_gap      = 100.0 * mm;  // CORRETTO: 100 mm ($0.100\text{ m}$) come da disegno CAD
 
     // --- VG1 (170K) ---
     BuildVGrooveStage("VG1_170K", 
-                      1.877*m, 2.379*m,   // Dimensioni esterne del pavimento
-                      0.600*m, 0.600*m,   // Foro centrale per il passaggio ottico
-                      2.706*m,            // Altezza della piramide tronca
-                      1.877*m, 2.379*m,   // Base inferiore della piramide
-                      1.000*m, 1.200*m,   // Base superiore della piramide
-                      z_base_VG1, 
-                      WorldLogVol, ExternalRegion);
+                    1.877*m, 2.379*m,   // Dimensioni esterne pavimento
+                    0.600*m, 0.600*m,   
+                    2.706*m,            // Altezza della piramide
+                    1.877*m, 2.379*m,   // Base inferiore
+                    1.000*m, 1.200*m,   // Base superiore
+                    z_base_VG1, 
+                    WorldLogVol, ExternalRegion);
 
     // --- VG2 (90K) ---
-    // Scalato di un gap di 100 mm rispetto a VG1
     G4double z_base_VG2 = z_base_VG1 + v_gap; 
     BuildVGrooveStage("VG2_90K", 
-                      1.677*m, 2.179*m,   // Dimensioni ridotte di 100 mm per lato
-                      0.500*m, 0.500*m, 
-                      2.506*m,            // Altezza ridotta proporzionalmente
-                      1.677*m, 2.179*m, 
-                      0.900*m, 1.100*m, 
-                      z_base_VG2, 
-                      WorldLogVol, ExternalRegion);
+                    1.677*m, 2.179*m,   // Ridotto di 100mm per lato rispetto a VG1
+                    0.500*m, 0.500*m, 
+                    2.506*m,            // Altezza scalata di 200mm
+                    1.677*m, 2.179*m, 
+                    0.900*m, 1.100*m, 
+                    z_base_VG2, 
+                    WorldLogVol, ExternalRegion);
 
     // --- VG3 (50K) ---
-    // Scalato di altri 100 mm rispetto a VG2
     G4double z_base_VG3 = z_base_VG2 + v_gap;
     BuildVGrooveStage("VG3_50K", 
-                      1.477*m, 1.979*m,   // Ulteriore riduzione per mantenere il gap
-                      0.400*m, 0.400*m, 
-                      2.306*m, 
-                      1.477*m, 1.979*m, 
-                      0.800*m, 1.000*m, 
-                      z_base_VG3, 
-                      WorldLogVol, ExternalRegion);
+                    1.477*m, 1.979*m,   // Ulteriore riduzione di 100mm per lato
+                    0.400*m, 0.400*m, 
+                    2.306*m, 
+                    1.477*m, 1.979*m, 
+                    0.800*m, 1.000*m, 
+                    z_base_VG3, 
+                    WorldLogVol, ExternalRegion);
 
 
 
