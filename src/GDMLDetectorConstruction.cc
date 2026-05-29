@@ -4126,9 +4126,9 @@ BuildVGrooveStage("VG3_50K",
 // 2 = OBF Thick 
 // 3 = Thick Filter (Berillio) 
 // 4 = Closed (Pannello pieno) 
-G4int activePosition = 1; // Esempio: Seleziona OBF Thin
+G4int activePosition = 1; // 
 
-// --- 2. Parametri Geometrici da Report ---
+// --- 2. Parametri Geometrici ---
 G4int nPositions = 5;                                     
 G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
 G4double FW_Rout         = 230.0 * mm;                     // Raggio esterno stimato della ruota
@@ -4243,9 +4243,35 @@ new G4PVPlacement(FW_rot,
 ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 
 
+// ==================================================================================
+// --- NUOVO BLOCCO: COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
+// ==================================================================================
+G4double PLC_Thickness = 80.0 * mm;
+G4double PLC_Floor_X   = 650.0 * mm; // Ingombro X indicativo del piano di base
+G4double PLC_Floor_Y   = 650.0 * mm; // Ingombro Y indicativo del piano di base
+G4double PLC_Hole_R    = 95.0 * mm;  // Apertura per il passaggio del fascio cono (zona CAS/MXS)
 
+G4Box* plc_floor_outer = new G4Box("PLC_Floor_Outer", PLC_Floor_X / 2.0, PLC_Floor_Y / 2.0, PLC_Thickness / 2.0);
+G4Tubs* plc_floor_hole = new G4Tubs("PLC_Floor_Hole", 0.0, PLC_Hole_R, PLC_Thickness, 0*deg, 360*deg);
+// Sottraiamo il foro centrale al pavimento per far passare il cono di luce
+G4SubtractionSolid* plc_floor_solid = new G4SubtractionSolid("PLC_Floor_Solid", plc_floor_outer, plc_floor_hole, 0, G4ThreeVector(0,0,0));
 
+G4LogicalVolume* PLC_Floor_log = new G4LogicalVolume(plc_floor_solid, Al6061, "PLC_Floor_Log");
 
+// quota Z del centro del PLC Floor
+G4double plc_floor_z_rel = filterWheel_z_rel - FW_H/2.0 - (PLC_Thickness / 2.0);
+
+// Posizionamento del PLC Floor nel World
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, plc_floor_z_rel), 
+                  PLC_Floor_log, 
+                  "PLC_Floor_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true);
+
+ExternalRegion->AddRootLogicalVolume(PLC_Floor_log);
 
 
 //------------------------------------------------------------------------------------------------------
