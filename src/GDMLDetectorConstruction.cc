@@ -4083,7 +4083,7 @@ G4double v_gap      = - 100.0 * mm;  //
 // --- VG1 (170K) ---
 BuildVGrooveStage("VG1_170K", 
                   1.877*m, 2.379*m,   // floor_X (corto), floor_Y (lungo)
-                  0.464*m,            // Diametro del foro circolare
+                  400*mm,            // Diametro del foro circolare
                   0.0 * mm,           // Spostamento del foro lungo X
                   2.706*m,            // wall_H (lunghezza pannello)
                   2.379*m, 1.200*m,   // bottom_Y (lato lungo di base), top_Y (sommità stretta)
@@ -4093,7 +4093,7 @@ BuildVGrooveStage("VG1_170K",
 // --- VG2 (90K) ---
 BuildVGrooveStage("VG2_90K", 
                   1.677*m, 2.179*m,   // Scalato di 100 mm per lato
-                  0.486*m, 
+                  370*mm, 
                     0.0 * mm,           // Spostamento del foro lungo X
                   2.506*m,            //
                   2.179*m, 1.100*m,   // Connesso al lato lungo Y di VG2
@@ -4103,7 +4103,7 @@ BuildVGrooveStage("VG2_90K",
 // --- VG3 (50K) ---
 BuildVGrooveStage("VG3_50K", 
                   1.477*m, 1.979*m,   //
-                  0.370*m, 
+                  340*mm, 
                   0.0 * mm,           // Spostamento del foro lungo X
                   2.306*m, 
                   1.979*m, 1.000*m,   // Connesso al lato lungo Y di VG3
