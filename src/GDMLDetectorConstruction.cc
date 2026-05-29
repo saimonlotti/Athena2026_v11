@@ -4279,7 +4279,7 @@ for (G4int i = 0; i < nPositions; i++) {
 
 // --- 4. Volumi Logici e Accoppiamento Madre-Figlia ---
 // Volume Logico Madre (Oro)
-G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final_Au, Au_mat, "CMM_FilterWheel_Log");
+G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final_Au, Au, "CMM_FilterWheel_Log");
 
 // Volume Logico Figlio (Alluminio)
 G4LogicalVolume* CMM_FilterWheel_Al_log = new G4LogicalVolume(FW_final_Al, Al6061, "CMM_FilterWheel_Al_Log");
