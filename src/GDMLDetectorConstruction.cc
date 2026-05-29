@@ -4236,7 +4236,79 @@ BuildVGrooveStage("VG3_50K",
 
 
 
+// ----------------------------------------------------------------------------------
+// -------------------- X-IFU Filter Wheel (NewAthena E. Bozzo) ------------------
+// ----------------------------------------------------------------------------------
 
+// --- 1. Parametri Geometrici da Report ---
+G4int nPositions = 5;                                      // Configurazione NewAthena 
+G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
+G4double FW_Rout         = 230.0 * mm;                     // Raggio esterno stimato della ruota
+G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
+G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
+G4double FW_Center_Dist  = 135.0 * mm;                     // Distanza dei centri dei filtri dal perno
+
+// --- 2. Costruzione dei Solidi Base (Dischi Pieni) ---
+// Ruota Esterna (Madre - Oro)
+G4Tubs* FW_disk_Au = new G4Tubs("FW_Disk_Au", FW_Rin, FW_Rout, FW_H / 2.0, 0.0*deg, 360.0*deg);
+G4VSolid* FW_final_Au = FW_disk_Au;
+
+// Ruota Interna (Figlio - Al6061) - Scalata sui bordi esterni
+G4Tubs* FW_disk_Al = new G4Tubs("FW_Disk_Al", FW_Rin + t_Au, FW_Rout - t_Au, (FW_H - 2.0 * t_Au) / 2.0, 0.0*deg, 360.0*deg);
+G4VSolid* FW_final_Al = FW_disk_Al;
+
+// --- 3. Sottrazione Booleana dei Pozzetti dei Filtri ---
+// Distribuiamo i fori sui 5 slot a intervalli di 72 gradi (360 / 5)
+for (G4int i = 0; i < nPositions; i++) {
+    
+    // Lo slot 4 lo teniamo come posizione "CLOSED": non sottraiamo il foro, la ruota resta piena
+    if (i == 4) continue; 
+    
+    G4double angle = i * (360.0 / nPositions) * deg;
+    G4ThreeVector hole_pos(FW_Center_Dist, 0.0, 0.0);
+    hole_pos.rotateZ(angle);
+    
+    // Foro Oro: raggio nominale
+    G4Tubs* hole_Au = new G4Tubs("Hole_Au", 0.0, FW_Aperture_R, FW_H, 0.0*deg, 360.0*deg);
+    FW_final_Au = new G4SubtractionSolid("FW_Solid_Au", FW_final_Au, hole_Au, 0, hole_pos);
+    
+    // Foro Alluminio: raggio MAGGIORE per lasciare spazio alla doratura interna al cilindro
+    G4Tubs* hole_Al = new G4Tubs("Hole_Al", 0.0, FW_Aperture_R + t_Au, FW_H, 0.0*deg, 360.0*deg);
+    FW_final_Al = new G4SubtractionSolid("FW_Solid_Al", FW_final_Al, hole_Al, 0, hole_pos);
+}
+
+// --- 4. Volumi Logici e Accoppiamento Madre-Figlia ---
+// Volume Logico Madre (Oro)
+G4LogicalVolume* CMM_FilterWheel_log = new G4LogicalVolume(FW_final_Au, Au_mat, "CMM_FilterWheel_Log");
+
+// Volume Logico Figlio (Alluminio)
+G4LogicalVolume* CMM_FilterWheel_Al_log = new G4LogicalVolume(FW_final_Al, Al6061, "CMM_FilterWheel_Al_Log");
+
+// Posizionamento del cuore di Alluminio dentro la matrice d'Oro (Coincidenza perfetta dei centri locali)
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, 0), 
+                  CMM_FilterWheel_Al_log, 
+                  "CMM_FilterWheel_Al_Phys", 
+                  CMM_FilterWheel_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check interno attivo
+
+// --- 5. Posizionamento della Filter Wheel nel Setup (extMother) ---
+// Modifica questa coordinata Z in base alla reale posizione lungo l'asse ottico dello spettrometro
+G4double filterWheel_z_rel = cryoTopTube_z_rel + (cryoTopTube_H / 2.0) + (FW_H / 2.0) + 5.0 * mm; 
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, filterWheel_z_rel), 
+                  CMM_FilterWheel_log, 
+                  "CMM_FilterWheel_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check nel mondo attivo
+
+// --- 6. Assegnazione alla Regione di Competenza ---
+ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 
 
 
