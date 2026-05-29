@@ -420,7 +420,11 @@ void BuildVGrooveStage(std::string name,
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
     G4Material* mat_Honeycomb = G4Material::GetMaterial("Al_Honeycomb");
-
+    G4double al_density = 2.70 * g/cm3;
+    G4double honeycomb_density = al_density * 0.03; // 3% di densità
+    G4Material* mat_AlHoneycomb = new G4Material("Al_Honeycomb", honeycomb_density, 1);
+    mat_AlHoneycomb->AddMaterial(mat_Al, 1.0);  
+    
     G4double t_sandwich = 20.0 * mm; // Spessore totale del sandwich
     G4double t_skin     = 0.3 * mm;   //
     G4double t_core     = 19.4 * mm;  //
