@@ -530,7 +530,7 @@ void BuildVGrooveStage(std::string name,
 
     // Calcolo della posizione globale per ancorare la parete al bordo del pavimento (-floor_X/2)
     G4double global_wall_X = - (floor_X / 2.0) - (wall_H / 2.0) * std::sin(tilt_angle);
-    G4double global_wall_Z = z_position + (t_sandwich / 2.0) + (wall_H / 2.0) * std::cos(tilt_angle) + 1 * mm; // Piccolo offset per evitare problemi di sovrapposizione
+    G4double global_wall_Z = z_position + (t_sandwich / 2.0) + (wall_H / 2.0) * std::cos(tilt_angle) + 5 * mm; // Piccolo offset per evitare problemi di sovrapposizione
 
     // Posizionamento della parete direttamente nel volume Mondiale (World)
     new G4PVPlacement(wall_rot, G4ThreeVector(global_wall_X, 0, global_wall_Z), wall_out_log, name + "_Wall_Phys", mother_log, false, 0, true);
@@ -2677,9 +2677,7 @@ for (G4int i = 0; i < 4; i++) {
 InnerRegion->AddRootLogicalVolume(NbFin_log);
 
 
-
-
-// ----------------------------------------------------------------------------------
+/*// ----------------------------------------------------------------------------------
 // -------------------- Cryoperm Shield Segment 1 (G4Tubs) --------------------------
 // ----------------------------------------------------------------------------------
 
@@ -2867,6 +2865,262 @@ new G4PVPlacement(0,
 
 // 5. Assegnazione alla Regione Intermedia
 IntermediateRegion->AddRootLogicalVolume(CMM_Shield6_log);
+
+*/
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield Segment 1 (G4Tubs) --------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido Esterno (Oro - Madre)
+G4Tubs* CMM_Shield1_solid = new G4Tubs("CMM_Shield1_Solid",
+                                      cryoTube1_Rin, 
+                                      cryoTube1_Rout,
+                                      cryoTube1_H / 2.0, 
+                                      0.0 * deg, 
+                                      360.0 * deg);
+
+G4LogicalVolume* CMM_Shield1_log = new G4LogicalVolume(CMM_Shield1_solid, 
+                                                      Au_mat, // Diventa ORO
+                                                      "CMM_Shield1_Log");
+
+// Solido Interno (Al6061 - Figlio)
+G4Tubs* CMM_Shield1_Al_solid = new G4Tubs("CMM_Shield1_Al_Solid",
+                                         cryoTube1_Rin + t_Au, 
+                                         cryoTube1_Rout - t_Au,
+                                         (cryoTube1_H - 2.0 * t_Au) / 2.0, 
+                                         0.0 * deg, 
+                                         360.0 * deg);
+
+G4LogicalVolume* CMM_Shield1_Al_log = new G4LogicalVolume(CMM_Shield1_Al_solid, Al6061, "CMM_Shield1_Al_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0), CMM_Shield1_Al_log, "CMM_Shield1_Al_Phys", CMM_Shield1_log, false, 0, true);
+
+// 4. Posizionamento 
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoTube1_z_rel), 
+                  CMM_Shield1_log, 
+                  "CMM_Shield1_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Esterna 
+IntermediateRegion->AddRootLogicalVolume(CMM_Shield1_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Flange 1 (G4Tubs) --------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido Esterno (Oro - Madre)
+G4Tubs* CMM_Shield2_solid = new G4Tubs("CMM_Shield2_Solid",
+                                       cryoFlange1_Rin, 
+                                       cryoFlange1_Rout,
+                                       cryoFlange1_H / 2.0,
+                                       0.0 * deg, 
+                                       360.0 * deg);
+
+G4LogicalVolume* CMM_Shield2_log = new G4LogicalVolume(CMM_Shield2_solid, 
+                                                       Au_mat, // Diventa ORO
+                                                       "CMM_Shield2_Log");
+
+// Solido Interno (Al6061 - Figlio)
+G4Tubs* CMM_Shield2_Al_solid = new G4Tubs("CMM_Shield2_Al_Solid",
+                                          cryoFlange1_Rin + t_Au, 
+                                          cryoFlange1_Rout - t_Au,
+                                          (cryoFlange1_H - 2.0 * t_Au) / 2.0,
+                                          0.0 * deg, 
+                                          360.0 * deg);
+
+G4LogicalVolume* CMM_Shield2_Al_log = new G4LogicalVolume(CMM_Shield2_Al_solid, Al6061, "CMM_Shield2_Al_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0), CMM_Shield2_Al_log, "CMM_Shield2_Al_Phys", CMM_Shield2_log, false, 0, true);
+
+// 4. Posizionamento 
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoFlange1_z_rel), 
+                  CMM_Shield2_log, 
+                  "CMM_Shield2_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Esterna 
+IntermediateRegion->AddRootLogicalVolume(CMM_Shield2_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Ring (G4Tubs) -------------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido Esterno (Oro - Madre)
+G4Tubs* CMM_Shield3_solid = new G4Tubs("CMM_Shield3_Solid",
+                                        cryoRing_Rin, 
+                                        cryoRing_Rout,
+                                        cryoRing_H / 2.0,
+                                        0.0 * deg, 
+                                        360.0 * deg);
+
+G4LogicalVolume* CMM_Shield3_log = new G4LogicalVolume(CMM_Shield3_solid, 
+                                                        Au_mat, // Diventa ORO
+                                                        "CMM_Shield3_Log");
+
+// Solido Interno (Al6061 - Figlio)
+G4Tubs* CMM_Shield3_Al_solid = new G4Tubs("CMM_Shield3_Al_Solid",
+                                         cryoRing_Rin + t_Au, 
+                                         cryoRing_Rout - t_Au,
+                                         (cryoRing_H - 2.0 * t_Au) / 2.0,
+                                         0.0 * deg, 
+                                         360.0 * deg);
+
+G4LogicalVolume* CMM_Shield3_Al_log = new G4LogicalVolume(CMM_Shield3_Al_solid, Al6061, "CMM_Shield3_Al_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0), CMM_Shield3_Al_log, "CMM_Shield3_Al_Phys", CMM_Shield3_log, false, 0, true);
+
+// 4. Posizionamento 
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoRing_z_rel), 
+                  CMM_Shield3_log, 
+                  "CMM_Shield3_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Esterna 
+IntermediateRegion->AddRootLogicalVolume(CMM_Shield3_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Main Cylinder (G4Tubs) ---------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido Esterno (Oro - Madre)
+G4Tubs* CMM_Shield4_solid = new G4Tubs("CMM_Shield4_Solid",
+                                        cryoMainTube_Rin, 
+                                        cryoMainTube_Rout,
+                                        cryoMainTube_H / 2.0,
+                                        0.0 * deg, 
+                                        360.0 * deg);
+
+G4LogicalVolume* CMM_Shield4_log = new G4LogicalVolume(CMM_Shield4_solid, 
+                                                       Au_mat, // Diventa ORO
+                                                       "CMM_Shield4_Log");
+
+// Solido Interno (Al6061 - Figlio)
+G4Tubs* CMM_Shield4_Al_solid = new G4Tubs("CMM_Shield4_Al_Solid",
+                                         cryoMainTube_Rin + t_Au, 
+                                         cryoMainTube_Rout - t_Au,
+                                         (cryoMainTube_H - 2.0 * t_Au) / 2.0,
+                                         0.0 * deg, 
+                                         360.0 * deg);
+
+G4LogicalVolume* CMM_Shield4_Al_log = new G4LogicalVolume(CMM_Shield4_Al_solid, Al6061, "CMM_Shield4_Al_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0), CMM_Shield4_Al_log, "CMM_Shield4_Al_Phys", CMM_Shield4_log, false, 0, true);
+
+// 4. Posizionamento 
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoMainTube_z_rel), 
+                  CMM_Shield4_log, 
+                  "CMM_Shield4_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Intermedia 
+IntermediateRegion->AddRootLogicalVolume(CMM_Shield4_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Flared Transition (G4Polycone) -------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del solido esterno (Oro - Madre)
+const G4int nZ_cryoCone = 2;
+G4double zPlanes_cryoCone[nZ_cryoCone]    = {-cryoCone_H/2.0, cryoCone_H/2.0};
+G4double rInPlanes_cryoCone[nZ_cryoCone]  = {cryoCone_Rin_bot, cryoCone_Rin_top};
+G4double rOutPlanes_cryoCone[nZ_cryoCone] = {cryoCone_Rout_bot, cryoCone_Rout_top};
+
+G4Polycone* CMM_Shield5_solid = new G4Polycone("CMM_Shield5_Solid",
+                                                0.0 * deg, 360.0 * deg,
+                                                nZ_cryoCone,
+                                                zPlanes_cryoCone,
+                                                rInPlanes_cryoCone,
+                                                rOutPlanes_cryoCone);
+
+G4LogicalVolume* CMM_Shield5_log = new G4LogicalVolume(CMM_Shield5_solid, Au_mat, "CMM_Shield5_Log"); // Diventa ORO
+
+// Vettori riscalati per il solido interno (Al6061 - Figlio)
+G4double zPlanes_cryoCone_Al[nZ_cryoCone]    = {-cryoCone_H/2.0 + t_Au, cryoCone_H/2.0 - t_Au};
+G4double rInPlanes_cryoCone_Al[nZ_cryoCone]  = {cryoCone_Rin_bot + t_Au, cryoCone_Rin_top + t_Au};
+G4double rOutPlanes_cryoCone_Al[nZ_cryoCone] = {cryoCone_Rout_bot - t_Au, cryoCone_Rout_top - t_Au};
+
+G4Polycone* CMM_Shield5_Al_solid = new G4Polycone("CMM_Shield5_Al_Solid",
+                                                   0.0 * deg, 360.0 * deg,
+                                                   nZ_cryoCone,
+                                                   zPlanes_cryoCone_Al,
+                                                   rInPlanes_cryoCone_Al,
+                                                   rOutPlanes_cryoCone_Al);
+
+G4LogicalVolume* CMM_Shield5_Al_log = new G4LogicalVolume(CMM_Shield5_Al_solid, Al6061, "CMM_Shield5_Al_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0), CMM_Shield5_Al_log, "CMM_Shield5_Al_Phys", CMM_Shield5_log, false, 0, true);
+
+// 4. Posizionamento 
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoCone_z_rel), 
+                  CMM_Shield5_log, 
+                  "CMM_Shield5_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Intermedia 
+IntermediateRegion->AddRootLogicalVolume(CMM_Shield5_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Cryoperm Shield: Top Cylinder (G4Tubs) ----------------------
+// ----------------------------------------------------------------------------------
+
+// 2. Definizione del Solido Esterno (Oro - Madre)
+G4Tubs* CMM_Shield6_solid = new G4Tubs("CMM_Shield6_Solid",
+                                       cryoTopTube_Rin, 
+                                       cryoTopTube_Rout,
+                                       cryoTopTube_H / 2.0,
+                                       0.0 * deg, 
+                                       360.0 * deg);
+
+G4LogicalVolume* CMM_Shield6_log = new G4LogicalVolume(CMM_Shield6_solid, 
+                                                       Au_mat, // Diventa ORO
+                                                       "CMM_Shield6_Log");
+
+// Solido Interno (Al6061 - Figlio)
+G4Tubs* CMM_Shield6_Al_solid = new G4Tubs("CMM_Shield6_Al_Solid",
+                                          cryoTopTube_Rin + t_Au, 
+                                          cryoTopTube_Rout - t_Au,
+                                          (cryoTopTube_H - 2.0 * t_Au) / 2.0,
+                                          0.0 * deg, 
+                                          360.0 * deg);
+
+G4LogicalVolume* CMM_Shield6_Al_log = new G4LogicalVolume(CMM_Shield6_Al_solid, Al6061, "CMM_Shield6_Al_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0), CMM_Shield6_Al_log, "CMM_Shield6_Al_Phys", CMM_Shield6_log, false, 0, true);
+
+// 4. Posizionamento 
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, cryoTopTube_z_rel), 
+                  CMM_Shield6_log, 
+                  "CMM_Shield6_Phys", 
+                  extMother_log, 
+                  false, 
+                  0, 
+                  true);
+
+// 5. Assegnazione alla Regione Intermedia 
+IntermediateRegion->AddRootLogicalVolume(CMM_Shield6_log);
+
 
 // ----------------------------------------------------------------------------------
 // -------------------- T0SupportRing  -----------------------
