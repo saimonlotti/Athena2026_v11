@@ -300,8 +300,16 @@ void BuildThermalFilter(std::string name,
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
 
-    // Definizione Polimmide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
-    G4Material* mat_PI = nist->FindOrBuildMaterial("G4_POLYIMIDE"); 
+    // Definizione Polimide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
+    // Avoid creating duplicate materials when this function is called multiple times:
+    G4Material* mat_PI = G4Material::GetMaterial("Polyimide", false);
+    if(!mat_PI) {
+        // Try common NIST names before creating a new material
+        mat_PI = nist->FindOrBuildMaterial("G4_POLYIMIDE");
+    }
+    if(!mat_PI) {
+        mat_PI = nist->FindOrBuildMaterial("G4_KAPTON");
+    }
     if(!mat_PI) {
         G4Element* elC = nist->FindOrBuildElement("C");
         G4Element* elH = nist->FindOrBuildElement("H");
