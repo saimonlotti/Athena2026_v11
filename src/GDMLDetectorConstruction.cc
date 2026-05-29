@@ -2882,7 +2882,7 @@ G4Tubs* CMM_Shield1_solid = new G4Tubs("CMM_Shield1_Solid",
                                       360.0 * deg);
 
 G4LogicalVolume* CMM_Shield1_log = new G4LogicalVolume(CMM_Shield1_solid, 
-                                                      Au_mat, // Diventa ORO
+                                                      Au, // Diventa ORO
                                                       "CMM_Shield1_Log");
 
 // Solido Interno (Al6061 - Figlio)
@@ -2923,7 +2923,7 @@ G4Tubs* CMM_Shield2_solid = new G4Tubs("CMM_Shield2_Solid",
                                        360.0 * deg);
 
 G4LogicalVolume* CMM_Shield2_log = new G4LogicalVolume(CMM_Shield2_solid, 
-                                                       Au_mat, // Diventa ORO
+                                                       Au, // Diventa ORO
                                                        "CMM_Shield2_Log");
 
 // Solido Interno (Al6061 - Figlio)
@@ -2964,7 +2964,7 @@ G4Tubs* CMM_Shield3_solid = new G4Tubs("CMM_Shield3_Solid",
                                         360.0 * deg);
 
 G4LogicalVolume* CMM_Shield3_log = new G4LogicalVolume(CMM_Shield3_solid, 
-                                                        Au_mat, // Diventa ORO
+                                                        Au, // Diventa ORO
                                                         "CMM_Shield3_Log");
 
 // Solido Interno (Al6061 - Figlio)
@@ -3005,7 +3005,7 @@ G4Tubs* CMM_Shield4_solid = new G4Tubs("CMM_Shield4_Solid",
                                         360.0 * deg);
 
 G4LogicalVolume* CMM_Shield4_log = new G4LogicalVolume(CMM_Shield4_solid, 
-                                                       Au_mat, // Diventa ORO
+                                                       Au, // Diventa ORO
                                                        "CMM_Shield4_Log");
 
 // Solido Interno (Al6061 - Figlio)
@@ -3050,7 +3050,7 @@ G4Polycone* CMM_Shield5_solid = new G4Polycone("CMM_Shield5_Solid",
                                                 rInPlanes_cryoCone,
                                                 rOutPlanes_cryoCone);
 
-G4LogicalVolume* CMM_Shield5_log = new G4LogicalVolume(CMM_Shield5_solid, Au_mat, "CMM_Shield5_Log"); // Diventa ORO
+G4LogicalVolume* CMM_Shield5_log = new G4LogicalVolume(CMM_Shield5_solid, Au, "CMM_Shield5_Log"); // Diventa ORO
 
 // Vettori riscalati per il solido interno (Al6061 - Figlio)
 G4double zPlanes_cryoCone_Al[nZ_cryoCone]    = {-cryoCone_H/2.0 + t_Au, cryoCone_H/2.0 - t_Au};
@@ -3094,7 +3094,7 @@ G4Tubs* CMM_Shield6_solid = new G4Tubs("CMM_Shield6_Solid",
                                        360.0 * deg);
 
 G4LogicalVolume* CMM_Shield6_log = new G4LogicalVolume(CMM_Shield6_solid, 
-                                                       Au_mat, // Diventa ORO
+                                                       Au, // Diventa ORO
                                                        "CMM_Shield6_Log");
 
 // Solido Interno (Al6061 - Figlio)
