@@ -9,9 +9,10 @@
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/CloserMeshParameterisation.cc:33:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/CloserMeshParameterisation.hh:94:10: warning:   by ‘CloserMeshParameterisation::ComputeDimensions’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/CloserMeshParameterisation.cc:151:9: warning: unused parameter ‘trackerChamber’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/CloserMeshParameterisation.cc:151:37: warning: unused parameter ‘copyNo’ [-Wunused-parameter]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
@@ -56,104 +57,94 @@
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh2Parameterisation.cc:33:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh2Parameterisation.hh:94:10: warning:   by ‘mesh2Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh3Parameterisation.cc:33:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh3Parameterisation.hh:94:10: warning:   by ‘mesh3Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh3Parameterisation.cc:154:9: warning: unused parameter ‘trackerChamber’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh3Parameterisation.cc:154:37: warning: unused parameter ‘copyNo’ [-Wunused-parameter]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh2Parameterisation.cc:145:9: warning: unused parameter ‘trackerChamber’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh2Parameterisation.cc:145:37: warning: unused parameter ‘copyNo’ [-Wunused-parameter]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/EventAction.cc:82:11: warning: unused variable ‘n_trajectories’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/G4EmStandardPhysics_SpacePhysics.cc:216:24: warning: unused variable ‘pss’ [-Wunused-variable]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh4Parameterisation.cc:33:
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh4Parameterisation.hh:94:10: warning:   by ‘mesh4Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:12:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/CloserMeshParameterisation.hh:94:10: warning:   by ‘CloserMeshParameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:13:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/MeshParameterisation.hh:94:10: warning:   by ‘MeshParameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:14:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh2Parameterisation.hh:94:10: warning:   by ‘mesh2Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:15:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh3Parameterisation.hh:94:10: warning:   by ‘mesh3Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:16:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh4Parameterisation.hh:94:10: warning:   by ‘mesh4Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:17:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh5Parameterisation.hh:94:10: warning:   by ‘mesh5Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:443:17: warning: unused variable ‘mat_Galactic’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh4Parameterisation.hh:94:10: warning:   by ‘mesh4Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:4051:44: warning: operation on ‘z_THF0_relativa’ may be undefined [-Wsequence-point]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:535:13: warning: unused variable ‘H’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:536:13: warning: unused variable ‘O’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:540:13: warning: unused variable ‘Al’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:541:13: warning: unused variable ‘Ni’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:543:13: warning: unused variable ‘N’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:544:13: warning: unused variable ‘Fe’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:545:13: warning: unused variable ‘C’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:546:13: warning: unused variable ‘Mn’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:547:13: warning: unused variable ‘P’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:548:13: warning: unused variable ‘S’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:549:13: warning: unused variable ‘Cr’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:550:13: warning: unused variable ‘air’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:551:13: warning: unused variable ‘Mo’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:553:13: warning: unused variable ‘Ti’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:554:13: warning: unused variable ‘BC’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:555:13: warning: unused variable ‘Mg’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:556:13: warning: unused variable ‘Zn’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:557:13: warning: unused variable ‘W’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:558:13: warning: unused variable ‘Pa’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:562:13: warning: unused variable ‘tmp’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:575:12: warning: unused variable ‘elP’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:576:12: warning: unused variable ‘elS’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:583:12: warning: unused variable ‘elZn’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:731:14: warning: unused variable ‘TES_z’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:807:14: warning: unused variable ‘z_world’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:815:14: warning: unused variable ‘fpa_z_shift’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:958:14: warning: unused variable ‘T0ColdFingerFunnel_z_center’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:962:14: warning: unused variable ‘fpaMother_Rout’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:964:14: warning: unused variable ‘extMother_pos_z’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:978:14: warning: unused variable ‘box_z_center’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:981:14: warning: unused variable ‘topHoleRadius’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:1016:14: warning: unused variable ‘EMC_ADRTube_z_pos’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:1017:14: warning: unused variable ‘EMC_ADRBase_z_pos’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:1020:14: warning: unused variable ‘cryoBottom’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:1093:14: warning: unused variable ‘Wafer_PEEK_dist’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:1237:20: warning: unused variable ‘fpa_phys’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:1408:14: warning: unused variable ‘z_surface’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:4049:10: warning: unused variable ‘z_THF0_assoluta’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:4056:10: warning: unused variable ‘z_THF4_assoluta’ [-Wunused-variable]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:4065:10: warning: unused variable ‘z_THF50_assoluta’ [-Wunused-variable]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh5Parameterisation.cc:33:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/Mesh5Parameterisation.hh:94:10: warning:   by ‘mesh5Parameterisation::ComputeDimensions’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh5Parameterisation.cc:168:9: warning: unused parameter ‘trackerChamber’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh5Parameterisation.cc:168:37: warning: unused parameter ‘copyNo’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh4Parameterisation.cc:160:9: warning: unused parameter ‘trackerChamber’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/Mesh4Parameterisation.cc:160:37: warning: unused parameter ‘copyNo’ [-Wunused-parameter]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc: In function ‘void BuildVGrooveStage(std::string, G4double, G4double, G4double, G4double, G4double, G4double, G4double, G4double, G4LogicalVolume*, G4Region*)’:
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:444:17: warning: unused variable ‘mat_Galactic’ [-Wunused-variable]
+  444 |     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
+      |                 ^~~~~~~~~~~~
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/MeshParameterisation.cc:33:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/MeshParameterisation.hh:94:10: warning:   by ‘MeshParameterisation::ComputeDimensions’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/MeshParameterisation.cc:206:9: warning: unused parameter ‘trackerChamber’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/MeshParameterisation.cc:206:37: warning: unused parameter ‘copyNo’ [-Wunused-parameter]
+   94 |     void ComputeDimensions (G4Polyhedra&,const G4int,const G4VPhysicalVolume*) const {}
+      |          ^~~~~~~~~~~~~~~~~
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc: In member function ‘virtual G4VPhysicalVolume* GDMLDetectorConstruction::Construct()’:
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:998:14: warning: unused variable ‘topHoleRadius’ [-Wunused-variable]
+  998 |     G4double topHoleRadius = 30.0 * mm;
+      |              ^~~~~~~~~~~~~
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:4091:10: warning: unused variable ‘z_THF50_assoluta’ [-Wunused-variable]
+ 4091 | G4double z_THF50_assoluta = 260.0 * mm;
+      |          ^~~~~~~~~~~~~~~~
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
@@ -165,10 +156,28 @@
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+In file included from /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/PrimaryGeneratorAction.cc:1:
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/PrimaryGeneratorAction.hh: In constructor ‘PrimaryGeneratorAction::PrimaryGeneratorAction()’:
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/PrimaryGeneratorAction.hh:24:19: warning: ‘PrimaryGeneratorAction::rndmFlag’ will be initialized after [-Wreorder]
+   24 |     G4String      rndmFlag;
+      |                   ^~~~~~~~
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/include/PrimaryGeneratorAction.hh:23:21: warning:   ‘G4ParticleGun* PrimaryGeneratorAction::particleGun’ [-Wreorder]
+   23 |     G4ParticleGun*  particleGun;
+      |                     ^~~~~~~~~~~
 /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/PrimaryGeneratorAction.cc:211:1: warning:   when initialized here [-Wreorder]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/PrimaryGeneratorAction.cc:243:20: warning: unused variable ‘energy’ [-Wunused-variable]
+  211 | PrimaryGeneratorAction::PrimaryGeneratorAction()
+      | ^~~~~~~~~~~~~~~~~~~~~~
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
@@ -191,7 +200,6 @@
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/RunAction.cc:27:47: warning: unused parameter ‘aRun’ [-Wunused-parameter]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
@@ -214,17 +222,6 @@
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
 <built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/TrackingAction.cc:15:59: warning: unused parameter ‘aTrack’ [-Wunused-parameter]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/TESSD.cc:80:9: warning: unused variable ‘chamberNb’ [-Wunused-variable]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/SteppingAction.cc:28:45: warning: value computed is not used [-Wunused-value]
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:524:20: note: variable tracking size limit exceeded with ‘-fvar-tracking-assignments’, retrying without
+  524 | G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
+      |                    ^~~~~~~~~~~~~~~~~~~~~~~~

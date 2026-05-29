@@ -299,6 +299,7 @@ void BuildThermalFilter(std::string name,
     G4NistManager* nist = G4NistManager::Instance();
     G4Material* mat_Al = nist->FindOrBuildMaterial("G4_Al");
     G4Material* mat_Galactic = nist->FindOrBuildMaterial("G4_Galactic");
+    (void)mat_Galactic;
     
     (void)mat_Galactic; // may be unused in some configurations
     // Definizione Polimide (PI): C22H10N2O4 (densità ~1.43 g/cm3)
@@ -996,6 +997,7 @@ if(!mat_Honeycomb) {
     G4double fpaBaseThick = 4.6 * mm;
     G4double fpaShellTopThick = 2.0 * mm;
     G4double topHoleRadius = 30.0 * mm;
+    (void)topHoleRadius;
     G4double fpaHexBase_z_rel = T2StagePlate_z_rel + fpaBase_H /2.0 + fpaBaseThick/2.0; //Posizione Z relativa a extMother_log
     G4double shell_H = 194.4 * mm; 
     G4double fpaNeck_H    = 35.9 * mm; //
@@ -4089,6 +4091,7 @@ BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout + 2 * mm, TH
 // --- FILTRO THF50  ---
 //(name, z_relative, inner_diameter, frame_OD, frame_H, thickness_PI, thickness_Al, mother_log, has_mesh, mesh_pitch,bar_width, mesh_H)
 G4double z_THF50_assoluta = 260.0 * mm;
+    (void)z_THF50_assoluta;
 G4double THF50_frame_H = 2.0 * mm;
 G4double z_THF50_relativa =  T5Stage50K_topLid_z  - T5Stage50K_topLid_H / 2.0 -  THF50_frame_H / 2.0;
 BuildThermalFilter("THF50", z_THF50_relativa, 110.0 * mm, 110.0 * mm + 2 * mm, THF50_frame_H, 60.0 * nm, 30.0 * nm, cryoMother_log, InnerRegion, true, 5 * mm, 50 * um, 100 * um);

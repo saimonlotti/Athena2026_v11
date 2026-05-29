@@ -72,6 +72,7 @@ class CloserMeshParameterisation : public G4VPVParameterisation
 
     virtual				 
    ~CloserMeshParameterisation();
+    using G4VPVParameterisation::ComputeDimensions;
    
     void ComputeTransformation (const G4int copyNo,
                                 G4VPhysicalVolume* physVol) const;

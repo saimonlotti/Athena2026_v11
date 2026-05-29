@@ -20,8 +20,8 @@ class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
     void SetRndmFlag(G4String val) { rndmFlag = val;}
 
   private:
-    G4ParticleGun*  particleGun;
     G4String      rndmFlag;  
+    G4ParticleGun*  particleGun;
 
     std::ofstream fEnergies;  
 };

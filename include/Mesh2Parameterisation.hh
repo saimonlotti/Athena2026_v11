@@ -72,6 +72,7 @@ class mesh2Parameterisation : public G4VPVParameterisation
 
     virtual				 
    ~mesh2Parameterisation();
+    using G4VPVParameterisation::ComputeDimensions;
    
     void ComputeTransformation (const G4int copyNo,
                                 G4VPhysicalVolume* physVol) const;
