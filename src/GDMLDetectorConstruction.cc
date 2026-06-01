@@ -3298,7 +3298,7 @@ new G4PVPlacement(0, G4ThreeVector(0,0,0), T0SupportRing_Cu_log, "T0SupportRing_
 
 // --- 3. Posizionamento ---
 G4double nb_bottom_in_extMother = -118.9 * mm - extMother_Z_world; 
-G4double T0SupportRing_z_rel = nb_bottom_in_extMother + 59.4 * mm - T0SupportRing_H;
+G4double T0SupportRing_z_rel = nb_bottom_in_extMother + 59.4 * mm ;
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, T0SupportRing_z_rel), 
