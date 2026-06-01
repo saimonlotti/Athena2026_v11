@@ -850,7 +850,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double bottom_z_absorbers_position = Au1_thickness+Au2_thickness+Bi_thickness;
     G4double ACDthickness = 500*um;
     G4double ACD_distance = 1*mm;
-    G4double ACDarrayPos_z = XifuPos_z -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2);
+    G4double ACDarrayPos_z = XifuPos_z -1*(ACD_distance+bottom_z_absorbers_position+ACDthickness/2) - 0.16168*mm; //0.16168 mm per portare la superficie della cryoac a z=-1 
     G4double ACDpxlGAP = 20*um;
     G4double pxlheight = 10.05 * mm;
     G4double pxlwideside = pxlheight * 2 * pow(3,-0.5) * mm;
