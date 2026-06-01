@@ -973,7 +973,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double flare_rel_z = NbShieldPiece1_rel_z + NbShieldPiece1_height/2.0 + flare_height/2.0;
     G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
     (void)fpa_z_shift;
-    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0);
+    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0) - 3 * mm; // -118.9 per allineare il centro di massa dell'assembly con il centro di massa del cryophi, -3mm per sovrapposizione con cryophi
     G4double Nb_Assembly_z_world = 0;
     G4double extMother_Z_world_shift = - 37 * mm; // -37 per allineare il cryophi con fpa shell
     G4double extMother_Z_world = -1 * mm + extMother_Z_world_shift; 
