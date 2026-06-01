@@ -1,305 +1,168 @@
-sed -n '180,220p' /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc                                                                          
-        }                                                                                                                                                                                                                                               
-        else if (matName == "SiliconNitride" || matName == "Si3N4") {                                                                                                                                                                                   
-            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0, 0.6)); // Ciano                                                                                                                                                                                   
-            visAtt->SetForceSolid(true);                                                                                                                                                                                                                
-        }                                                                                                                                                                                                                                               
-                                                                                                                                                                                                                                                        
-        // --- Volumi di supporto e Vuoto ---                                                                                                                                                                                                           
-        else if (matName == "G4_Galactic" || matName == "G4_AIR") {                                                                                                                                                                                     
-            visAtt->SetVisibility(false);                                                                                                                                                                                                               
-        }                                                                                                                                                                                                                                               
-                                                                                                                                                                                                                                                        
-        else {                                                                                                                                                                                                                                          
-            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.1)); // Default trasparente                                                                                                                                                                     
-            visAtt->SetVisibility(true);                                                                                                                                                                                                                
-        }                                                                                                                                                                                                                                               
-                                                                                                                                                                                                                                                        
-        lv->SetVisAttributes(visAtt);                                                                                                                                                                                                                   
-    }                                                                                                                                                                                                                                                   
-}                                                                                                                                                                                                                                                       
-                                                                                                                                                                                                                                                        
-// Minimal helper: create composite/custom materials used in Construct()                                                                                                                                                                                
-void GDMLDetectorConstruction::BuildMaterials()                                                                                                                                                                                                         
-{                                                                                                                                                                                                                                                       
-    G4NistManager* nist = G4NistManager::Instance();                                                                                                                                                                                                    
-                                                                                                                                                                                                                                                        
-    // Elements                                                                                                                                                                                                                                         
-    G4Element* elH  = nist->FindOrBuildElement("H");                                                                                                                                                                                                    
-    G4Element* elC  = nist->FindOrBuildElement("C");                                                                                                                                                                                                    
-    G4Element* elN  = nist->FindOrBuildElement("N");                                                                                                                                                                                                    
-    G4Element* elO  = nist->FindOrBuildElement("O");                                                                                                                                                                                                    
-    G4Element* elMg = nist->FindOrBuildElement("Mg");                                                                                                                                                                                                   
-    G4Element* elAl = nist->FindOrBuildElement("Al");                                                                                                                                                                                                   
-    G4Element* elSi = nist->FindOrBuildElement("Si");                                                                                                                                                                                                   
-    G4Element* elP  = nist->FindOrBuildElement("P");                                                                                                                                                                                                    
-    G4Element* elS  = nist->FindOrBuildElement("S");                                                                                                                                                                                                    
-    G4Element* elCl = nist->FindOrBuildElement("Cl");                                                                                                                                                                                                   
-    G4Element* elCr = nist->FindOrBuildElement("Cr");                                                                                                                                                                                                   
-    G4Element* elMn = nist->FindOrBuildElement("Mn");                                                                                                                                                                                                   
-    G4Element* elFe = nist->FindOrBuildElement("Fe");                                                                                                                                                                                                   
-    G4Element* elNi = nist->FindOrBuildElement("Ni");                                                                                                                                                                                                   
-    G4Element* elCu = nist->FindOrBuildElement("Cu");         
-
-    sed -n '1,260p' /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc | sed -n '1,260p'                                                          
-#include "G4LogicalVolumeStore.hh"
-#include "G4RegionStore.hh"
-#include "GDMLDetectorConstruction.hh"
-#include "ACDSD.hh" //Sensitive Detector Class
-#include "DummySD.hh" //DummySensitiveDetector
-#include "TESSD.hh"
-#include "BSCSD.hh"
-#include "SHIELDSD.hh"
-#include "G4SDManager.hh"
-#include "G4GDMLParser.hh"
-#include "XifuParameterisation.hh"
-#include "CloserMeshParameterisation.hh"
-#include "MeshParameterisation.hh"
-#include "Mesh2Parameterisation.hh"
-#include "Mesh3Parameterisation.hh"
-#include "Mesh4Parameterisation.hh"
-#include "Mesh5Parameterisation.hh"
-#include "G4Material.hh"
-#include "G4NistManager.hh"
-#include "G4GeometryManager.hh"
-#include "G4UserLimits.hh"
-#include "G4SystemOfUnits.hh"
-#include "G4PhysicalConstants.hh"
-
-#include "G4LogicalVolume.hh"
-
-#include "G4Sphere.hh"
-#include "G4Box.hh"
-#include "G4Tubs.hh"
-#include "G4Cons.hh"
-#include "G4Polyhedra.hh"
-#include "G4Trap.hh"
-#include "G4GenericTrap.hh"
-#include "G4Trd.hh"
-#include "G4Hype.hh"
-#include "G4EllipticalTube.hh"
-#include "G4TessellatedSolid.hh"
-#include "G4QuadrangularFacet.hh"
-#include "G4TriangularFacet.hh"
-#include "G4ThreeVector.hh"
-#include "G4Transform3D.hh"
-#include "G4SubtractionSolid.hh"
-#include "G4UnionSolid.hh"
-#include "G4RotationMatrix.hh"
-#include "G4PVReplica.hh"
-#include "G4ExtrudedSolid.hh"
-
-#include "G4PVPlacement.hh"
-#include "G4PVParameterised.hh"
-#include "G4GeometryTolerance.hh"
-#include "G4VisAttributes.hh"
-#include "G4Colour.hh"
-#include "G4ios.hh"
-
-#include "globals.hh"
-
-#include <stdio.h>
-#include <math.h>
-#include <iostream>
-#include <fstream>
-#include <iomanip>   // format manipulation
-#include <string>
-#include <vector>
-#include <algorithm>
-#include <sstream>
-
-GDMLDetectorConstruction::GDMLDetectorConstruction()
-:  WorldLogVol(0)
-{;}
-
-GDMLDetectorConstruction::~GDMLDetectorConstruction() {
-}//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-void PrintLogicalVolumesAndRegions() {
-    std::ofstream outFile("LogicalVolumesAndRegions.txt");
-
-    if (!outFile.is_open()) {
-        G4cerr << "Error opening file for writing logical volumes and regions!" << G4endl;
-        return;
-    }
-
-    outFile << "List of Logical Volumes grouped by Regions (excluding vacuum):\n\n";
-
-    // Get the store of logical volumes.
-    auto logicalVolumes = G4LogicalVolumeStore::GetInstance(); 
-
-    // Use a map to group volumes by region name.
-    // Each key is a region name, and the vector holds pairs of (volume name, material name).
-    std::map<G4String, std::vector<std::pair<G4String, G4String>>> regionMap;
-
-    // Loop over all logical volumes.
-    for (auto* logicalVolume : *logicalVolumes) {
-        G4Material* material = logicalVolume->GetMaterial();
-
-        // Skip logical volumes made of vacuum.
-        if (material && material->GetName() == "G4_Galactic") {
-            continue;
-        }
-        G4String volumeName = logicalVolume->GetName();
-        G4Region* region = logicalVolume->GetRegion();
-
-        // Check if there is no region assigned or if the region is "DefaultRegionForTheWorld"
-        G4String regionName;
-        if (!region || region->GetName() == "DefaultRegionForTheWorld") {
-            regionName = "No Region Assigned";
-        } else {
-            regionName = region->GetName();
-        }
-
-        G4String materialName = material ? material->GetName() : "Unknown Material";
-
-        regionMap[regionName].push_back({volumeName, materialName});
-    }
-
-    // Iterate over the map to print volumes grouped by region.
-    for (const auto& regionPair : regionMap) {
-        outFile << "Region: " << regionPair.first << "\n";
-        for (const auto& volumeInfo : regionPair.second) {
-            outFile << "    Logical Volume: " << volumeInfo.first
-                    << ", Material: " << volumeInfo.second << "\n";
-        }
-        outFile << "\n";
-    }
-
-    outFile.close();
-}
-
-// --- Colorazione Automatica basata sul Materiale ---
-
-/*
-void ColorizeByMaterial() {
-    G4LogicalVolumeStore* lvStore = G4LogicalVolumeStore::GetInstance();
-     
-    for (auto const& lv : *lvStore) {
-        G4Material* mat = lv->GetMaterial();
-        G4String matName = mat->GetName();
-        G4VisAttributes* visAtt = new G4VisAttributes();
-
-        // --- Metalli Nobili e Schermi ---
-        if (matName == "G4_Au" || matName == "Au") {
-            visAtt->SetColour(G4Colour(1.0, 0.9, 0.0, 0.8)); // Oro
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "G4_Nb" || matName == "Nb") {
-            visAtt->SetColour(G4Colour(0.4, 0.7, 1.0, 0.6)); // Azzurro Niobio
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "Cryophy") {
-           visAtt->SetColour(G4Colour(0.3, 0.3, 0.3, 0.8)); // Grigio scuro
-            visAtt->SetForceSolid(true);
-        }
-         
-        // --- Rame e varianti di densità ---
-        else if (matName.contains("Cu") || matName.contains("Copper")) {
-            visAtt->SetColour(G4Colour(0.8, 0.4, 0.1, 0.7)); // Arancio Rame
-            visAtt->SetForceSolid(true);
-        }
-
-        // --- Alluminio e varianti ---
-        else if (matName.contains("Al")) {
-            visAtt->SetColour(G4Colour(0.6, 0.6, 0.6, 0.5)); // Grigio Alluminio
-            visAtt->SetForceSolid(true);
-        }
-
-        // --- Materiali Plastici e Compositi ---
-        else if (matName == "PEEK") {
-            visAtt->SetColour(G4Colour(0.9, 0.9, 0.8, 1.0)); // Crema/Beige
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "ElectronicMix_Material" || matName == "DEA1_Material") {
-            visAtt->SetColour(G4Colour(0.2, 0.6, 0.2, 0.6)); // Verde Elettronica
-            visAtt->SetForceSolid(true);
-        }
-
-        // --- Semiconduttori e Membrane ---
-        else if (matName == "G4_Si" || matName == "Si") {
-            visAtt->SetColour(G4Colour(0.0, 0.4, 0.8, 0.4)); // Blu trasparente
-            visAtt->SetForceSolid(true);
-        }
-        else if (matName == "SiliconNitride" || matName == "Si3N4") {
-            visAtt->SetColour(G4Colour(0.0, 1.0, 1.0, 0.6)); // Ciano
-            visAtt->SetForceSolid(true);
-        }
-
-        // --- Volumi di supporto e Vuoto ---
-        else if (matName == "G4_Galactic" || matName == "G4_AIR") {
-            visAtt->SetVisibility(false);
-        }
-         
-        else {
-            visAtt->SetColour(G4Colour(1.0, 1.0, 1.0, 0.1)); // Default trasparente
-            visAtt->SetVisibility(true);
-        }
-
-        lv->SetVisAttributes(visAtt);
-    }
-}
-
-// Minimal helper: create composite/custom materials used in Construct()
-void GDMLDetectorConstruction::BuildMaterials()
-{
-    G4NistManager* nist = G4NistManager::Instance();
-
-    // Elements
-    G4Element* elH  = nist->FindOrBuildElement("H");
-    G4Element* elC  = nist->FindOrBuildElement("C");
-    G4Element* elN  = nist->FindOrBuildElement("N");
-    G4Element* elO  = nist->FindOrBuildElement("O");
-    G4Element* elMg = nist->FindOrBuildElement("Mg");
-    G4Element* elAl = nist->FindOrBuildElement("Al");
-    G4Element* elSi = nist->FindOrBuildElement("Si");
-    G4Element* elP  = nist->FindOrBuildElement("P");
-    G4Element* elS  = nist->FindOrBuildElement("S");
-    G4Element* elCl = nist->FindOrBuildElement("Cl");
-    G4Element* elCr = nist->FindOrBuildElement("Cr");
-    G4Element* elMn = nist->FindOrBuildElement("Mn");
-    G4Element* elFe = nist->FindOrBuildElement("Fe");
-    G4Element* elNi = nist->FindOrBuildElement("Ni");
-    G4Element* elCu = nist->FindOrBuildElement("Cu");
-    G4Element* elZn = nist->FindOrBuildElement("Zn");
-    G4Element* elMo = nist->FindOrBuildElement("Mo");
-
-    // Aluminum Alloy 6061
-    if(!G4Material::GetMaterial("Al6061", false)) {
-        G4Material* Al6061 = new G4Material("Al6061", 2.70*g/cm3, 5);
-        Al6061->AddElement(elAl, 97.9*perCent);
-        Al6061->AddElement(elMg, 1.0*perCent);
-        Al6061->AddElement(elSi, 0.6*perCent);
-        Al6061->AddElement(elCu, 0.28*perCent);
-        Al6061->AddElement(elCr, 0.22*perCent);
-    }
-
-    // Stainless Steel 304L
-    if(!G4Material::GetMaterial("StainlessSteel304L", false)) {
-        G4Material* SS304L = new G4Material("StainlessSteel304L", 8.00*g/cm3, 4);
-        SS304L->AddElement(elFe, 69.0*perCent);
-        SS304L->AddElement(elCr, 19.0*perCent);
-        SS304L->AddElement(elNi, 10.0*perCent);
-        SS304L->AddElement(elMn, 2.0*perCent);
-    }
-
-    // FR4
-    if(!G4Material::GetMaterial("FR4", false)) {
-        G4Material* FR4 = new G4Material("FR4", 1.85*g/cm3, 5);
-        FR4->AddElement(elSi, 10);
-        FR4->AddElement(elO, 25);
-        FR4->AddElement(elC, 21);
-        FR4->AddElement(elH, 25);
-        FR4->AddElement(elCl, 1);
-    }
-
-    // Glass Polyimide
-    if(!G4Material::GetMaterial("GlassPolyimide", false)) {
-        G4Material* GlassPolyimide = new G4Material("GlassPolyimide", 1.95*g/cm3, 2);
-        GlassPolyimide->AddElement(elC, 44*perCent);
-        GlassPolyimide->AddElement(elO, 56*perCent);
-    }
-
-    // SiO2
-simone_lotti@athenaXifu00:~/simulazioni/Athena2026_SPLV10.4/athena-build$ nm /home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/athena.dir/src/GDMLDetectorConstruction.cc.o | c++filt | grep BuildMaterials || true
-                 U GDMLDetectorConstruction::BuildMaterials()
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc: In member function ‘void GDMLDetectorConstruction::BuildMaterials()’:
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:142:16: warning: unused variable ‘elP’ [-Wunused-variable]
+  142 |     G4Element* elP  = nist->FindOrBuildElement("P");
+      |                ^~~
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:143:16: warning: unused variable ‘elS’ [-Wunused-variable]
+  143 |     G4Element* elS  = nist->FindOrBuildElement("S");
+      |                ^~~
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:150:16: warning: unused variable ‘elZn’ [-Wunused-variable]
+  150 |     G4Element* elZn = nist->FindOrBuildElement("Zn");
+      |                ^~~~
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+<built-in>: warning:   by ‘operator’ [-Woverloaded-virtual]
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc: In member function ‘virtual G4VPhysicalVolume* GDMLDetectorConstruction::Construct()’:
+/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/src/GDMLDetectorConstruction.cc:741:20: note: variable tracking size limit exceeded with ‘-fvar-tracking-assignments’, retrying without
+  741 | G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
+      |                    ^~~~~~~~~~~~~~~~~~~~~~~~
