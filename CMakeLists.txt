@@ -38,6 +38,11 @@ file(GLOB headers ${PROJECT_SOURCE_DIR}/include/*.hh)
 add_executable(athena athena.cc ${sources} ${headers})
 target_link_libraries(athena ${Geant4_LIBRARIES})
 
+# Suppress noisy warnings and debug-info note on modern GCC/Clang builds
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  target_compile_options(athena PRIVATE -Wno-overloaded-virtual -fno-var-tracking-assignments)
+endif()
+
 #----------------------------------------------------------------------------
 # Copy all scripts to the build directory, i.e. the directory in which we
 # build B1. This is so that we can run the executable directly because it
