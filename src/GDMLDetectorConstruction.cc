@@ -1089,7 +1089,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double supTube_H    = 64.5 * mm - 6 * mm; // accorciato per sovrapposizioni
     G4double supTube_Rin  = 12.0 * mm;
     G4double supTube_Rout = 13.3 * mm;
-    G4double flare_bottom_world = Nb_Assembly_z_world + flare_rel_z - (flare_height * 0.5);
+    G4double flare_bottom_world = Nb_Assembly_z_world + 3 * mm+ flare_rel_z - (flare_height * 0.5);
     G4double contact_Z_rel = flare_bottom_world - extMother_Z_world;
     G4double supTube_z_center = contact_Z_rel - (supTube_H * 0.5) - 5.4 *mm ;
     G4double arm_L = 58.2 * mm;
@@ -3427,7 +3427,7 @@ G4LogicalVolume* T0ColdFingerTube_Cu_log = new G4LogicalVolume(T0ColdFingerTube_
 new G4PVPlacement(0, G4ThreeVector(0,0,0), T0ColdFingerTube_Cu_log, "T0ColdFingerTube_Cu_Phys", T0ColdFingerTube_log, false, 0, true);
 
 //new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", extMother_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift + 20 * mm), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift + 23 * mm), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
 const G4int nZ_T0ColdFingerFunnel = 2;
