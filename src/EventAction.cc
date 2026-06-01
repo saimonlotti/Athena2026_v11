@@ -155,7 +155,7 @@ void EventAction::EndOfEventAction(const G4Event* evt)
 		      << VertexKinE << '\t'
 		      << CProcessName << '\t'
 		      << num << '\t'
-		      << Position.getZ() << '\t' //temp to check surface position in absolute coordinates
+		      //<< Position.getZ() << '\t' //temp to check surface position in absolute coordinates
 		      << Gtime
 		      << '\n';
                 }
@@ -198,7 +198,7 @@ void EventAction::EndOfEventAction(const G4Event* evt)
 		  << VertexVolume << '\t'
 		  << CProcessName << '\t'
 		  << Volume << '\t'
-          << Position.getZ() << '\t' //temp to check surface position in absolute coordinates
+          //<< Position.getZ() << '\t' //temp to check surface position in absolute coordinates
 		  << Gtime
 		  << '\n';
 		  }
