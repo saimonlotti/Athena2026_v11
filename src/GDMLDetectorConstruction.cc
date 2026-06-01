@@ -1187,7 +1187,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     (void)cryoBottom;
     G4double EMC_ADR_outerMother_shift = 63.5 * mm;
     //G4double EMC_ADR_outerMother_z_pos = cryoBottom - EMC_ADR_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
-    G4double EMC_ADR_outerMother_z_pos = 0.0 * mm; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
+    G4double EMC_ADR_outerMother_z_pos = 2.0 * mm; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
     G4double EMC_ADRTube_shift = 161.0 * mm; // La cima dello schermo è a 161 mm dal cryoBottom. 
     G4double local_shield_top = -(EMC_ADRTube_shift - EMC_ADR_outerMother_shift);
     G4double EMC_ADR_local_tube_z = local_shield_top - (EMC_ADR_H / 2.0);
@@ -1403,7 +1403,7 @@ G4LogicalVolume* fpaMother_log = new G4LogicalVolume(fpaMother_solid,
 
 // 4.  Posizionamento
 G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0, 
-                                                G4ThreeVector(0, 0, fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm - 65 * mm),
+                                                G4ThreeVector(0, 0, fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm - 65 * mm - 3 * mm), // Posizione Z con shift per allineamento con EMC_ADR
                                                 fpaMother_log, 
                                                 "FPA_Mother_Phys", 
                                                 EMC_ADR_outerMother_log, 
@@ -1573,19 +1573,6 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "D
     Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   
     
     Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um  ),Xifu_log,"Xifu",DetAssembly_log, false, 0);
-
-// La superficie top di Xifu coincide con z = 0 nel frame di Nb_Assembly, calcolo la posizione Z di questa superficie nel frame del mondo: //da aggiornare
-    G4double z_surface =
-    cryoMother_z_pos
-  + EMC_ADR_outerMother_z_pos
-  + (fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm)
-  + extMother_Z_world;
-
-        (void)z_surface; // suppress unused-variable warning
-
-// G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl; 
-// Z superficie Xifu = 334.35 mm ---> confermato che è a z=0 nel world dopo aver shiftato il cryoMother.
-
 
   // Create the main array element box
   G4Box* arrayelement_box = new G4Box("arrayelement_box", arrayelement_size * 0.5, arrayelement_size * 0.5, arrayelement_thickness * 0.5);
