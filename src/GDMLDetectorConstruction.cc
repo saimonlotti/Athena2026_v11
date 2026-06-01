@@ -973,7 +973,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double flare_rel_z = NbShieldPiece1_rel_z + NbShieldPiece1_height/2.0 + flare_height/2.0;
     G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
     (void)fpa_z_shift;
-    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0) - 3 * mm; // -118.9 per allineare il centro di massa dell'assembly con il centro di massa del cryophi, -3mm per sovrapposizione con cryophi
+    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0) ; // -118.9 per allineare il centro di massa dell'assembly con il centro di massa del cryophi, -3mm per sovrapposizione con cryophi
     G4double Nb_Assembly_z_world = 0;
     G4double extMother_Z_world_shift = - 37 * mm; // -37 per allineare il cryophi con fpa shell
     G4double extMother_Z_world = -1 * mm + extMother_Z_world_shift; 
@@ -1260,7 +1260,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double Wafer_PEEK_dist = 2.6*mm;
     (void)Wafer_PEEK_dist;
 //    G4double DetAssembly_z_rel = Wafer_z_pos - Wafer_thick/2.0 - WaferCoating_thick/2.0 - 0.7 * mm  - ACD_Mother_Z_Half; 
-    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 ; 
+    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 - 3 * mm ; 
     G4double Wafer_inner_apothem = 6.8 * mm;
     G4double WaferCoating_z_pos = Wafer_z_pos - Wafer_thick * 0.5 - WaferCoating_thick * 0.5;
     G4double TopFlapsDensityratio = 0.7056;
@@ -3298,7 +3298,7 @@ new G4PVPlacement(0, G4ThreeVector(0,0,0), T0SupportRing_Cu_log, "T0SupportRing_
 
 // --- 3. Posizionamento ---
 G4double nb_bottom_in_extMother = -118.9 * mm - extMother_Z_world; 
-G4double T0SupportRing_z_rel = nb_bottom_in_extMother + 59.4 * mm + T0SupportRing_H / 2.0;
+G4double T0SupportRing_z_rel = nb_bottom_in_extMother + 59.4 * mm + T0SupportRing_H ;
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, T0SupportRing_z_rel), 
