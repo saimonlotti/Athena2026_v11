@@ -27,8 +27,8 @@ class ACDHit : public G4VHit
       inline void* operator new(size_t);
       inline void  operator delete(void*);
 
-      void Draw();
-      void Print();
+      void Draw() override;
+      void Print() override;
 
   public:
   
