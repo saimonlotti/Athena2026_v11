@@ -973,8 +973,8 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double flare_rel_z = NbShieldPiece1_rel_z + NbShieldPiece1_height/2.0 + flare_height/2.0;
     G4double fpa_z_shift = -150.0 * mm; // posizione mother criophy  rispetto a FPA
     (void)fpa_z_shift;
-    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0) ; // -118.9 per allineare il centro di massa dell'assembly con il centro di massa del cryophi, -3mm per sovrapposizione con cryophi
-    G4double Nb_Assembly_z_world = - 3.0 * mm;
+    G4double Nb_Assembly_z_world_shift = -118.9 * mm + (Nb_Assembly_H/2.0 - NbShieldPiece1_height/2.0);
+    G4double Nb_Assembly_z_world = 0;
     G4double extMother_Z_world_shift = - 37 * mm; // -37 per allineare il cryophi con fpa shell
     G4double extMother_Z_world = -1 * mm + extMother_Z_world_shift; 
     G4double extMother_H    = 270.00 * mm + 30 * mm; 
@@ -1089,7 +1089,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double supTube_H    = 64.5 * mm - 6 * mm; // accorciato per sovrapposizioni
     G4double supTube_Rin  = 12.0 * mm;
     G4double supTube_Rout = 13.3 * mm;
-    G4double flare_bottom_world = Nb_Assembly_z_world + 3 * mm+ flare_rel_z - (flare_height * 0.5);
+    G4double flare_bottom_world = Nb_Assembly_z_world + flare_rel_z - (flare_height * 0.5);
     G4double contact_Z_rel = flare_bottom_world - extMother_Z_world;
     G4double supTube_z_center = contact_Z_rel - (supTube_H * 0.5) - 5.4 *mm ;
     G4double arm_L = 58.2 * mm;
@@ -1187,7 +1187,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     (void)cryoBottom;
     G4double EMC_ADR_outerMother_shift = 63.5 * mm;
     //G4double EMC_ADR_outerMother_z_pos = cryoBottom - EMC_ADR_outerMother_shift; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
-    G4double EMC_ADR_outerMother_z_pos = 2.0 * mm; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
+    G4double EMC_ADR_outerMother_z_pos = 0.0 * mm; // Il centro è a 63.5 mm sotto il fondo di cryoTube1
     G4double EMC_ADRTube_shift = 161.0 * mm; // La cima dello schermo è a 161 mm dal cryoBottom. 
     G4double local_shield_top = -(EMC_ADRTube_shift - EMC_ADR_outerMother_shift);
     G4double EMC_ADR_local_tube_z = local_shield_top - (EMC_ADR_H / 2.0);
@@ -1260,7 +1260,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double Wafer_PEEK_dist = 2.6*mm;
     (void)Wafer_PEEK_dist;
 //    G4double DetAssembly_z_rel = Wafer_z_pos - Wafer_thick/2.0 - WaferCoating_thick/2.0 - 0.7 * mm  - ACD_Mother_Z_Half; 
-    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 - 3 * mm ; 
+    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 ; 
     G4double Wafer_inner_apothem = 6.8 * mm;
     G4double WaferCoating_z_pos = Wafer_z_pos - Wafer_thick * 0.5 - WaferCoating_thick * 0.5;
     G4double TopFlapsDensityratio = 0.7056;
@@ -1403,7 +1403,7 @@ G4LogicalVolume* fpaMother_log = new G4LogicalVolume(fpaMother_solid,
 
 // 4.  Posizionamento
 G4VPhysicalVolume* fpa_phys = new G4PVPlacement(0, 
-                                                G4ThreeVector(0, 0, fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm - 65 * mm - 3 * mm), // Posizione Z con shift per allineamento con EMC_ADR
+                                                G4ThreeVector(0, 0, fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm - 65 * mm),
                                                 fpaMother_log, 
                                                 "FPA_Mother_Phys", 
                                                 EMC_ADR_outerMother_log, 
@@ -1573,6 +1573,19 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "D
     Xifu_log =new G4LogicalVolume(Xifu_hex,G4_Galactic,"Xifu");   
     
     Xifu_phys=new G4PVPlacement(0, G4ThreeVector(XifuPos_x,XifuPos_y,XifuPos_z+0.0001*um  ),Xifu_log,"Xifu",DetAssembly_log, false, 0);
+
+// La superficie top di Xifu coincide con z = 0 nel frame di Nb_Assembly, calcolo la posizione Z di questa superficie nel frame del mondo: //da aggiornare
+    G4double z_surface =
+    cryoMother_z_pos
+  + EMC_ADR_outerMother_z_pos
+  + (fpa_z_world + EMC_ADR_outerMother_shift + EMC_ADRTube_shift + 10 * mm)
+  + extMother_Z_world;
+
+        (void)z_surface; // suppress unused-variable warning
+
+// G4cout << "\n\n\n\n\n Z superficie Xifu = " << z_surface/mm << " mm\n\n\n\n" << G4endl; 
+// Z superficie Xifu = 334.35 mm ---> confermato che è a z=0 nel world dopo aver shiftato il cryoMother.
+
 
   // Create the main array element box
   G4Box* arrayelement_box = new G4Box("arrayelement_box", arrayelement_size * 0.5, arrayelement_size * 0.5, arrayelement_thickness * 0.5);
@@ -3285,7 +3298,7 @@ new G4PVPlacement(0, G4ThreeVector(0,0,0), T0SupportRing_Cu_log, "T0SupportRing_
 
 // --- 3. Posizionamento ---
 G4double nb_bottom_in_extMother = -118.9 * mm - extMother_Z_world; 
-G4double T0SupportRing_z_rel = nb_bottom_in_extMother + 59.4 * mm ;
+G4double T0SupportRing_z_rel = nb_bottom_in_extMother + 59.4 * mm;
 
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, T0SupportRing_z_rel), 
@@ -3414,7 +3427,7 @@ G4LogicalVolume* T0ColdFingerTube_Cu_log = new G4LogicalVolume(T0ColdFingerTube_
 new G4PVPlacement(0, G4ThreeVector(0,0,0), T0ColdFingerTube_Cu_log, "T0ColdFingerTube_Cu_Phys", T0ColdFingerTube_log, false, 0, true);
 
 //new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", extMother_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift + 23 * mm), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
+new G4PVPlacement(0, G4ThreeVector(0,0, T0ColdFingerTube_z_center + extMother_Z_world_shift + Nb_Assembly_z_world_shift + 20 * mm), T0ColdFingerTube_log, "T0ColdFingerTube_Phys", Nb_Assembly_log, false, 0, true);
 
 // --- 3. Imbuto Superiore (G4Polycone) ---
 const G4int nZ_T0ColdFingerFunnel = 2;
