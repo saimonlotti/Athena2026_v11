@@ -4264,7 +4264,7 @@ G4UnionSolid* sat_solid = new G4UnionSolid("Satellite_Solid",
 // --- 4. Volume Logico ---
 G4LogicalVolume* Sat_log = new G4LogicalVolume(sat_solid, Al6061, "Satellite_Log");
 
-G4double sat_z_start = plc_floor_z_rel + (PLC_Thickness / 2.0) - 10.0 * mm; 
+G4double sat_z_start = plc_floor_z_rel + (PLC_Thickness / 2.0) + 10.0 * mm; 
 
 G4double sat_z_pos = sat_z_start + wall_half_height;
 
