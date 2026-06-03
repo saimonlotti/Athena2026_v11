@@ -1942,6 +1942,56 @@ new G4PVPlacement(0,
 
 IntermediateRegion->AddRootLogicalVolume(SidePanels_log);
 
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define and Place SQ-Mux SQUIDs ------------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Dimensioni dello SQUID MUX  ---
+G4double squid_thick  = 300.0 * nm;             // Spessore medio concordato (300 nm)
+G4double squid_area   = 45.8112 * mm2;          // Area sensibile totale per pannello
+G4double squid_side   = std::sqrt(squid_area);  // Forma quadrata (~6.7684 mm)
+
+G4double squid_half_dx = squid_thick / 2.0; 
+G4double squid_half_dy = squid_side / 2.0;  
+G4double squid_half_dz = squid_side / 2.0;  
+
+// --- 3. Creazione del Solido e del Volume Logico dello SQUID ---
+G4Box* squid_solid = new G4Box("Squid_Mux_Solid", squid_half_dx, squid_half_dy, squid_half_dz);
+G4LogicalVolume* squid_log = new G4LogicalVolume(squid_solid, Nb, "Squid_Mux_Log");
+
+// --- 4. Posizionamento Fisico su 4 delle 6 facce esterne ---
+G4double R_face = SidePanels_apo_out;       // Distanza dal centro alla superficie piana esterna
+G4double R_center = R_face + squid_half_dx; // Il centro dello SQUID viene spostato in fuori di metà del suo spessore per non intersecare il pannello
+
+for (G4int i = 0; i < 4; ++i) {
+    // Calcolo dell'angolo centrale della i-esima faccia
+    G4double phi = 30.0 * deg + i * 60.0 * deg; 
+    
+    // Coordinate del centro dello SQUID
+    G4double x_pos = R_center * std::cos(phi);
+    G4double y_pos = R_center * std::sin(phi);
+    G4double z_pos = SidePanels_z_center; 
+    
+    // Matrice di rotazione attorno a Z 
+    G4RotationMatrix* rotSQUID = new G4RotationMatrix();
+    rotSQUID->rotateZ(phi);
+    
+    // Piazzamento del volume fisico 
+    new G4PVPlacement(rotSQUID,
+                      G4ThreeVector(x_pos, y_pos, z_pos),
+                      squid_log,
+                      "Squid_Mux_Phys_" + std::to_string(i), // Nome univoco progressivo
+                      DetAssembly_log,
+                      false,
+                      i,                                     // Copy number (0-3)
+                      true);                                 // Overlap check abilitato
+}
+
+// --- 5. Registrazione del volume logico nella regione di tracking ---
+IntermediateRegion->AddRootLogicalVolume(squid_log);
+
+
 // ----------------------------------------------------------------------------------
 // -------------------- Define Hexagonal Shield 2 with Density Adjustment -----------
 // ----------------------------------------------------------------------------------
