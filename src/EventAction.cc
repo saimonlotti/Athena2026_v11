@@ -213,7 +213,7 @@ void EventAction::EndOfEventAction(const G4Event* evt)
         int numberHits = DummyCollection->entries();
 	auto& outDummy = fRunAction->DummyStream();
         if(!outDummy) {
-            G4cerr << "Cannot open outputDummy.dat" << G4endl;
+            G4cerr << "Cannot open outputSquid.dat" << G4endl;
         } else {
             for (int i = 0; i < numberHits; i++) {
                 DummyHit* hit = (*DummyCollection)[i];
