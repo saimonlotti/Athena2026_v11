@@ -1962,7 +1962,7 @@ G4Box* squid_solid = new G4Box("Squid_Mux_Solid", squid_half_dx, squid_half_dy, 
 G4LogicalVolume* squid_log = new G4LogicalVolume(squid_solid, Nb, "Squid_Mux_Log");
 
 // --- 4. Posizionamento Fisico su 4 delle 6 facce esterne ---
-G4double R_face = SidePanels_apo_out;       // Distanza dal centro alla superficie piana esterna
+G4double R_face = SidePanels_apo_out + 0.1 * mm;       // Distanza dal centro alla superficie piana esterna più un margine di 0.1 mm per evitare contatti
 G4double R_center = R_face + squid_half_dx; // Il centro dello SQUID viene spostato in fuori di metà del suo spessore per non intersecare il pannello
 
 for (G4int i = 0; i < 4; ++i) {
