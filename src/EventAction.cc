@@ -238,9 +238,6 @@ void EventAction::EndOfEventAction(const G4Event* evt)
 		  << Position.getZ()<< '\t'
 		  << EPreStep << '\t'
 		  << Edep    << '\t'
-		  << Momentum.getX() << '\t'
-		  << Momentum.getY() << '\t'
-		  << Momentum.getZ() << '\t'
 		  << DetectorName << '\t'
 		  << GlobalTime
 		  << '\n';

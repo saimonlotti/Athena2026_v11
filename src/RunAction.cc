@@ -32,11 +32,11 @@ void RunAction::BeginOfRunAction(const G4Run* aRun)
 // Apri in append testo
   fOutTES.open("outputTES.dat", std::ios::out | std::ios::app);
   fOutACD.open("outputACD.dat", std::ios::out | std::ios::app);
-  //fOutDummy.open("outputDummy.dat", std::ios::out | std::ios::app);
+  fOutDummy.open("outputSquid.dat", std::ios::out | std::ios::app);
 
   if(!fOutTES)   G4cerr << "Cannot open outputTES.dat" << G4endl;
   if(!fOutACD)   G4cerr << "Cannot open outputACD.dat" << G4endl;
-  //if(!fOutDummy) G4cerr << "Cannot open outputDummy.dat" << G4endl;
+  if(!fOutDummy) G4cerr << "Cannot open outputSquid.dat" << G4endl;
   
 }
 
