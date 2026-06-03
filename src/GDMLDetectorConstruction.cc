@@ -1472,8 +1472,8 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "D
   z_position += -AuCoating_thickness * 0.5;
   new G4PVPlacement(nullptr, G4ThreeVector(0, 0, z_position), Au_log, "Au_Coating", arrayelement_log, false, 0);
 
-  G4String coordinatesFile = "/home/simone_lotti/simulazioni/Athena2025_SPLV10.4/Center_coordinates.txt";
-  //G4String coordinatesFile = "../Center_coordinates.txt";
+  //G4String coordinatesFile = "/home/simone_lotti/simulazioni/Athena2025_SPLV10.4/Center_coordinates.txt";
+  G4String coordinatesFile = "../Center_coordinates.txt";
 
   XifuParameterisation* param = new XifuParameterisation(coordinatesFile);
 
