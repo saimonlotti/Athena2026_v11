@@ -3648,7 +3648,7 @@ G4LogicalVolume* nb2_log = new G4LogicalVolume(nb2_solid, Nb, "AmpSquid_NB2_Log"
 std::vector<G4TwoVector> ampSquid_positions = {
     {-30.0 * mm,  40.0 * mm },  // Esempio Chip 1 
     {-30.0 * mm,  -40.0 * mm },  // Esempio Chip 2 
-    { 30.0 * mm,   40.0 * mm }   // Esempio Chip 3
+    { 30.0 * mm,   40.0 * mm },   // Esempio Chip 3
     { 30.0 * mm,  -40.0 * mm }   // Esempio Chip 4 
 };
 
