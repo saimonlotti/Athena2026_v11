@@ -1976,7 +1976,7 @@ for (G4int i = 0; i < 4; ++i) {
     
     // Matrice di rotazione attorno a Z 
     G4RotationMatrix* rotSQUID = new G4RotationMatrix();
-    rotSQUID->rotateZ(phi);
+    rotSQUID->rotateZ(-phi);
     
     // Piazzamento del volume fisico 
     new G4PVPlacement(rotSQUID,
