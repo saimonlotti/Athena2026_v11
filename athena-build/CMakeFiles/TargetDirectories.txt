@@ -1,8 +1,0 @@
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/install/strip.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/install/local.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/edit_cache.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/athenaL2.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/install.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/list_install_components.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/rebuild_cache.dir
-/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/athena-build/CMakeFiles/athena.dir

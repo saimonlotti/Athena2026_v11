@@ -7,7 +7,7 @@
 #include "BSCSD.hh"
 #include "SHIELDSD.hh"
 #include "G4SDManager.hh"
-#include "G4GDMLParser.hh"
+//#include "G4GDMLParser.hh"
 #include "XifuParameterisation.hh"
 #include "CloserMeshParameterisation.hh"
 #include "MeshParameterisation.hh"
@@ -1988,7 +1988,7 @@ for (G4int i = 0; i < 4; ++i) {
                       true);                                 // Overlap check abilitato
 }
 
-// --- 5. Registrazione del volume logico nella regione di tracking ---
+// --- 5. Registrazione del volume logico nella regione ---
 IntermediateRegion->AddRootLogicalVolume(squid_log);
 
 
