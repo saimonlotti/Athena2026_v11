@@ -3615,6 +3615,88 @@ for (G4int i = 0; i < 3; i++) {
 
 IntermediateRegion->AddRootLogicalVolume(T2StagePCB_log);
 
+
+// ----------------------------------------------------------------------------------   
+// -------------------- Componenti AMP SQUID  ----------------------
+// ----------------------------------------------------------------------------------   
+
+// --- 1. Substrato di Silicio (Si) ---
+G4double si_side  = 4.0 * mm;
+G4double si_thick = 725.0 * um;
+
+G4Box* si_solid = new G4Box("AmpSquid_Si_Solid", si_side/2.0, si_side/2.0, si_thick/2.0);
+G4LogicalVolume* si_log = new G4LogicalVolume(si_solid, Si, "AmpSquid_Si_Log"); 
+
+// --- 2. Strato di Niobio NB1 ---
+G4double nb1_thick = 150.0 * nm;
+G4double nb1_area  = 2.75 * mm2;
+G4double nb1_side  = std::sqrt(nb1_area); // Approssimazione quadrata (~1.658 mm)
+
+G4Box* nb1_solid = new G4Box("AmpSquid_NB1_Solid", nb1_side/2.0, nb1_side/2.0, nb1_thick/2.0);
+G4LogicalVolume* nb1_log = new G4LogicalVolume(nb1_solid, Nb, "AmpSquid_NB1_Log");
+
+// --- 3. Strato di Niobio NB2 ---
+G4double nb2_thick = 250.0 * nm;
+G4double nb2_area  = 0.45 * mm2;
+G4double nb2_side  = std::sqrt(nb2_area); // Approssimazione quadrata (~0.671 mm)
+
+G4Box* nb2_solid = new G4Box("AmpSquid_NB2_Solid", nb2_side/2.0, nb2_side/2.0, nb2_thick/2.0);
+G4LogicalVolume* nb2_log = new G4LogicalVolume(nb2_solid, Nb, "AmpSquid_NB2_Log");
+
+// --- 4. posizioni dei chip sul piano del PCB (X, Y locali) ---
+// Essendo coordinate locali, lo zero (0,0) corrisponde al centro geometrico del poligono.
+std::vector<G4TwoVector> ampSquid_positions = {
+    {-30.0 * mm,  40.0 * mm },  // Esempio Chip 1 
+    {-30.0 * mm,  -40.0 * mm },  // Esempio Chip 2 
+    { 30.0 * mm,   40.0 * mm }   // Esempio Chip 3
+    { 30.0 * mm,  -40.0 * mm }   // Esempio Chip 4 
+};
+
+
+// --- 5. Ciclo di posizionamento dei componenti ---
+for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
+    G4double x_local = ampSquid_positions[j].x();
+    G4double y_local = ampSquid_positions[j].y();
+    
+    // Calcoliamo i piazzamenti in Z per stratificare correttamente i volumi.
+    // Partiamo dalla superficie superiore del PCB (+FPAframeBox_halfThick) e andiamo verso l'interno.
+    G4double z_surface = FPAframeBox_halfThick;
+    
+    G4double z_pos_nb2 = z_surface - (nb2_thick / 2.0);
+    G4double z_pos_nb1 = z_surface - nb2_thick - (nb1_thick / 2.0);
+    G4double z_pos_si  = z_surface - nb2_thick - nb1_thick - (si_thick / 2.0);
+    
+    // ID univoco per ogni chip per i passaggi di copia
+    G4int chip_id = j;
+
+    // Piazzamento dello strato NB2 (in cima a tutto)
+    new G4PVPlacement(nullptr, 
+                      G4ThreeVector(x_local, y_local, z_pos_nb2), 
+                      nb2_log, 
+                      "AmpSquid_NB2_Phys_" + std::to_string(chip_id), 
+                      T2StagePCB_log, false, chip_id, true);
+
+    // Piazzamento dello strato NB1 (subito sotto NB2)
+    new G4PVPlacement(nullptr, 
+                      G4ThreeVector(x_local, y_local, z_pos_nb1), 
+                      nb1_log, 
+                      "AmpSquid_NB1_Phys_" + std::to_string(chip_id), 
+                      T2StagePCB_log, false, chip_id, true);
+
+    // Piazzamento del Substrato di Silicio (sotto i film sottili di Niobio)
+    new G4PVPlacement(nullptr, 
+                      G4ThreeVector(x_local, y_local, z_pos_si), 
+                      si_log, 
+                      "AmpSquid_Si_Phys_" + std::to_string(chip_id), 
+                      T2StagePCB_log, false, chip_id, true);
+}
+
+IntermediateRegion->AddRootLogicalVolume(si_log);
+IntermediateRegion->AddRootLogicalVolume(nb1_log);
+IntermediateRegion->AddRootLogicalVolume(nb2_log);
+
+
+
 // ----------------------------------------------------------------------------------
 // -------------------------------- Schermo ADR -------------------------------------
 // ----------------------------------------------------------------------------------
@@ -4165,8 +4247,10 @@ inACDpxl_log->SetSensitiveDetector(ACDarraySD);
   
   G4VSensitiveDetector* DummySystemSD = new DummySD("DummySD");
   SDman->AddNewDetector(DummySystemSD);
-  //logicDummySystem->SetSensitiveDetector(DummySystemSD); // superfici registrazione particelle
-
+  squid_log->SetSensitiveDetector(DummySystemSD); // superfici registrazione particelle
+  si_log->SetSensitiveDetector(DummySystemSD);    // superfici registrazione particelle
+  nb1_log->SetSensitiveDetector(DummySystemSD);   // superfici registrazione particelle
+  nb2_log->SetSensitiveDetector(DummySystemSD);   // superfici registrazione particelle
 
 //------------------------------------------------------------------------------------------------------
   //---------------------    regions assignment: closer to the detector, lower the Ecut     --------------
