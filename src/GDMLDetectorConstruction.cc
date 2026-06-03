@@ -7,6 +7,7 @@
 #include "BSCSD.hh"
 #include "SHIELDSD.hh"
 #include "G4SDManager.hh"
+#include "G4Polycone.hh"
 //#include "G4GDMLParser.hh"
 #include "XifuParameterisation.hh"
 #include "CloserMeshParameterisation.hh"
