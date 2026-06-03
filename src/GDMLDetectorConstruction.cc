@@ -3660,7 +3660,8 @@ for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
     
     // Calcoliamo i piazzamenti in Z per stratificare correttamente i volumi.
     // Partiamo dalla superficie superiore del PCB (+FPAframeBox_halfThick) e andiamo verso l'interno.
-    G4double AmpSquid_z_surface = FPAframeBox_halfThick;
+    //G4double AmpSquid_z_surface = FPAframeBox_halfThick;
+    G4double AmpSquid_z_surface = 0.0; // Consideriamo il centro del PCB come riferimento Z=0 per i componenti
     
     G4double z_pos_nb2 = AmpSquid_z_surface - (nb2_thick / 2.0);
     G4double z_pos_nb1 = AmpSquid_z_surface - nb2_thick - (nb1_thick / 2.0);
