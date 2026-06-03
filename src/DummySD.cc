@@ -101,6 +101,12 @@ newHit->SetLogicalVolumeAtVertexName (VertexVolume);
 G4String Volume=track->GetVolume()->GetName();
 newHit->SetVolumeName (Volume);
 
+// If the volume is replicated/parameterized, record replica indices
+G4int replica = theTouchable->GetReplicaNumber();
+G4int parentReplica = theTouchable->GetReplicaNumber(1);
+newHit->SetChamberNb(replica);
+newHit->SetMotherChamberNb(parentReplica);
+
 //Get Vertex Position and Momentum Direction
 
 G4ThreeVector VertexPosition = track->GetVertexPosition();

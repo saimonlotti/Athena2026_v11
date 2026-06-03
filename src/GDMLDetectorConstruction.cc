@@ -4194,7 +4194,7 @@ ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 
 
 // ==================================================================================
-// ---  COSTRUZIONE E POSIZIONAMENTO DEL PLC FLOOR (300K) ---
+// ---  PLC FLOOR (300K) ---
 // ==================================================================================
 G4double PLC_Thickness = 80.0 * mm;
 G4double PLC_Floor_X   = 1.5 * m; // Ingombro X indicativo del piano di base
@@ -4222,6 +4222,63 @@ new G4PVPlacement(0,
                   true);
 
 ExternalRegion->AddRootLogicalVolume(PLC_Floor_log);
+
+// ----------------------------------------------------------------------------------
+// -------------------- Satellite ------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Dimensioni e Spessori ---
+G4double Sat_Thickness    = 0.5 * cm;          // Spessore di parete e tappo (5 mm)
+
+G4double Sat_Outer_Radius = 850.0 * mm;        // Aumentato per "abbracciare" tutto il PLC floor
+G4double Sat_Inner_Radius = Sat_Outer_Radius - Sat_Thickness; 
+
+G4double Sat_Total_Height = 20.0 * cm;        // Lunghezza totale del secchio (asse Z)
+
+// Scomposizione delle altezze per i sotto-solidi
+G4double wall_height      = Sat_Total_Height - Sat_Thickness; 
+G4double wall_half_height = wall_height / 2.0;
+G4double lid_half_height  = Sat_Thickness / 2.0; 
+
+// --- 2. Creazione dei Solidi Componenti ---
+// La parete laterale
+G4Tubs* sat_wall_solid = new G4Tubs("Sat_Wall_Solid", 
+                                    Sat_Inner_Radius, Sat_Outer_Radius, 
+                                    wall_half_height, 
+                                    0*deg, 360*deg);
+
+// Il tappo di chiusura sul fondo (disco pieno).  In teoria sarebbero le ottiche
+G4Tubs* sat_lid_solid = new G4Tubs("Sat_Lid_Solid", 
+                                   0.0, Sat_Outer_Radius, 
+                                   lid_half_height, 
+                                   0*deg, 360*deg);
+
+// --- 3. Unione dei Solidi --
+G4ThreeVector lid_offset(0, 0, wall_half_height + lid_half_height);
+
+G4UnionSolid* sat_solid = new G4UnionSolid("Satellite_Solid", 
+                                                   sat_wall_solid, 
+                                                   sat_lid_solid, 
+                                                   0, lid_offset);
+
+// --- 4. Volume Logico ---
+G4LogicalVolume* Sat_log = new G4LogicalVolume(sat_solid, Al6061, "Satellite_Log");
+
+G4double sat_z_start = plc_floor_z_rel + (PLC_Thickness / 2.0) - 10.0 * mm; 
+
+G4double sat_z_pos = sat_z_start + wall_half_height;
+
+// --- 6. Posizionamento Fisico nel World ---
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, sat_z_pos), 
+                  Sat_log, 
+                  "Satellite_Phys", 
+                  WorldLogVol, 
+                  false, 
+                  0, 
+                  true); // Overlap check abilitato
+
+ExternalRegion->AddRootLogicalVolume(Sat_log);
 
 
 //------------------------------------------------------------------------------------------------------

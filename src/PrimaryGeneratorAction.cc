@@ -19,13 +19,13 @@ namespace
   constexpr G4double kShootRadius = 177.0 * cm;
   constexpr G4double kZShift      = 70.0  * cm;
 
-  // Range energia (come nel codice originale)
+  // Range energia 
   constexpr G4double kEmin = 10.0 * MeV;
-  // proton: usi 10*MeV + u*10000*MeV -> max 10000 MeV
+  // proton: 10*MeV + u*10000*MeV -> max 10000 MeV
   constexpr G4double kEmaxProton = 10000.0 * MeV;
-  // alpha: usi 10*MeV + u*100000*MeV -> max 100000 MeV
+  // alpha: 10*MeV + u*100000*MeV -> max 100000 MeV
   constexpr G4double kEmaxAlpha  = 100000.0 * MeV;
-  // e-: usi 10*MeV + u*9990*MeV -> max 10000 MeV
+  // e-: 10*MeV + u*9990*MeV -> max 10000 MeV
   constexpr G4double kEmaxElectron = 10000.0 * MeV;
 
   inline G4double RandU() { return G4UniformRand(); }
@@ -256,15 +256,17 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
 
     const G4ThreeVector dir = (p1 - p0); // Geant4 normalizza internamente
 
-    /*
+    
     particleGun->SetParticleEnergy(energy);
     particleGun->SetParticlePosition(p0);
     particleGun->SetParticleMomentumDirection(dir);
-    */
+    
+    //test sparando sul rilevatore
+    /*
     particleGun->SetParticleEnergy(1.*GeV);
     particleGun->SetParticlePosition(G4ThreeVector(0.1 * mm, 0.1 * mm,50.*cm));
     particleGun->SetParticleMomentumDirection(G4ThreeVector(0.,0.,-1.));
-    
+    */
   }
 
   particleGun->GeneratePrimaryVertex(anEvent);
