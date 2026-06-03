@@ -4228,12 +4228,12 @@ ExternalRegion->AddRootLogicalVolume(PLC_Floor_log);
 // ----------------------------------------------------------------------------------
 
 // --- 1. Dimensioni e Spessori ---
-G4double Sat_Thickness    = 0.5 * cm;          // Spessore di parete e tappo (5 mm)
+G4double Sat_Thickness    = 0.5 * cm;          // Spessore  parete (5 mm)
 
-G4double Sat_Outer_Radius = 850.0 * mm;        // Aumentato per "abbracciare" tutto il PLC floor
+G4double Sat_Outer_Radius = 1.0 * m;        // 
 G4double Sat_Inner_Radius = Sat_Outer_Radius - Sat_Thickness; 
 
-G4double Sat_Total_Height = 20.0 * cm;        // Lunghezza totale del secchio (asse Z)
+G4double Sat_Total_Height = 60.0 * cm;        // Lunghezza totale (asse Z)
 
 // Scomposizione delle altezze per i sotto-solidi
 G4double wall_height      = Sat_Total_Height - Sat_Thickness; 
@@ -4266,7 +4266,8 @@ G4LogicalVolume* Sat_log = new G4LogicalVolume(sat_solid, Al6061, "Satellite_Log
 
 G4double sat_z_start = plc_floor_z_rel + (PLC_Thickness / 2.0) + 10.0 * mm; 
 
-G4double sat_z_pos = sat_z_start + wall_half_height;
+//G4double sat_z_pos = sat_z_start + wall_half_height;
+G4double sat_z_pos = z_base_VG1 + 25 * mm; // Posizionamento dopo la VG1
 
 // --- 6. Posizionamento Fisico nel World ---
 new G4PVPlacement(0, 
