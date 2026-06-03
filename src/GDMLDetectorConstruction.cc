@@ -4264,10 +4264,9 @@ G4UnionSolid* sat_solid = new G4UnionSolid("Satellite_Solid",
 // --- 4. Volume Logico ---
 G4LogicalVolume* Sat_log = new G4LogicalVolume(sat_solid, Al6061, "Satellite_Log");
 
-G4double sat_z_start = plc_floor_z_rel + (PLC_Thickness / 2.0) + 10.0 * mm; 
-
+//G4double sat_z_start = plc_floor_z_rel + (PLC_Thickness / 2.0) + 10.0 * mm; 
 //G4double sat_z_pos = sat_z_start + wall_half_height;
-G4double sat_z_pos = z_base_VG1 + 25 * mm; // Posizionamento dopo la VG1
+G4double sat_z_pos = z_base_VG1 + wall_half_height + 25 * mm; // Posizionamento dopo la VG1
 
 // --- 6. Posizionamento Fisico nel World ---
 new G4PVPlacement(0, 
