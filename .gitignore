@@ -22,6 +22,7 @@ venv/
 *.npz
 *.bin
 *.heprep
+*.dat
 output*
 
 # OS

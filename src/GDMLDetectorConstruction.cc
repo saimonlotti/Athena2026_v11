@@ -1037,7 +1037,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double EMC_ADR_cone_R2in  = 172.5 * mm; // Top
     G4double EMC_ADR_cone_R2out = 173.2 * mm; // Top
     G4double cone_z_pos = EMC_ADR_baseRing_z_pos + baseRing_H/2.0 + EMC_ADR_cone_H/2.0;
-    G4double EMC_ADR_topCap_Rin  = 30.0 * mm;
+    G4double EMC_ADR_topCap_Rin  = 40.0 * mm;
     G4double EMC_ADR_topCap_Rout = 173.2 * mm;
     G4double EMC_ADR_topCap_H    = 1.0 * mm;
     G4double topCap_z_pos = cone_z_pos + (EMC_ADR_cone_H / 2.0) + (EMC_ADR_topCap_H / 2.0);
@@ -3994,9 +3994,9 @@ BuildThermalFilter("THF0", z_THF0_relativa, 50.0 * mm, lastNbTube_Rout, THF0_fra
 
 G4double z_THF4_assoluta = 145.0 * mm;
 G4double THF4_frame_H = 2.0 * mm;
-G4double z_THF4_relativa = fpaNeck2_H / 2.0 + fpaNeck2_z_rel + 65 * mm + THF4_frame_H / 2.0;
-//BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
-// è più largo dell'apertura dello shield. o non va li o le dimensioni non sono aggiornate
+//G4double z_THF4_relativa = fpaNeck2_H / 2.0 + fpaNeck2_z_rel + 65 * mm + THF4_frame_H / 2.0;
+G4double z_THF4_relativa = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + THF4_frame_H / 2.0;
+
 BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout + 2 * mm, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
     (void)z_THF4_assoluta;
 
@@ -4070,7 +4070,6 @@ BuildVGrooveStage("VG3_50K",
 // ----------------------------------------------------------------------------------
 
 
-/
 // --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
 // Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
 // 0 = Open
@@ -4199,8 +4198,8 @@ ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
 // ---  PLC FLOOR (300K) ---
 // ==================================================================================
 G4double PLC_Thickness = 80.0 * mm;
-G4double PLC_Floor_X   = 1.5 * m; // Ingombro X indicativo del piano di base
-G4double PLC_Floor_Y   = 1.5 * m; // Ingombro Y indicativo del piano di base
+G4double PLC_Floor_X   = 1.2 * m; // Ingombro X indicativo del piano di base
+G4double PLC_Floor_Y   = 1.2 * m; // Ingombro Y indicativo del piano di base
 G4double PLC_Hole_R    = 110.0 * mm;  // Apertura per il passaggio del fascio cono (zona CAS/MXS)
 
 G4Box* plc_floor_outer = new G4Box("PLC_Floor_Outer", PLC_Floor_X / 2.0, PLC_Floor_Y / 2.0, PLC_Thickness / 2.0);
