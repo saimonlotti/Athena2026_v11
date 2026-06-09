@@ -4070,10 +4070,11 @@ BuildVGrooveStage("VG3_50K",
 // ----------------------------------------------------------------------------------
 
 
+/
 // --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
 // Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
 // 0 = Open
-// 1 = OBF Thin 
+// 1 = OBF Thin // da eliminare
 // 2 = OBF Thick 
 // 3 = Thick Filter (Berillio) 
 // 4 = Closed (Pannello pieno) 
@@ -4082,7 +4083,7 @@ G4int activePosition = 2; //
 // --- 2. Parametri Geometrici ---
 G4int nPositions = 5;                                     
 G4double FW_Aperture_R   = (160.0 * mm) / 2.0;             // Apertura netta di 160 mm 
-G4double FW_Rout         = 255.0 * mm;                     // Raggio esterno stimato della ruota
+G4double FW_Rout         = 260.0 * mm;                     // Raggio esterno stimato della ruota
 G4double FW_Rin          = 25.0 * mm;                      // Raggio del perno centrale
 G4double FW_H            = 12.0 * mm;                      // Spessore della ruota
 G4double FW_Center_Dist  = 155.0 * mm;                     // Distanza dei centri dei filtri dal perno
@@ -4131,7 +4132,7 @@ for (G4int i = 0; i < nPositions; i++) {
         // SLOT 0: OPEN -> Nessun volume inserito, passa il vuoto del World
     }
     else if (i == 1) {
-        // SLOT 1: OBF THIN (Filtro Sottile)
+        // SLOT 1: OBF THIN (Filtro Sottile) // sostituire con pos chiusa: 5 mm molibdeno
         G4double t_poly = 45.0 * nm; 
         G4double t_al   = 30.0 * nm; 
 
@@ -4147,8 +4148,8 @@ for (G4int i = 0; i < nPositions; i++) {
     }
     else if (i == 2) {
         // SLOT 2: OBF THICK (Filtro Spesso)
-        G4double t_poly = 75.0 * nm; 
-        G4double t_al   = 60.0 * nm; 
+        G4double t_poly = 150.0 * nm; 
+        G4double t_al   = 70.0 * nm; 
 
         // Membrana di Poliimmide
         G4Tubs* thick_poly_solid = new G4Tubs("OBF_Thick_Poly_Solid", 0.0, FW_Aperture_R, t_poly / 2.0, 0*deg, 360*deg);
@@ -4191,6 +4192,7 @@ new G4PVPlacement(FW_rot,
 
 // --- 7. Assegnazione alla Regione di Competenza ---
 ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
+
 
 
 // ==================================================================================
