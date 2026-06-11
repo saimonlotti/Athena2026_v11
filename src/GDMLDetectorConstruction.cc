@@ -652,7 +652,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
 
   
     G4double phiStart = 0;
-    G4double phiTotal = 0;
+    G4double phiTotal = 360;
     G4double XifuPos_x = 0.0*mm;
     G4double XifuPos_y = 0.0*mm;
     G4double Au1_thickness = 20 * nm;
