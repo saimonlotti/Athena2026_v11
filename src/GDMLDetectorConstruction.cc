@@ -1130,7 +1130,8 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4LogicalVolume* primaryGenSphere_log = new G4LogicalVolume(primaryGenSphere_solid,
                                                                  G4_Galactic,
                                                                  "PrimaryGenerationSphere_Log");
-    new G4PVPlacement(0,
+    /*
+        new G4PVPlacement(0,
                       G4ThreeVector(0.0, 0.0, primaryGenSphere_zCenter),
                       primaryGenSphere_log,
                       "PrimaryGenerationSphere_Phys",
@@ -1138,6 +1139,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
                       false,
                       0,
                       true);
+    */
 
 // ----------------------------------------------------------------------------------
 // ---------------------------- Cryostat Mother Volume  -----------------------------
