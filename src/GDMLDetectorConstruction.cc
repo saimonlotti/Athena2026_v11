@@ -1120,8 +1120,25 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     WorldLogVol = new G4LogicalVolume(WorldVol_box, G4_Galactic,"WorldVol",0,0,0);
     WorldVol_phys = new G4PVPlacement(0,G4ThreeVector(),WorldLogVol,"WorldVol",0,false,0);
 
+    // Sfera di generazione dei primari: corrisponde alla sfera usata in PrimaryGeneratorAction
+    G4double primaryGenSphere_R = 200.0 * cm;
+    G4double primaryGenSphere_zCenter = -40.0 * cm;
+    G4Sphere* primaryGenSphere_solid = new G4Sphere("PrimaryGenerationSphere_Solid",
+                                                    primaryGenSphere_R-1*um, primaryGenSphere_R,
+                                                    0.0 * deg, 360.0 * deg,
+                                                    0.0 * deg, 180.0 * deg);
+    G4LogicalVolume* primaryGenSphere_log = new G4LogicalVolume(primaryGenSphere_solid,
+                                                                 G4_Galactic,
+                                                                 "PrimaryGenerationSphere_Log");
+    new G4PVPlacement(0,
+                      G4ThreeVector(0.0, 0.0, primaryGenSphere_zCenter),
+                      primaryGenSphere_log,
+                      "PrimaryGenerationSphere_Phys",
+                      WorldLogVol,
+                      false,
+                      0,
+                      true);
 
-    
 // ----------------------------------------------------------------------------------
 // ---------------------------- Cryostat Mother Volume  -----------------------------
 // ----------------------------------------------------------------------------------

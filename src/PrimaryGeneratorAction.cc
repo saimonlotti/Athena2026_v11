@@ -16,8 +16,8 @@
 namespace
 {
   // --- Costanti geometriche ---
-  constexpr G4double kShootRadius = 177.0 * cm;
-  constexpr G4double kZShift      = 70.0  * cm;
+  constexpr G4double kShootRadius = 200.0 * cm;
+  constexpr G4double kZShift      = 40.0  * cm;
 
   // Range energia 
   constexpr G4double kEmin = 10.0 * MeV;
