@@ -2333,10 +2333,14 @@ G4Tubs* Au_collar_raw = new G4Tubs("Au_Collar_Raw",
 G4SubtractionSolid* Au_collar_solid = new G4SubtractionSolid("Au_Collar_Solid", Au_collar_raw, collar_raw, 0, G4ThreeVector(0,0,0));
 G4LogicalVolume* Au_collar_log = new G4LogicalVolume(Au_collar_solid, Au, "Au_Collar_Log");
 
+/*
+// Commentato l'ore perchè non è più nei requirement
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_base),   Au_base_log,   "Au_Base_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_cone),   Au_cone_log,   "Au_Cone_Phys",   PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_bevel),  Au_bevel_log,  "Au_Bevel_Phys",  PEEK_mother_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar + bevel_H/2.), Au_collar_log, "Au_Collar_Phys", PEEK_mother_log, false, 0, true);
+*/
+
 
 InnerRegion->AddRootLogicalVolume(Au_base_log);
 InnerRegion->AddRootLogicalVolume(Au_cone_log);
@@ -2921,7 +2925,8 @@ G4LogicalVolume* PEEK_triple_layer_log = new G4LogicalVolume(PEEK_triple_layer_s
 // Sopra il disco di chiusura 
 
 new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), Nb_triple_layer_log, "Nb_Triple_layer_Phys", Nb_Assembly_log, false, 0, true);
-new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), Au_triple_layer_log, "Au_Triple_layer_Phys", Nb_Assembly_log, false, 0, true);
+// commmentato perchè non fa più parte dei requirements
+//new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), Au_triple_layer_log, "Au_Triple_layer_Phys", Nb_Assembly_log, false, 0, true);
 new G4PVPlacement(0, G4ThreeVector(0, 0, triple_z_center), PEEK_triple_layer_log, "PEEK_Triple_layer_Phys", Nb_Assembly_log, false, 0, true);
 
 // Region Assignment
@@ -4293,9 +4298,12 @@ BuildThermalFilter("THF0", z_THF0_relativa, 50.0 * mm, lastNbTube_Rout, THF0_fra
 G4double z_THF4_assoluta = 145.0 * mm;
 G4double THF4_frame_H = 2.0 * mm;
 //G4double z_THF4_relativa = fpaNeck2_H / 2.0 + fpaNeck2_z_rel + 65 * mm + THF4_frame_H / 2.0;
-G4double z_THF4_relativa = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + THF4_frame_H / 2.0;
+G4double z_THF4_relativa = topCap_upper_surface + THF4_frame_H / 2.0;
 
-BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout + 2 * mm, THF4_frame_H, 60.0 * nm, 30.0 * nm, fpaMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
+//G4cout << G4endl << G4endl << "THF4: z_THF4_relativa = " << z_THF4_relativa / mm << " mm" << G4endl << G4endl;
+
+
+BuildThermalFilter("THF4", z_THF4_relativa, 80.0 * mm, fpaNeck_Rout + 2 * mm, THF4_frame_H, 60.0 * nm, 30.0 * nm, EMC_ADR_outerMother_log, InnerRegion, true, 4 * mm, 40 * um, 80 * um);
     (void)z_THF4_assoluta;
 
 // --- FILTRO THF50  ---
