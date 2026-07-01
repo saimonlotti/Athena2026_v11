@@ -2497,6 +2497,90 @@ InnerRegion->AddRootLogicalVolume(coil_log);
 
 
 // ----------------------------------------------------------------------------------
+// ------------------ PEEK CONNECTION SOLID (SPLIT APPROACH) ------------------------
+// ----------------------------------------------------------------------------------
+
+// 1. Calcolo delle altezze e delle quote nel frame di Nb_Assembly_log
+G4double z_collar_top_abs   = z_PEEK_Mother + PEEK_base_thick + cone_H + collar_H; // Top del PEEK_collar
+G4double z_triple_bot_abs   = triple_z_center - triple_H / 2.0;                    // Bottom del PEEK_triple_layer
+G4double transition_total_H = z_triple_bot_abs - z_collar_top_abs;                // Altezza totale del vuoto (7.4 mm)
+
+// Definizione delle altezze dei due sub-segmenti
+G4double h1_inside_mother   = extra_height + 0.3 * mm;                             // Spazio dentro PEEK_mother (1.3 mm)
+G4double h2_inside_nb       = transition_total_H - h1_inside_mother;               // Spazio residuo dentro Nb_Assembly (6.1 mm)
+
+// 2. Definizione dei raggi di accoppiamento (estratti dal tuo codice e CAD)
+G4double rMin_start = 13.00 * mm; // Raggio interno del PEEK_collar
+G4double rMax_start = 14.00 * mm; // Raggio esterno del PEEK_collar
+
+G4double rMin_end   = nb_Rin_bot - au_thickness - peek_thickness; // Raggio interno PEEK_triple_layer (~13.79 mm)
+G4double rMax_end   = nb_Rin_bot - au_thickness;                  // Raggio esterno PEEK_triple_layer (~14.04 mm)
+
+// Interpolazione lineare per trovare i raggi al confine tra i due volumi madre
+G4double fraction_mid = h1_inside_mother / transition_total_H;
+G4double rMin_mid     = rMin_start + fraction_mid * (rMin_end - rMin_start);
+G4double rMax_mid     = rMax_start + fraction_mid * (rMax_end - rMax_start);
+
+
+// ----------------------------------------------------------------------------------
+// PARTE 1: Posizionata dentro PEEK_mother_log
+// ----------------------------------------------------------------------------------
+G4Cons* connector_part1_solid = new G4Cons("PEEK_connector_part1_Solid",
+                                            rMin_start, rMax_start, // Base inferiore (colletto)
+                                            rMin_mid, rMax_mid,     // Base superiore (confine madre)
+                                            h1_inside_mother / 2.0,
+                                            0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* connector_part1_log = new G4LogicalVolume(connector_part1_solid, PEEK, "PEEK_connector_part1_log");
+InnerRegion->AddRootLogicalVolume(connector_part1_log);
+
+// Posizionamento locale (Z=0 è la base inferiore del Polycone PEEK_mother)
+G4double part1_local_z = (PEEK_base_thick + cone_H + collar_H) + (h1_inside_mother / 2.0);
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, part1_local_z),
+                  connector_part1_log, 
+                  "PEEK_connector_part1_Phys",
+                  PEEK_mother_log, 
+                  false, 0, true);
+
+InnerRegion->AddRootLogicalVolume(connector_part1_log);
+
+// ----------------------------------------------------------------------------------
+// PARTE 2: Posizionata direttamente dentro Nb_Assembly_log
+// ----------------------------------------------------------------------------------
+G4Cons* connector_part2_solid = new G4Cons("PEEK_connector_part2_Solid",
+                                            rMin_mid, rMax_mid,     // Base inferiore (confine madre)
+                                            rMin_end, rMax_end,     // Base superiore (triple layer)
+                                            h2_inside_nb / 2.0,
+                                            0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* connector_part2_log = new G4LogicalVolume(connector_part2_solid, PEEK, "PEEK_connector_part2_Log");
+InnerRegion->AddRootLogicalVolume(connector_part2_log);
+
+// Posizionamento globale dentro Nb_Assembly_log
+G4double part2_nb_z = z_PEEK_Mother + (PEEK_base_thick + cone_H + collar_H) + h1_inside_mother + (h2_inside_nb / 2.0);
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, part2_nb_z),
+                  connector_part2_log, 
+                  "PEEK_connector_part2_Phys",
+                  Nb_Assembly_log, 
+                  false, 0, true);
+
+InnerRegion->AddRootLogicalVolume(connector_part2_log);
+
+
+
+
+
+
+
+
+
+
+
+// ----------------------------------------------------------------------------------
 // -------------------- Niobium Screen Assembly (Mother Volume) --------------------
 // ----------------------------------------------------------------------------------
 
