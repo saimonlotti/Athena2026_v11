@@ -608,6 +608,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4Element* elMn = nist->FindOrBuildElement("Mn");
     G4Element* elFe = nist->FindOrBuildElement("Fe");
     G4Element* elNi = nist->FindOrBuildElement("Ni");
+    G4Element* elTi = nist->FindOrBuildElement("Ti");
     G4Element* elCu = nist->FindOrBuildElement("Cu");
     G4Element* elZn = nist->FindOrBuildElement("Zn");
     G4Element* elMo = nist->FindOrBuildElement("Mo");
@@ -617,7 +618,7 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     (void)N;(void)Fe;(void)C;(void)Mn;(void)P;(void)S;(void)Cr;(void)air;(void)Mo;
     (void)Nb;(void)Ti;(void)BC;(void)Mg;(void)Zn;(void)W;(void)Pa;(void)Be;(void)G4_Galactic;
     (void)elH;(void)elC;(void)elN;(void)elO;(void)elMg;(void)elAl;(void)elSi;(void)elP;(void)elS;
-    (void)elCl;(void)elCr;(void)elMn;(void)elFe;(void)elNi;(void)elCu;(void)elZn;(void)elMo;
+    (void)elCl;(void)elCr;(void)elMn;(void)elFe;(void)elNi;(void)elTi;(void)elCu;(void)elZn;(void)elMo;
   // Build materials in helper to reduce Construct() size
   BuildMaterials();
 
@@ -783,7 +784,14 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double collar_H = 3* mm;
     G4double PEEK_total_height = PEEK_base_thick + cone_H + collar_H; 
     G4double z_PEEK_Mother;// = 2.6 * mm + PEEK_total_height / 2.0; //2.6 è la distanza dal wafer
-    G4double rel_z_base = -PEEK_total_height/2.0 + PEEK_base_thick/2.0;
+    //G4double rel_z_base = -PEEK_total_height/2.0 + PEEK_base_thick/2.0;
+    G4double extra_height = 1 * mm; // Extra height to accommodate the magnetic coil
+    G4double z_base_bottom   = 0.0 * mm;
+    G4double z_base_top      = PEEK_base_thick; 
+    G4double z_cone_top      = z_base_top + cone_H;
+    G4double z_collar_top    = z_cone_top + collar_H + extra_height;
+    //G4double PEEK_total_height_poly = PEEK_total_height + extra_height; 
+    G4double rel_z_base = z_base_bottom + PEEK_base_thick/2.0;
     G4double rel_z_cone = rel_z_base + PEEK_base_thick/2.0 + cone_H/2.0;
     G4double rel_z_bevel = rel_z_base + PEEK_base_thick/2.0 + cone_H + bevel_H/2.0;
     G4double rel_z_collar = rel_z_base + PEEK_base_thick/2.0 + cone_H + collar_H/2.0;
@@ -1080,12 +1088,12 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double cryoMother_z_pos = topCap_z_pos + EMC_ADR_topCap_H / 2.0 + 333.2*mm - (cryoMother_H / 2.0) - z_xifu_rel + 139.357 * mm - 0.00205982 * mm; //superficie del detector in z=0
     G4double DetAssembly_Rout = nbTube_seg_Rin;// 51.50 * mm;
     G4double delta_lowpeek = 6.4*mm; // il gap tra il top del niobio e il top dello shielding di peek
-    z_PEEK_Mother = cap_z_center - cap_height/2.0 - PEEK_total_height/2.- delta_lowpeek;
+    z_PEEK_Mother = cap_z_center - cap_height/2.0 - PEEK_total_height - delta_lowpeek;
     G4double WaferCoating_thick = 3 * um;
     G4double Wafer_PEEK_dist = 2.6*mm;
     (void)Wafer_PEEK_dist;
 //    G4double DetAssembly_z_rel = Wafer_z_pos - Wafer_thick/2.0 - WaferCoating_thick/2.0 - 0.7 * mm  - ACD_Mother_Z_Half; 
-    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 ; 
+    G4double DetAssembly_z_rel = z_PEEK_Mother - PEEK_total_height/2.0 - 2.6 * mm + TopFlapsThickness + TopFlapsUpThickness - DetAssembly_H/2.0 + 5 * mm; 
     G4double Wafer_inner_apothem = 6.8 * mm;
     G4double WaferCoating_z_pos = Wafer_z_pos - Wafer_thick * 0.5 - WaferCoating_thick * 0.5;
     G4double TopFlapsDensityratio = 0.7056;
@@ -2185,14 +2193,56 @@ IntermediateRegion->AddRootLogicalVolume(SupStructHexPlate_log);
 // -------------------- Define PEEKlowShield  --------------------------
 // ----------------------------------------------------------------------------------
 
+/*
 G4Tubs* PEEK_mother_solid = new G4Tubs("PEEK_Mother_Solid", 
                                         0, PEEK_mother_Rout, 
-                                        PEEK_total_height/2.0, 
+                                        PEEK_total_height/2.0 + extra_height, // aggiungo l'altezza extra per contenere anche la magnetic coil, che è più alta del PEEK totale 
                                         0*deg, 360*deg);
 
 G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid, 
                                                        G4_Galactic, 
                                                        "PEEK_Mother_Log");
+*/
+
+
+
+// 2. Definiamo i raggi nei vari punti di transizione
+G4double R_max_base   = PEEK_mother_Rout; // Il raggio largo inferiore (~49 mm + 2*AuThick)
+G4double R_max_collar = 25 * mm; // 
+
+// Numero di piani di transizione (Z-planes)
+const G4int numPlanes = 4;
+
+G4double zPlanes[numPlanes] = {
+    z_base_bottom,  // 0: Base inferiore
+    z_base_top + 5 * mm,     // 1: Fine della base dritta / Sopra inizio cono
+    z_cone_top + 1.3 * mm,     // 2: Fine del cono / Inizio collo stretto
+    z_collar_top + 0.3 * mm  // 3: Fine del collo (inclusa estensione Coil)
+};
+
+G4double rInnerPEEKmother[numPlanes] = { 0.0, 0.0, 0.0, 0.0 }; // Madre piena all'interno
+
+G4double rOuterPEEKmother[numPlanes] = {
+    R_max_base,     // 0: Raggio base largo
+    R_max_base,     // 1: Mantiene raggio largo fino a inizio restringimento
+    R_max_collar + 5 * mm,   // 2: Il raggio si è stretto fino al valore del collo
+    R_max_collar    // 3: Mantiene il raggio stretto fino in cima
+};
+
+// 3. Creazione del Solido Polycone
+G4Polycone* PEEK_mother_solid = new G4Polycone("PEEK_Mother_Poly_Solid",
+                                               0.0 * deg, 360.0 * deg, // Giro completo
+                                               numPlanes,
+                                               zPlanes,
+                                               rInnerPEEKmother,
+                                               rOuterPEEKmother);
+
+G4LogicalVolume* PEEK_mother_log = new G4LogicalVolume(PEEK_mother_solid, 
+                                                       G4_Galactic, // Vuoto materiale madre
+                                                       "PEEK_Mother_Log");
+
+
+
 
 // --- 2. base disk  --- ok
  G4Cons* hole_for_sub_base = new G4Cons("HoleForSub", 0, sub_R_bot, 0, sub_R_top, sub_H/2.0, 0, 360*deg);
@@ -2229,8 +2279,18 @@ new G4PVPlacement(0, G4ThreeVector(0,0, rel_z_collar), PEEK_collar_log, "PEEK_Co
 
 // --- 4. Placement of the Mother Volume in World ---
 
- // Valore da inserire una volta inserito il niobio 
-new G4PVPlacement(0, G4ThreeVector(0,0, z_PEEK_Mother), PEEK_mother_log, "PEEK_Mother_Phys", Nb_Assembly_log, false, 0, false); // Overlap check disabled for mother volume, enabled for daughters
+ // modificato z per compensare l'altezza extra della magnetic coil
+//new G4PVPlacement(0, G4ThreeVector(0,0, z_PEEK_Mother + extra_height/2.), PEEK_mother_log, "PEEK_Mother_Phys", Nb_Assembly_log, false, 0, false); // Overlap check disabled for mother volume, enabled for daughters 
+
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, z_PEEK_Mother ), 
+                  PEEK_mother_log, 
+                  "PEEK_Mother_Phys", 
+                  Nb_Assembly_log, 
+                  false, 
+                  0, 
+                  false); // Overlap check disabilitato per la madre, abilitato per i figli
 
 // --- 5. Region Assignment ---
 InnerRegion->AddRootLogicalVolume(PEEK_base_log);
@@ -2269,6 +2329,7 @@ G4LogicalVolume* Au_bevel_log = new G4LogicalVolume(Au_bevel_solid, Au, "Au_Beve
 G4Tubs* Au_collar_raw = new G4Tubs("Au_Collar_Raw", 
                                     14.00*mm, 14.00*mm + AuThick, 
                                     (collar_H - bevel_H)/2., 0, 360*deg);
+                                    
 G4SubtractionSolid* Au_collar_solid = new G4SubtractionSolid("Au_Collar_Solid", Au_collar_raw, collar_raw, 0, G4ThreeVector(0,0,0));
 G4LogicalVolume* Au_collar_log = new G4LogicalVolume(Au_collar_solid, Au, "Au_Collar_Log");
 
@@ -2281,6 +2342,159 @@ InnerRegion->AddRootLogicalVolume(Au_base_log);
 InnerRegion->AddRootLogicalVolume(Au_cone_log);
 InnerRegion->AddRootLogicalVolume(Au_bevel_log);
 InnerRegion->AddRootLogicalVolume(Au_collar_log);
+
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define and Place Simplified Coil Support --------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. Geometric Parameters ---
+// Central Hub Ring
+G4double ring_Rmin_s   = 19.00 * mm;
+G4double ring_Rmin   = 20.80 * mm;
+G4double ring_Rmax   = 23.00 * mm;
+G4double ring_height = 4.81 * mm - 0.7 * mm; 
+G4double lower_ring_height = 0.72 * mm;
+
+// 6 Arms (Spokes)
+G4double arm_width   = 6.00 * mm;
+G4double arm_length  = 25.85 * mm; 
+G4double arm_thick   = 2.00 * mm;   
+
+// --- 3. Construct Components ---
+// Base Ring Solid
+G4Tubs* ring_solid = new G4Tubs("CoilSupport_Ring_Solid", 
+                                ring_Rmin, ring_Rmax, 
+                                ring_height / 2.0, 
+                                0.0 * deg, 360.0 * deg);
+
+G4Tubs* lower_ring_solid = new G4Tubs("CoilSupport_LowerRing_Solid", 
+                                      ring_Rmin_s, ring_Rmin, 
+                                      lower_ring_height / 2.0, 
+                                      0.0 * deg, 360.0 * deg);
+
+
+G4double lower_ring_z_trans = -(ring_height / 2.0) + (lower_ring_height / 2.0);
+G4VSolid* combined_ring_solid = new G4UnionSolid("CoilSupport_CombinedRing_Solid",
+                                                 ring_solid,
+                                                 lower_ring_solid,
+                                                 0, // Nessuna rotazione
+                                                 G4ThreeVector(0, 0, lower_ring_z_trans));
+
+
+// Single Arm Solid (oriented along local X-axis)
+G4Box* arm_box = new G4Box("CoilSupport_Arm_Box", 
+                            arm_length / 2.0, 
+                            arm_width / 2.0, 
+                            arm_thick / 2.0);
+
+// --- 4. Boolean Union Loop to create the 6-legged Star ---
+G4VSolid* coilSupport_solid = combined_ring_solid;
+
+G4double arm_tilt_angle = 7.5 * deg; // Angolo di inclinazione dei bracci rispetto al piano orizzontale
+
+
+// Calcolo trigonometrico esatto per fare in modo che lo spigolo interno-superiore 
+// del braccio inclinato tocchi esattamente lo spigolo esterno-superiore dell'anello.
+G4double cos_tilt = std::cos(arm_tilt_angle);
+G4double sin_tilt = std::sin(arm_tilt_angle);
+
+G4double arm_X_trans = ring_Rmax + (arm_length / 2.0) * cos_tilt + (arm_thick / 2.0) * sin_tilt - 1 * mm; //lo faccio rientrare di più per fonderlo
+G4double arm_Z_trans = (-ring_height / 2.0) - (arm_length / 2.0) * sin_tilt + (arm_thick / 2.0) * cos_tilt;
+
+for (G4int i = 0; i < 6; ++i) {
+    G4double azimuth_angle = i * 60.0 * deg; // Spaziatura a 60° attorno all'anello
+    
+    // 1. Definiamo la posizione del centro del braccio nel piano X-Z locale (prima della rotazione attorno a Z)
+    G4ThreeVector local_translation(arm_X_trans, 0.0, arm_Z_trans);
+    
+    // 2. Concateniamo le trasformazioni (L'ordine di moltiplicazione in Geant4 va da destra a sinistra):
+    //    A) Ruota attorno a Y di 'arm_tilt_angle' (inclina il braccio in basso)
+    //    B) Trasla il braccio nella sua posizione radiale/verticale corretta
+    //    C) Ruota tutto attorno a Z dell'angolo azimutale della zampa
+    G4Transform3D transform = G4RotateZ3D(azimuth_angle) * G4Translate3D(local_translation) * G4RotateY3D(arm_tilt_angle);
+    
+    // Unione progressiva del solido utilizzando la trasformazione combinata
+    coilSupport_solid = new G4UnionSolid("CoilSupport_Solid", 
+                                         coilSupport_solid, 
+                                         arm_box, 
+                                         transform);
+}
+
+// --- 5. Logical Volume ---
+G4LogicalVolume* coilSupport_log = new G4LogicalVolume(coilSupport_solid, 
+                                                       Cu, 
+                                                       "CoilSupport_Log");
+
+// --- 6. Physical Placement ---
+lower_ring_z_trans = -(ring_height / 2.0) + (lower_ring_height / 2.0);
+G4double coilSupport_Z_pos = rel_z_collar + 0.7 * mm; 
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, coilSupport_Z_pos), 
+                  coilSupport_log, 
+                  "CoilSupport_Phys", 
+                  PEEK_mother_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// --- 7. Aggiunta alla regione di tracciamento o tracking root ---
+InnerRegion->AddRootLogicalVolume(coilSupport_log);
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define and Place Magnetic Coil (NiTi) -----------------------
+// ----------------------------------------------------------------------------------
+
+// --- 1. Definizione del Materiale NiTi (Nitinol) ---
+G4Material* NiTiMaterial = nist->FindOrBuildMaterial("Nitinol");
+
+if (!NiTiMaterial) {
+    // Se non è presente nel tuo database personalizzato, lo creiamo dagli elementi NIST
+    G4double d_NiTi = 6.45 * g/cm3; // Densità tipica del Nitinol
+    
+    NiTiMaterial = new G4Material("Nitinol_Material", d_NiTi, 2);
+    NiTiMaterial->AddElement(elNi, 0.55); // ~55% Nichel in peso
+    NiTiMaterial->AddElement(elTi, 0.45); // ~45% Titanio in peso
+}
+
+// --- 2. Parametri Geometrici della Coil (Dati da CAD) ---
+G4double coil_Rmin   = ring_Rmin_s; // 19.00 * mm
+G4double coil_Rmax   = ring_Rmin;   // 20.80 * mm
+G4double coil_height = 3.32 * mm;   // Quota verticale dal disegno
+
+// --- 3. Creazione del Solido e del Volume Logico ---
+G4Tubs* coil_solid = new G4Tubs("MagneticCoil_Solid", 
+                                coil_Rmin, coil_Rmax, 
+                                coil_height / 2.0, 
+                                0.0 * deg, 360.0 * deg);
+
+G4LogicalVolume* coil_log = new G4LogicalVolume(coil_solid, 
+                                                NiTiMaterial, 
+                                                "MagneticCoil_Log");
+
+// --- 4. Calcolo della Posizione Z e Posizionamento Fisico ---
+// Troviamo la quota Z locale rispetto al centro del CoilSupport
+G4double coil_local_z = -(ring_height / 2.0) + lower_ring_height + (coil_height / 2.0);
+
+// Applichiamo lo stesso offset del supporto nel volume madre PEEK_mother_log
+G4double coil_Z_pos = coilSupport_Z_pos + coil_local_z;
+
+new G4PVPlacement(0, 
+                  G4ThreeVector(0, 0, coil_Z_pos), 
+                  coil_log, 
+                  "MagneticCoil_Phys", 
+                  PEEK_mother_log, 
+                  false, 
+                  0, 
+                  true); // Overlap check ENABLED
+
+// --- 5. Aggiunta alla regione di tracciamento o tracking root ---
+InnerRegion->AddRootLogicalVolume(coil_log);
+
+
 
 // ----------------------------------------------------------------------------------
 // -------------------- Niobium Screen Assembly (Mother Volume) --------------------
