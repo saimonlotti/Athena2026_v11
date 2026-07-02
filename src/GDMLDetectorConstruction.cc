@@ -2454,6 +2454,8 @@ G4LogicalVolume* coilSupport_log = new G4LogicalVolume(coilSupport_solid,
 lower_ring_z_trans = -(ring_height / 2.0) + (lower_ring_height / 2.0);
 G4double coilSupport_Z_pos = rel_z_collar + 0.7 * mm; 
 
+// commentato per simlare senza
+/*
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, coilSupport_Z_pos), 
                   coilSupport_log, 
@@ -2462,7 +2464,7 @@ new G4PVPlacement(0,
                   false, 
                   0, 
                   true); // Overlap check ENABLED
-
+*/
 // --- 7. Aggiunta alla regione di tracciamento o tracking root ---
 InnerRegion->AddRootLogicalVolume(coilSupport_log);
 
@@ -2505,6 +2507,7 @@ G4double coil_local_z = -(ring_height / 2.0) + lower_ring_height + (coil_height 
 // Applichiamo lo stesso offset del supporto nel volume madre PEEK_mother_log
 G4double coil_Z_pos = coilSupport_Z_pos + coil_local_z;
 
+/*
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, coil_Z_pos), 
                   coil_log, 
@@ -2513,7 +2516,7 @@ new G4PVPlacement(0,
                   false, 
                   0, 
                   true); // Overlap check ENABLED
-
+*/
 // --- 5. Aggiunta alla regione di tracciamento o tracking root ---
 InnerRegion->AddRootLogicalVolume(coil_log);
 
