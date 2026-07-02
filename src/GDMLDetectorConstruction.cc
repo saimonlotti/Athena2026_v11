@@ -2508,6 +2508,7 @@ G4double coil_local_z = -(ring_height / 2.0) + lower_ring_height + (coil_height 
 G4double coil_Z_pos = coilSupport_Z_pos + coil_local_z;
 
 /*
+//commentato per simulare senza
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, coil_Z_pos), 
                   coil_log, 
