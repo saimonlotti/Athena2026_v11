@@ -4398,10 +4398,9 @@ BuildVGrooveStage("VG3_50K",
 // --- 1. Mappatura Posizioni (Framework 5 posizioni NewAthena) ---
 // Imposta qui l'indice desiderato (da 0 a 4) per ruotare la ruota nel punto (0,0):
 // 0 = Open
-// 1 = OBF Thin // da eliminare
+// 1 = Closed (5 mm Molibdeno + SD)
 // 2 = OBF Thick 
-// 3 = Thick Filter (Berillio) 
-// 4 = Closed (Pannello pieno) 
+// 3 = Thick Filter (Berillio)
 G4int activePosition = 2; // 
 
 // --- 2. Parametri Geometrici ---
@@ -4442,7 +4441,8 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, 0), CMM_FilterWheel_log, "CMM_FilterWhe
 // ==================================================================================
 // --------------- POPOLAMENTO DEI FILTRI COME VOLUMI FIGLI --------------------
 // ==================================================================================
-G4Material* mat_Polyimide = nist->FindOrBuildMaterial("G4_KAPTON"); // Poliimmide per OBF 
+
+G4LogicalVolume* sd_log = nullptr;  
 
 for (G4int i = 0; i < nPositions; i++) {
     if (i == 4) continue;
@@ -4456,19 +4456,26 @@ for (G4int i = 0; i < nPositions; i++) {
         // SLOT 0: OPEN -> Nessun volume inserito, passa il vuoto del World
     }
     else if (i == 1) {
-        // SLOT 1: OBF THIN (Filtro Sottile) // sostituire con pos chiusa: 5 mm molibdeno
-        G4double t_poly = 45.0 * nm; 
-        G4double t_al   = 30.0 * nm; 
+        // SLOT 1: POSIZIONE CHIUSA (5 mm Molibdeno + Sensitive Detector)
+        G4double t_mo = 5.0 * mm; 
+        G4double t_sd = 0.1 * mm; // Sottile strato di vuoto per la sensitività (SD)
 
-        // Membrana di Poliimmide
-        G4Tubs* thin_poly_solid = new G4Tubs("OBF_Thin_Poly_Solid", 0.0, FW_Aperture_R, t_poly / 2.0, 0*deg, 360*deg);
-        G4LogicalVolume* thin_poly_log = new G4LogicalVolume(thin_poly_solid, mat_Polyimide, "OBF_Thin_Poly_Log");
-        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, -t_poly / 2.0), thin_poly_log, "OBF_Thin_Poly_Phys", FW_Envelope_log, false, 0, true);
+        // Blocco di Molibdeno
+        G4Tubs* mo_solid = new G4Tubs("Closed_Mo_Solid", 0.0, FW_Aperture_R, t_mo / 2.0, 0*deg, 360*deg);
+        G4LogicalVolume* mo_log = new G4LogicalVolume(mo_solid, Mo, "Closed_Mo_Log");
+        // Posizionato al centro dello spessore Z (o leggermente spostato se necessario)
+        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, 0), mo_log, "Closed_Mo_Phys", FW_Envelope_log, false, 0, true);
 
-        // Rivestimento in Alluminio
-        G4Tubs* thin_al_solid = new G4Tubs("OBF_Thin_Al_Solid", 0.0, FW_Aperture_R, t_al / 2.0, 0*deg, 360*deg);
-        G4LogicalVolume* thin_al_log = new G4LogicalVolume(thin_al_solid, Al6061, "OBF_Thin_Al_Log");
-        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thin_al_log, "OBF_Thin_Al_Phys", FW_Envelope_log, false, 0, true);
+        // Superficie di rilevazione (Sensitive Detector) posta subito SOTTO il molibdeno (Z negativo)
+        G4Tubs* sd_solid = new G4Tubs("Mo_SD_Solid", 0.0, FW_Aperture_R, t_sd / 2.0, 0*deg, 360*deg);
+        sd_log = new G4LogicalVolume(sd_solid, G4_Galactic, "FW_SD_Log");
+        
+        // Assegnazione del Sensitive Detector richiesto
+        //sd_log->SetSensitiveDetector(DummySystemSD);
+        
+        // Posizionamento del SD a filo sotto il blocco di Molibdeno
+        G4double z_offset_sd = -(t_mo / 2.0) - (t_sd / 2.0); 
+        new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, z_offset_sd), sd_log, "Mo_SD_Phys", FW_Envelope_log, false, 0, true);
     }
     else if (i == 2) {
         // SLOT 2: OBF THICK (Filtro Spesso)
@@ -4477,7 +4484,7 @@ for (G4int i = 0; i < nPositions; i++) {
 
         // Membrana di Poliimmide
         G4Tubs* thick_poly_solid = new G4Tubs("OBF_Thick_Poly_Solid", 0.0, FW_Aperture_R, t_poly / 2.0, 0*deg, 360*deg);
-        G4LogicalVolume* thick_poly_log = new G4LogicalVolume(thick_poly_solid, mat_Polyimide, "OBF_Thick_Poly_Log");
+        G4LogicalVolume* thick_poly_log = new G4LogicalVolume(thick_poly_solid, Kapton, "OBF_Thick_Poly_Log");
         new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, -t_poly / 2.0), thick_poly_log, "OBF_Thick_Poly_Phys", FW_Envelope_log, false, 0, true);
 
         // Rivestimento in Alluminio
@@ -4486,7 +4493,7 @@ for (G4int i = 0; i < nPositions; i++) {
         new G4PVPlacement(0, filter_pos + G4ThreeVector(0, 0, t_al / 2.0), thick_al_log, "OBF_Thick_Al_Phys", FW_Envelope_log, false, 0, true);
     }
     else if (i == 3) {
-        // SLOT 3: THICK FILTER (Solo Berillio, senza sorgente Fe) 
+        // SLOT 3: THICK FILTER (Berillio) 
         G4double t_be = 100.0 * um; 
         
         G4Tubs* be_solid = new G4Tubs("Thick_Be_Solid", 0.0, FW_Aperture_R, t_be / 2.0, 0*deg, 360*deg);
@@ -4516,6 +4523,7 @@ new G4PVPlacement(FW_rot,
 
 // --- 7. Assegnazione alla Regione di Competenza ---
 ExternalRegion->AddRootLogicalVolume(CMM_FilterWheel_log);
+
 
 
 
