@@ -4023,6 +4023,89 @@ IntermediateRegion->AddRootLogicalVolume(nb1_log);
 IntermediateRegion->AddRootLogicalVolume(nb2_log);
 
 
+// ----------------------------------------------------------------------------------
+// -------------------- Schermo CMM placcato oro, AMP SQUID -------------------------
+// ----------------------------------------------------------------------------------
+// Fonte: mail "Some details on AMP SQ shielding" (Cucchetti/van Weers/Dercksen/Jackson,
+// 12-18/05/2026). Materiale e topologia qualitativa confermati via mail + CAD SRON;
+// NESSUNO spessore numerico fornito in mail -> PLACEHOLDER sotto, da verificare sul CAD
+// (owncloud2.sron.nl/index.php/s/gz3b3xtJPvXmYDN, pwd NXB_Lining) prima di pubblicare risultati.
+
+G4double cmm_shield_thick = 0.5 * mm;   // PLACEHOLDER - non specificato in mail, verificare su CAD
+G4double cmm_shield_gap   = 0.2 * mm;   // PLACEHOLDER - margine di assemblaggio, non specificato
+
+// Materiale CMM (Cryophy/Cryoperm): lega Ni-Fe tipica ~80% Ni, 15% Fe, 5% Mo/Cu.
+// Composizione esatta non fornita dalle mail: verificare con SRON se serve precisione.
+G4Material* CMM_base = new G4Material("CMM_Cryophy", 8.7*g/cm3, 3);
+CMM_base->AddElement(Ni, 80.0*perCent);
+CMM_base->AddElement(Fe, 15.0*perCent);
+CMM_base->AddElement(Mo, 5.0*perCent);
+// Placcatura oro: trattata come layer separato sottile sulla superficie esterna del CMM
+G4double cmm_au_coating_thick = 1.0 * um; // PLACEHOLDER - spessore placcatura non fornito
+
+G4double cmm_box_dx = si_side + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
+G4double cmm_box_dy = si_side + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
+G4double cmm_box_dz = (si_thick + nb1_thick + nb2_thick) + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
+
+G4Box* cmm_outer_solid = new G4Box("AmpSquid_CMM_Outer", cmm_box_dx/2.0, cmm_box_dy/2.0, cmm_box_dz/2.0);
+G4Box* cmm_inner_solid = new G4Box("AmpSquid_CMM_Inner",
+                                    cmm_box_dx/2.0 - cmm_shield_thick,
+                                    cmm_box_dy/2.0 - cmm_shield_thick,
+                                    cmm_box_dz/2.0 - cmm_shield_thick);
+G4SubtractionSolid* cmm_shell_solid =
+    new G4SubtractionSolid("AmpSquid_CMM_Shell", cmm_outer_solid, cmm_inner_solid);
+
+G4LogicalVolume* cmm_shell_log = new G4LogicalVolume(cmm_shell_solid, CMM_base, "AmpSquid_CMM_Log");
+
+for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
+    G4double x_local = ampSquid_positions[j].x();
+    G4double y_local = ampSquid_positions[j].y();
+    G4int chip_id = j;
+
+    new G4PVPlacement(nullptr, G4ThreeVector(x_local, y_local, 0.0),
+                       cmm_shell_log, "AmpSquid_CMM_Phys_" + std::to_string(chip_id),
+                       T2StagePCB_log, false, chip_id, true);
+}
+IntermediateRegion->AddRootLogicalVolume(cmm_shell_log);
+
+
+	// ----------------------------------------------------------------------------------
+// -------------------- Bond wire e bonding pad, AMP SQUID ---------------------------
+// ----------------------------------------------------------------------------------
+// Fonte: mail Kiviranta (VTT) 21/05/2026, thread "SQUID model in GEANT4 for CR
+// flux-trapping analysis": materiale Al confermato, NESSUNA dimensione fornita.
+// Kiviranta: "bond wires contain more metal by volume (Al) than all the Nb layers
+// together" - quindi non trascurabile. Placeholder sotto basati su diametro standard
+// industriale per wire bonding (25 um, wedge bond) - DA CONFERMARE con VTT/NIST,
+// non è un dato ricevuto.
+
+G4double bondwire_diam = 25.0 * um;     // PLACEHOLDER - standard industriale, non confermato
+G4int    n_bondwires   = 8;             // PLACEHOLDER - numero pad/wire non fornito
+
+G4Tubs* bondwire_solid = new G4Tubs("AmpSquid_BondWire_Solid", 0.0, bondwire_diam/2.0,
+                                     (si_side/2.0 - 0.2*mm)/2.0, 0.0, 360.0*deg);
+G4LogicalVolume* bondwire_log = new G4LogicalVolume(bondwire_solid, Al, "AmpSquid_BondWire_Log");
+
+for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
+    G4double x_chip = ampSquid_positions[j].x();
+    G4double y_chip = ampSquid_positions[j].y();
+
+    for (G4int w = 0; w < n_bondwires; ++w) {
+        G4double angle = w * (360.0*deg / n_bondwires);
+        G4double r = si_side/2.0 - 0.3*mm;  // bond pad vicino al bordo del chip
+        G4double x_wire = x_chip + r*std::cos(angle);
+        G4double y_wire = y_chip + r*std::sin(angle);
+
+        G4RotationMatrix* rotWire = new G4RotationMatrix();
+        rotWire->rotateY(90.0*deg);  // wire orizzontale, dal pad verso il PCB
+
+        new G4PVPlacement(rotWire, G4ThreeVector(x_wire, y_wire, nb2_thick/2.0),
+                           bondwire_log,
+                           "AmpSquid_BondWire_Phys_" + std::to_string(j) + "_" + std::to_string(w),
+                           T2StagePCB_log, false, j*100 + w, true);
+    }
+}
+IntermediateRegion->AddRootLogicalVolume(bondwire_log);
 
 // ----------------------------------------------------------------------------------
 // -------------------------------- Schermo ADR -------------------------------------
