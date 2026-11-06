@@ -4037,9 +4037,9 @@ G4double cmm_shield_gap   = 0.2 * mm;   // PLACEHOLDER - margine di assemblaggio
 // Materiale CMM (Cryophy/Cryoperm): lega Ni-Fe tipica ~80% Ni, 15% Fe, 5% Mo/Cu.
 // Composizione esatta non fornita dalle mail: verificare con SRON se serve precisione.
 G4Material* CMM_base = new G4Material("CMM_Cryophy", 8.7*g/cm3, 3);
-CMM_base->AddElement(Ni, 80.0*perCent);
-CMM_base->AddElement(Fe, 15.0*perCent);
-CMM_base->AddElement(Mo, 5.0*perCent);
+CMM_base->AddMaterial(Ni, 80.0*perCent);
+CMM_base->AddMaterial(Fe, 15.0*perCent);
+CMM_base->AddMaterial(Mo, 5.0*perCent);
 // Placcatura oro: trattata come layer separato sottile sulla superficie esterna del CMM
 G4double cmm_au_coating_thick = 1.0 * um; // PLACEHOLDER - spessore placcatura non fornito
 
