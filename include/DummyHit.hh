@@ -18,6 +18,8 @@ class DummyHit : public G4VHit
 {
   public:
 
+      using G4VHit::operator==;
+
       DummyHit();
      ~DummyHit();
       DummyHit(const DummyHit&);

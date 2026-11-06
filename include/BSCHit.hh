@@ -19,6 +19,8 @@ class BSCHit : public G4VHit
 {
   public:
 
+      using G4VHit::operator==;
+
       BSCHit();
      ~BSCHit();
       BSCHit(const BSCHit&);

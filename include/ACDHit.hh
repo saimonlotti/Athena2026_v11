@@ -18,6 +18,8 @@ class ACDHit : public G4VHit
 {
   public:
 
+      using G4VHit::operator==;
+
       ACDHit();
      ~ACDHit();
       ACDHit(const ACDHit&);

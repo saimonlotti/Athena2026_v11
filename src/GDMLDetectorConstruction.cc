@@ -1120,27 +1120,6 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     WorldLogVol = new G4LogicalVolume(WorldVol_box, G4_Galactic,"WorldVol",0,0,0);
     WorldVol_phys = new G4PVPlacement(0,G4ThreeVector(),WorldLogVol,"WorldVol",0,false,0);
 
-    // Sfera di generazione dei primari: corrisponde alla sfera usata in PrimaryGeneratorAction
-    G4double primaryGenSphere_R = 200.0 * cm;
-    G4double primaryGenSphere_zCenter = -40.0 * cm;
-    G4Sphere* primaryGenSphere_solid = new G4Sphere("PrimaryGenerationSphere_Solid",
-                                                    primaryGenSphere_R-1*um, primaryGenSphere_R,
-                                                    0.0 * deg, 360.0 * deg,
-                                                    0.0 * deg, 180.0 * deg);
-    G4LogicalVolume* primaryGenSphere_log = new G4LogicalVolume(primaryGenSphere_solid,
-                                                                 G4_Galactic,
-                                                                 "PrimaryGenerationSphere_Log");
-    /*
-        new G4PVPlacement(0,
-                      G4ThreeVector(0.0, 0.0, primaryGenSphere_zCenter),
-                      primaryGenSphere_log,
-                      "PrimaryGenerationSphere_Phys",
-                      WorldLogVol,
-                      false,
-                      0,
-                      true);
-    */
-
 // ----------------------------------------------------------------------------------
 // ---------------------------- Cryostat Mother Volume  -----------------------------
 // ----------------------------------------------------------------------------------
@@ -2500,24 +2479,6 @@ G4LogicalVolume* coil_log = new G4LogicalVolume(coil_solid,
                                                 NiTiMaterial, 
                                                 "MagneticCoil_Log");
 
-// --- 4. Calcolo della Posizione Z e Posizionamento Fisico ---
-// Troviamo la quota Z locale rispetto al centro del CoilSupport
-G4double coil_local_z = -(ring_height / 2.0) + lower_ring_height + (coil_height / 2.0);
-
-// Applichiamo lo stesso offset del supporto nel volume madre PEEK_mother_log
-G4double coil_Z_pos = coilSupport_Z_pos + coil_local_z;
-
-/*
-//commentato per simulare senza
-new G4PVPlacement(0, 
-                  G4ThreeVector(0, 0, coil_Z_pos), 
-                  coil_log, 
-                  "MagneticCoil_Phys", 
-                  PEEK_mother_log, 
-                  false, 
-                  0, 
-                  true); // Overlap check ENABLED
-*/
 // --- 5. Aggiunta alla regione di tracciamento o tracking root ---
 InnerRegion->AddRootLogicalVolume(coil_log);
 
@@ -3969,6 +3930,12 @@ G4double nb2_side  = std::sqrt(nb2_area); // Approssimazione quadrata (~0.671 mm
 G4Box* nb2_solid = new G4Box("AmpSquid_NB2_Solid", nb2_side/2.0, nb2_side/2.0, nb2_thick/2.0);
 G4LogicalVolume* nb2_log = new G4LogicalVolume(nb2_solid, Nb, "AmpSquid_NB2_Log");
 
+G4double bondwire_diam = 25.0 * um; // PLACEHOLDER - standard industriale, non confermato
+G4double bondwire_length = si_side/2.0 - 0.2*mm;
+G4double bondwire_pad_radius = si_side/2.0 - 0.3*mm;
+G4int n_bondwires = 8; // PLACEHOLDER - numero pad/wire non fornito
+G4double AmpSquid_z_surface = 0.0; // Centro del PCB come riferimento Z=0
+
 // --- 4. posizioni dei chip sul piano del PCB (X, Y locali) ---
 // Essendo coordinate locali, lo zero (0,0) corrisponde al centro geometrico del poligono.
 std::vector<G4TwoVector> ampSquid_positions = {
@@ -3983,11 +3950,6 @@ std::vector<G4TwoVector> ampSquid_positions = {
 for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
     G4double x_local = ampSquid_positions[j].x();
     G4double y_local = ampSquid_positions[j].y();
-    
-    // Calcoliamo i piazzamenti in Z per stratificare correttamente i volumi.
-    // Partiamo dalla superficie superiore del PCB (+FPAframeBox_halfThick) e andiamo verso l'interno.
-    //G4double AmpSquid_z_surface = FPAframeBox_halfThick;
-    G4double AmpSquid_z_surface = 0.0; // Consideriamo il centro del PCB come riferimento Z=0 per i componenti
     
     G4double z_pos_nb2 = AmpSquid_z_surface - (nb2_thick / 2.0);
     G4double z_pos_nb1 = AmpSquid_z_surface - nb2_thick - (nb1_thick / 2.0);
@@ -4024,7 +3986,7 @@ IntermediateRegion->AddRootLogicalVolume(nb2_log);
 
 
 // ----------------------------------------------------------------------------------
-// -------------------- Schermo CMM placcato oro, AMP SQUID -------------------------
+// -------------------- Schermo CMM AMP SQUID --------------------------------------
 // ----------------------------------------------------------------------------------
 // Fonte: mail "Some details on AMP SQ shielding" (Cucchetti/van Weers/Dercksen/Jackson,
 // 12-18/05/2026). Materiale e topologia qualitativa confermati via mail + CAD SRON;
@@ -4040,12 +4002,14 @@ G4Material* CMM_base = new G4Material("CMM_Cryophy", 8.7*g/cm3, 3);
 CMM_base->AddMaterial(Ni, 80.0*perCent);
 CMM_base->AddMaterial(Fe, 15.0*perCent);
 CMM_base->AddMaterial(Mo, 5.0*perCent);
-// Placcatura oro: trattata come layer separato sottile sulla superficie esterna del CMM
-G4double cmm_au_coating_thick = 1.0 * um; // PLACEHOLDER - spessore placcatura non fornito
-
-G4double cmm_box_dx = si_side + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
-G4double cmm_box_dy = si_side + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
-G4double cmm_box_dz = (si_thick + nb1_thick + nb2_thick) + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
+G4double ampSquid_stack_thick = si_thick + nb1_thick + nb2_thick;
+G4double ampSquid_stack_center_z = AmpSquid_z_surface - ampSquid_stack_thick/2.0;
+G4double cmm_inner_half_xy = std::max(si_side/2.0 + cmm_shield_gap,
+                                      bondwire_pad_radius + bondwire_length/2.0
+                                          + bondwire_diam/2.0 + cmm_shield_gap);
+G4double cmm_box_dx = 2.0 * (cmm_inner_half_xy + cmm_shield_thick);
+G4double cmm_box_dy = cmm_box_dx;
+G4double cmm_box_dz = ampSquid_stack_thick + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
 
 G4Box* cmm_outer_solid = new G4Box("AmpSquid_CMM_Outer", cmm_box_dx/2.0, cmm_box_dy/2.0, cmm_box_dz/2.0);
 G4Box* cmm_inner_solid = new G4Box("AmpSquid_CMM_Inner",
@@ -4062,7 +4026,7 @@ for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
     G4double y_local = ampSquid_positions[j].y();
     G4int chip_id = j;
 
-    new G4PVPlacement(nullptr, G4ThreeVector(x_local, y_local, 0.0),
+    new G4PVPlacement(nullptr, G4ThreeVector(x_local, y_local, ampSquid_stack_center_z),
                        cmm_shell_log, "AmpSquid_CMM_Phys_" + std::to_string(chip_id),
                        T2StagePCB_log, false, chip_id, true);
 }
@@ -4079,11 +4043,8 @@ IntermediateRegion->AddRootLogicalVolume(cmm_shell_log);
 // industriale per wire bonding (25 um, wedge bond) - DA CONFERMARE con VTT/NIST,
 // non è un dato ricevuto.
 
-G4double bondwire_diam = 25.0 * um;     // PLACEHOLDER - standard industriale, non confermato
-G4int    n_bondwires   = 8;             // PLACEHOLDER - numero pad/wire non fornito
-
 G4Tubs* bondwire_solid = new G4Tubs("AmpSquid_BondWire_Solid", 0.0, bondwire_diam/2.0,
-                                     (si_side/2.0 - 0.2*mm)/2.0, 0.0, 360.0*deg);
+                                     bondwire_length/2.0, 0.0, 360.0*deg);
 G4LogicalVolume* bondwire_log = new G4LogicalVolume(bondwire_solid, Al, "AmpSquid_BondWire_Log");
 
 for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
@@ -4092,14 +4053,16 @@ for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
 
     for (G4int w = 0; w < n_bondwires; ++w) {
         G4double angle = w * (360.0*deg / n_bondwires);
-        G4double r = si_side/2.0 - 0.3*mm;  // bond pad vicino al bordo del chip
+        G4double r = bondwire_pad_radius;  // bond pad vicino al bordo del chip
         G4double x_wire = x_chip + r*std::cos(angle);
         G4double y_wire = y_chip + r*std::sin(angle);
 
         G4RotationMatrix* rotWire = new G4RotationMatrix();
         rotWire->rotateY(90.0*deg);  // wire orizzontale, dal pad verso il PCB
 
-        new G4PVPlacement(rotWire, G4ThreeVector(x_wire, y_wire, nb2_thick/2.0),
+        new G4PVPlacement(rotWire,
+                           G4ThreeVector(x_wire, y_wire,
+                                         AmpSquid_z_surface + bondwire_diam/2.0 + 1.0*um),
                            bondwire_log,
                            "AmpSquid_BondWire_Phys_" + std::to_string(j) + "_" + std::to_string(w),
                            T2StagePCB_log, false, j*100 + w, true);

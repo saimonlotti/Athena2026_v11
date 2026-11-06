@@ -19,6 +19,8 @@ class TESHit : public G4VHit
 {
   public:
 
+      using G4VHit::operator==;
+
       TESHit();
      ~TESHit();
       TESHit(const TESHit&);
