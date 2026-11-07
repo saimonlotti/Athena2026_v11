@@ -98,7 +98,7 @@ newHit->SetKineticEnergyPreStep(KineticEnergyPreStep);
 G4String VertexVolume=track->GetLogicalVolumeAtVertex()->GetName();
 newHit->SetLogicalVolumeAtVertexName (VertexVolume);
 
-G4String Volume=track->GetVolume()->GetName();
+G4String Volume=theTouchable->GetVolume()->GetName();
 newHit->SetVolumeName (Volume);
 
 // If the volume is replicated/parameterized, record replica indices
