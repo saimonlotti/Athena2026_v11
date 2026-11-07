@@ -3930,10 +3930,6 @@ G4double nb2_side  = std::sqrt(nb2_area); // Approssimazione quadrata (~0.671 mm
 G4Box* nb2_solid = new G4Box("AmpSquid_NB2_Solid", nb2_side/2.0, nb2_side/2.0, nb2_thick/2.0);
 G4LogicalVolume* nb2_log = new G4LogicalVolume(nb2_solid, Nb, "AmpSquid_NB2_Log");
 
-G4double bondwire_diam = 25.0 * um; // PLACEHOLDER - standard industriale, non confermato
-G4double bondwire_length = si_side/2.0 - 0.2*mm;
-G4double bondwire_pad_radius = si_side/2.0 - 0.3*mm;
-G4int n_bondwires = 8; // PLACEHOLDER - numero pad/wire non fornito
 G4double AmpSquid_z_surface = 0.0; // Centro del PCB come riferimento Z=0
 
 // --- 4. posizioni dei chip sul piano del PCB (X, Y locali) ---
@@ -4004,9 +4000,7 @@ CMM_base->AddMaterial(Fe, 15.0*perCent);
 CMM_base->AddMaterial(Mo, 5.0*perCent);
 G4double ampSquid_stack_thick = si_thick + nb1_thick + nb2_thick;
 G4double ampSquid_stack_center_z = AmpSquid_z_surface - ampSquid_stack_thick/2.0;
-G4double cmm_inner_half_xy = std::max(si_side/2.0 + cmm_shield_gap,
-                                      bondwire_pad_radius + bondwire_length/2.0
-                                          + bondwire_diam/2.0 + cmm_shield_gap);
+G4double cmm_inner_half_xy = si_side/2.0 + cmm_shield_gap;
 G4double cmm_box_dx = 2.0 * (cmm_inner_half_xy + cmm_shield_thick);
 G4double cmm_box_dy = cmm_box_dx;
 G4double cmm_box_dz = ampSquid_stack_thick + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
@@ -4032,43 +4026,6 @@ for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
 }
 IntermediateRegion->AddRootLogicalVolume(cmm_shell_log);
 
-
-	// ----------------------------------------------------------------------------------
-// -------------------- Bond wire e bonding pad, AMP SQUID ---------------------------
-// ----------------------------------------------------------------------------------
-// Fonte: mail Kiviranta (VTT) 21/05/2026, thread "SQUID model in GEANT4 for CR
-// flux-trapping analysis": materiale Al confermato, NESSUNA dimensione fornita.
-// Kiviranta: "bond wires contain more metal by volume (Al) than all the Nb layers
-// together" - quindi non trascurabile. Placeholder sotto basati su diametro standard
-// industriale per wire bonding (25 um, wedge bond) - DA CONFERMARE con VTT/NIST,
-// non è un dato ricevuto.
-
-G4Tubs* bondwire_solid = new G4Tubs("AmpSquid_BondWire_Solid", 0.0, bondwire_diam/2.0,
-                                     bondwire_length/2.0, 0.0, 360.0*deg);
-G4LogicalVolume* bondwire_log = new G4LogicalVolume(bondwire_solid, Al, "AmpSquid_BondWire_Log");
-
-for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
-    G4double x_chip = ampSquid_positions[j].x();
-    G4double y_chip = ampSquid_positions[j].y();
-
-    for (G4int w = 0; w < n_bondwires; ++w) {
-        G4double angle = w * (360.0*deg / n_bondwires);
-        G4double r = bondwire_pad_radius;  // bond pad vicino al bordo del chip
-        G4double x_wire = x_chip + r*std::cos(angle);
-        G4double y_wire = y_chip + r*std::sin(angle);
-
-        G4RotationMatrix* rotWire = new G4RotationMatrix();
-        rotWire->rotateY(90.0*deg);  // wire orizzontale, dal pad verso il PCB
-
-        new G4PVPlacement(rotWire,
-                           G4ThreeVector(x_wire, y_wire,
-                                         AmpSquid_z_surface + bondwire_diam/2.0 + 1.0*um),
-                           bondwire_log,
-                           "AmpSquid_BondWire_Phys_" + std::to_string(j) + "_" + std::to_string(w),
-                           T2StagePCB_log, false, j*100 + w, true);
-    }
-}
-IntermediateRegion->AddRootLogicalVolume(bondwire_log);
 
 // ----------------------------------------------------------------------------------
 // -------------------------------- Schermo ADR -------------------------------------
