@@ -23,29 +23,19 @@
 // * acceptance of all terms of the Geant4 Software license.          *
 // ********************************************************************
 //
-/// \file hadronic/Hadr01/src/PhysicsList.cc
+//
+/// \file XrayTESdetPhysicsList.cc
 /// \brief Implementation of the PhysicsList class
 //
+// Authors: P.Dondero (paolo.dondero@cern.ch), R.Stanzani (ronny.stanzani@cern.ch)
 //
-// $Id: PhysicsList.cc 70761 2013-06-05 12:30:51Z gcosmo $
-//
-/////////////////////////////////////////////////////////////////////////
-//
-// PhysicsList
-//
-// Created: 31.04.2006 V.Ivanchenko
-//
-// Modified:
-// 04.06.2006 Adoptation of Hadr01 (V.Ivanchenko)
-// 26.04.2007 Physics according to 8.3 Physics List (V.Ivanchenko)
-// 16.10.2012 Renamed used classes (A.Ribon)
-//
-////////////////////////////////////////////////////////////////////////
-// 
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+
 #include "G4VUserPhysicsList.hh"
-#include "PhysicsList.hh"
-#include "PhysicsListMessenger.hh"
-//#include "PhysListEmStandard.hh"
+#include "XrayTESdetPhysicsList.hh"
+#include "XrayTESdetPhysicsListMessenger.hh"
 
 #include "G4RadioactiveDecayPhysics.hh"
 #include "G4DecayPhysics.hh"
@@ -69,7 +59,6 @@
 #include "G4IonBinaryCascadePhysics.hh"
 #include "G4IonPhysics.hh"
 #include "G4EmExtraPhysics.hh"
-#include "G4EmProcessOptions.hh"
 
 #include "G4HadronPhysicsFTFP_BERT.hh"
 #include "G4HadronPhysicsFTFP_BERT_HP.hh"
@@ -83,7 +72,6 @@
 #include "G4HadronPhysicsQGS_BIC.hh"
 
 #include "G4LossTableManager.hh"
-
 #include "G4ProcessManager.hh"
 #include "G4ParticleTypes.hh"
 #include "G4ParticleTable.hh"
@@ -96,254 +84,223 @@
 #include "G4RegionStore.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4PhysicalConstants.hh"
-
+#include "G4UnitsTable.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
 
-PhysicsList::PhysicsList() 
- : G4VModularPhysicsList(),fMessenger(0),
-   fEmPhysicsList(0), fParticleList(0)
+XrayTESdetPhysicsList::XrayTESdetPhysicsList() : fMessenger(nullptr), fEmPhysicsList(nullptr), fParticleList(nullptr), fRadioactiveDecay(nullptr)
 {
-
-  fMessenger = new PhysicsListMessenger(this); 
-  
+  fMessenger = new XrayTESdetPhysicsListMessenger(this);
   G4LossTableManager::Instance();
-  verboseLevel    = 1;
+  verboseLevel = 1;
 
   // Particles
-  G4cout << "1 - Defining DecayPhysics" << G4endl; 
+  G4cout << "1 - Defining DecayPhysics" << G4endl;
   fParticleList = new G4DecayPhysics("decays");
 
   // Radioactive decay
   G4cout << "2 - Defining RadioactiveDecayPhysics" << G4endl;
-  RegisterPhysics(new G4RadioactiveDecayPhysics());
+  fRadioactiveDecay = new G4RadioactiveDecayPhysics();
 
   // EM physics
   G4cout << "3 - Defining Standard em" << G4endl;
   fEmName = G4String("local");
   //fEmPhysicsList = new PhysListEmStandard(fEmName);
   fEmPhysicsList = new G4EmStandardPhysics();
-
-
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
 
-PhysicsList::~PhysicsList()
+XrayTESdetPhysicsList::~XrayTESdetPhysicsList()
 {
   delete fParticleList;
   delete fEmPhysicsList;
-  delete fMessenger;  
-  for(size_t i=0; i<fHadronPhys.size(); i++) {
+  delete fRadioactiveDecay;
+  delete fMessenger;
+  for(size_t i=0; i<fHadronPhys.size(); i++)
+  {
     delete fHadronPhys[i];
   }
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
 
-void PhysicsList::ConstructParticle()
+void XrayTESdetPhysicsList::ConstructParticle()
 {
   fParticleList->ConstructParticle();
+  fRadioactiveDecay->ConstructParticle();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
 
-void PhysicsList::ConstructProcess()
+void XrayTESdetPhysicsList::ConstructProcess()
 {
-
   AddTransportation();
   fEmPhysicsList->ConstructProcess();
   fParticleList->ConstructProcess();
-  for(size_t i=0; i<fHadronPhys.size(); i++) {
+  fRadioactiveDecay->ConstructProcess();
+  for(size_t i=0; i<fHadronPhys.size(); i++)
+  {
     fHadronPhys[i]->ConstructProcess();
   }
 
   // Em options
-  //
   G4cout << "4 - Defining em options" << G4endl;
-    G4EmParameters* param = G4EmParameters::Instance();
-    param->SetDeexActiveRegion("InnerRegion",true,true,true);
-    param->SetDeexActiveRegion("IntermediateRegion",true,true,true);
-    param->SetDeexActiveRegion("ExternalRegion",true,true,true);
-    
-    param->SetAuger(true);
-    param->SetAugerCascade(false);
-    param->SetFluo(true);
-    param->SetPixe(true);
-    param->SetDeexcitationIgnoreCut(false);
-    
-    param->SetLatDisplacementBeyondSafety(true);
-    param->SetMuHadLateralDisplacement(false);
-    param->SetBremsstrahlungTh(10*TeV);
-    
-    param->Dump();
+  G4EmParameters* param = G4EmParameters::Instance();
+  param->SetDeexActiveRegion("InnerRegion", true, true, true);
+  param->SetDeexActiveRegion("ExternalRegion", true, true, true);
+  param->SetDeexActiveRegion("IntermediateRegion", true, true, true);
 
+  param->SetAuger(true);
+  param->SetAugerCascade(false);
+  param->SetFluo(true);
+  param->SetPixe(true);
+  param->SetDeexcitationIgnoreCut(true);
+
+  param->SetMuHadLateralDisplacement(false);
+  param->SetBremsstrahlungTh(10*TeV);
+  param->Dump();
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
 
-void PhysicsList::AddPhysicsList(const G4String& name)
+void XrayTESdetPhysicsList::AddPhysicsList(const G4String& name)
 {
-  if (verboseLevel>0) {
+  if (verboseLevel>0)
+  {
     G4cout << "PhysicsList::AddPhysicsList: <" << name << ">" << G4endl;
   }
-    
-  if (name == fEmName) return;
 
-  if (name == "SpacePhysics") {
-    delete fEmPhysicsList; 
+  if (name == fEmName)
+  {
+    return;
+  }
+
+  if (name == "SpacePhysics")
+  {
+    delete fEmPhysicsList;
     G4cout << "X - Defining SpacePhysics, no hadronic part" << G4endl;
     fEmName = name;
     fEmPhysicsList = new G4EmStandardPhysics_SpacePhysics();
-  } 
-  else if (name == "SpacePhysics_QBBC") {
-    delete fEmPhysicsList; 
+  }
+  else if (name == "SpacePhysics_QBBC")
+  {
+    delete fEmPhysicsList;
     G4cout << "X - Defining SpacePhysics" << G4endl;
     fEmName = name;
     fEmPhysicsList = new G4EmStandardPhysics_SpacePhysics();
-    SetBuilderList1(false);
+    fSetBuilderList1(false);
     fHadronPhys.push_back(new G4HadronInelasticQBBC(verboseLevel));
   }
-  else  if (name == "opt4_QGSP") {
-    delete fEmPhysicsList; 
-    fEmName = name;   
+  else if (name == "opt4_QGSP")
+  {
+    delete fEmPhysicsList;
+    fEmName = name;
     G4cout << "X - Defining opt4+QGSP no HP physics" << G4endl;
     fEmPhysicsList = new G4EmStandardPhysics_option4();
-    SetBuilderList1(false);
+    fSetBuilderList1(false);
     fHadronPhys.push_back( new G4HadronPhysicsQGSP_BERT_HP());
   }
-  else if (name == "opt4_QBBC") {
-    delete fEmPhysicsList; 
-    fEmName = name;   
+  else if (name == "opt4_QBBC")
+  {
+    delete fEmPhysicsList;
+    fEmName = name;
     G4cout << "X - Defining opt4+QBBC physics" << G4endl;
     fEmPhysicsList = new G4EmStandardPhysics_option4();
-    SetBuilderList1(false);
+    fSetBuilderList1(false);
     fHadronPhys.push_back(new G4HadronInelasticQBBC(verboseLevel));
   }
-  else  if (name == "emstandard_opt4") {
-    delete fEmPhysicsList; 
+  else if (name == "emstandard_opt4")
+  {
+    delete fEmPhysicsList;
     G4cout << "X - Defining opt4" << G4endl;
     fEmName = name;
     fEmPhysicsList  = new G4EmStandardPhysics_option4();
-  }  else  if (name == "emstandardSS") {
-    delete fEmPhysicsList; 
+  }
+  else if (name == "emstandardSS")
+  {
+    delete fEmPhysicsList;
     G4cout << "X - Defining SS" << G4endl;
     fEmName = name;
     fEmPhysicsList  = new G4EmStandardPhysicsSS();
-  } else {
-
+  }
+  else
+  {
     G4cout << "PhysicsList::AddPhysicsList: <" << name << ">"
            << " is not defined"
            << G4endl;
   }
-  
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
 
-void PhysicsList::SetBuilderList1(G4bool flagHP)
+void XrayTESdetPhysicsList::fSetBuilderList1(G4bool flagHP)
 {
   fHadronPhys.push_back( new G4EmExtraPhysics(verboseLevel));
-  if(flagHP) {
-    fHadronPhys.push_back( new G4HadronElasticPhysicsHP(verboseLevel) );
-  } else {
-    fHadronPhys.push_back( new G4HadronElasticPhysics(verboseLevel) );
+  if(flagHP)
+  {
+    fHadronPhys.push_back( new G4HadronElasticPhysicsHP(verboseLevel));
   }
-  fHadronPhys.push_back( new G4StoppingPhysics(verboseLevel));
-  fHadronPhys.push_back( new G4IonPhysics(verboseLevel));
-  fHadronPhys.push_back( new G4NeutronTrackingCut(verboseLevel));
+  else
+  {
+    fHadronPhys.push_back( new G4HadronElasticPhysics(verboseLevel));
+  }
+  fHadronPhys.push_back(new G4StoppingPhysics(verboseLevel));
+  fHadronPhys.push_back(new G4IonPhysics(verboseLevel));
+  fHadronPhys.push_back(new G4NeutronTrackingCut(verboseLevel));
 }
 
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo.....
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-
-void PhysicsList::SetCuts()
+void XrayTESdetPhysicsList::SetCuts()
 {
-  if (verboseLevel >0) {
-    G4cout << "PhysicsList::SetCuts:";
+  if (verboseLevel > 0) {
+    G4cout << "XrayTESdetPhysicsList::SetCuts:";
     G4cout << "CutLength : " << G4BestUnit(defaultCutValue,"Length") << G4endl;
   }
   
-  // fixe lower limit for cut
-  ///G4ProductionCutsTable::GetProductionCutsTable()
-  ///                                      ->SetEnergyRange(10*eV, 1*GeV);
+  // Imposta il range energetico minimo e massimo per la produzione di particelle secondarie
+  G4ProductionCutsTable::GetProductionCutsTable()->SetEnergyRange(200*eV, 1000*GeV);
   
-  // set cut values for gamma at first and for e- second and next for e+,
-  // because some processes for e+/e- need cut values for gamma
-  SetCutValue(fCutForGamma, "gamma");
-  SetCutValue(fCutForElectron, "e-");
-  SetCutValue(fCutForPositron, "e+");
-  SetCutValue(fCutForProton, "proton");
-
-
-
-
- G4ProductionCutsTable::GetProductionCutsTable()->SetEnergyRange(200*eV, 1000*GeV);
-  // Use default cut values gamma and e processes
+  // Applica i tagli di default globali (solitamente 1 mm se non specificato in macro)
   SetCutsWithDefault(); 
- 
-   G4String region1="InnerRegion";
-   G4Region* InnerRegion;
-   InnerRegion=G4RegionStore::GetInstance()->GetRegion(region1);
-   G4ProductionCuts* InnerCuts;
-   InnerCuts=new G4ProductionCuts;
-   InnerCuts->SetProductionCut(0.05*um);
-   InnerCuts->SetProductionCut(2.*um,G4ProductionCuts::GetIndex("proton"));
-   InnerRegion->SetProductionCuts(InnerCuts);
 
-   G4String region2="IntermediateRegion";
-   G4Region* IntermediateRegion;
-   IntermediateRegion=G4RegionStore::GetInstance()->GetRegion(region2);
-   G4ProductionCuts* IntermediateCuts;
-   IntermediateCuts=new G4ProductionCuts;
-   IntermediateCuts->SetProductionCut(10*um);
-   IntermediateCuts->SetProductionCut(2.*cm,G4ProductionCuts::GetIndex("proton"));
-   IntermediateRegion->SetProductionCuts(IntermediateCuts);
+  // --- Tagli specifici per INNER REGION ---
+  G4String region1 = "InnerRegion";
+  G4Region* innerRegion = G4RegionStore::GetInstance()->GetRegion(region1);
+  if (innerRegion) {
+    G4ProductionCuts* innerCuts = new G4ProductionCuts;
+    innerCuts->SetProductionCut(0.05*um); // Taglio generale per gamma, e-, e+
+    innerCuts->SetProductionCut(2.*um, G4ProductionCuts::GetIndex("proton"));
+    innerRegion->SetProductionCuts(innerCuts);
+  } else {
+    G4Exception("XrayTESdetPhysicsList::SetCuts", "ERR_RegNotFound", JustWarning, "InnerRegion not found!");
+  }
 
+  // --- Tagli specifici per INTERMEDIATE REGION ---
+  G4String region2 = "IntermediateRegion";
+  G4Region* intermediateRegion = G4RegionStore::GetInstance()->GetRegion(region2);
+  if (intermediateRegion) {
+    G4ProductionCuts* intermediateCuts = new G4ProductionCuts;
+    intermediateCuts->SetProductionCut(10*um);
+    intermediateCuts->SetProductionCut(2.*cm, G4ProductionCuts::GetIndex("proton"));
+    intermediateRegion->SetProductionCuts(intermediateCuts);
+  } else {
+    G4Exception("XrayTESdetPhysicsList::SetCuts", "ERR_RegNotFound", JustWarning, "IntermediateRegion not found!");
+  }
 
-   G4String region3="ExternalRegion";
-   G4Region* ExternalRegion;
-   ExternalRegion=G4RegionStore::GetInstance()->GetRegion(region3);
-   G4ProductionCuts* ExternalCuts;
-   ExternalCuts=new G4ProductionCuts;
-   ExternalCuts->SetProductionCut(1*mm);
-   ExternalCuts->SetProductionCut(2.*cm,G4ProductionCuts::GetIndex("gamma"));
-   ExternalCuts->SetProductionCut(2.*cm,G4ProductionCuts::GetIndex("proton"));
-   ExternalRegion->SetProductionCuts(ExternalCuts);
+  // --- Tagli specifici per EXTERNAL REGION ---
+  G4String region3 = "ExternalRegion";
+  G4Region* externalRegion = G4RegionStore::GetInstance()->GetRegion(region3);
+  if (externalRegion) {
+    G4ProductionCuts* externalCuts = new G4ProductionCuts;
+    externalCuts->SetProductionCut(1*mm);
+    externalCuts->SetProductionCut(2.*cm, G4ProductionCuts::GetIndex("gamma"));
+    externalCuts->SetProductionCut(2.*cm, G4ProductionCuts::GetIndex("proton"));
+    externalRegion->SetProductionCuts(externalCuts);
+  } else {
+    G4Exception("XrayTESdetPhysicsList::SetCuts", "ERR_RegNotFound", JustWarning, "ExternalRegion not found!");
+  }
 
-  SetVerboseLevel(1);
-
-  if (verboseLevel>0) { DumpCutValuesTable();}
-  if (verboseLevel>1) { DumpCutValuesTable(); DumpList();}
-
+  if (verboseLevel > 0) { DumpCutValuesTable(); }
 }
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-void PhysicsList::SetCutForGamma(G4double cut)
-{
-  fCutForGamma = cut;
-  SetParticleCuts(fCutForGamma, G4Gamma::Gamma());
-}
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-void PhysicsList::SetCutForElectron(G4double cut)
-{
-  fCutForElectron = cut;
-  SetParticleCuts(fCutForElectron, G4Electron::Electron());
-}
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-
-void PhysicsList::SetCutForPositron(G4double cut)
-{
-  fCutForPositron = cut;
-  SetParticleCuts(fCutForPositron, G4Positron::Positron());
-}
-
-
-
-
-//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
-

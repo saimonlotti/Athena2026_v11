@@ -23,49 +23,52 @@
 // * acceptance of all terms of the Geant4 Software license.          *
 // ********************************************************************
 //
-/// \file electromagnetic/TestEm5/include/PhysicsListMessenger.hh
-/// \brief Definition of the PhysicsListMessenger class
 //
-// $Id: PhysicsListMessenger.hh 66241 2012-12-13 18:34:42Z gunter $
+/// \file XrayTESdetPhysicsListMessenger.cc
+/// \brief Implementation of the PhysicsListMessenger class
+//
+// Authors: P.Dondero (paolo.dondero@cern.ch), R.Stanzani (ronny.stanzani@cern.ch)
 //
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-#ifndef PhysicsListMessenger_h
-#define PhysicsListMessenger_h 1
 
-#include "G4UImessenger.hh"
-#include "globals.hh"
-
-class PhysicsList;
-class G4UIdirectory;
-class G4UIcmdWithAString;
-class G4UIcmdWithADoubleAndUnit;
+#include "XrayTESdetPhysicsListMessenger.hh"
+#include "XrayTESdetPhysicsList.hh"
+#include "G4UIdirectory.hh"
+#include "G4UIcmdWithAString.hh"
+#include "G4UIcmdWithADoubleAndUnit.hh"
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-class PhysicsListMessenger: public G4UImessenger
+XrayTESdetPhysicsListMessenger::XrayTESdetPhysicsListMessenger(XrayTESdetPhysicsList* pPhys)
+: fPhysicsList(pPhys),fPhysDir(nullptr),fListCmd(nullptr)
 {
-public:
-  
-  PhysicsListMessenger(PhysicsList* );
- ~PhysicsListMessenger();
-    
-  virtual void SetNewValue(G4UIcommand*, G4String);
-    
-private:
-  
-  PhysicsList*               fPhysicsList;
-    
-  G4UIdirectory*             fPhysDir;    
-  G4UIcmdWithAString*        fListCmd;    
-  G4UIcmdWithADoubleAndUnit* fGammaCutCmd;
-  G4UIcmdWithADoubleAndUnit* fElectCutCmd;
-  G4UIcmdWithADoubleAndUnit* fProtoCutCmd;    
-  G4UIcmdWithAString*        fAllCutCmd;        
-};
+  fPhysDir = new G4UIdirectory("/testem/phys/");
+  fPhysDir->SetGuidance("physics list commands");
+
+  fListCmd = new G4UIcmdWithAString("/testem/phys/addPhysics", this);
+  fListCmd->SetGuidance("Add modula physics list.");
+  fListCmd->SetParameterName("PList", false);
+  fListCmd->AvailableForStates(G4State_PreInit);
+}
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-#endif
+XrayTESdetPhysicsListMessenger::~XrayTESdetPhysicsListMessenger()
+{
+  delete fListCmd;
+  delete fPhysDir;
+}
 
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+void XrayTESdetPhysicsListMessenger::SetNewValue(G4UIcommand* command, G4String newValue)
+{
+  if(command == fListCmd)
+  {
+    fPhysicsList->AddPhysicsList(newValue);
+  }
+}
+
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

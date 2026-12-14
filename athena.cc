@@ -1,5 +1,5 @@
 #include "GDMLDetectorConstruction.hh"
-#include "PhysicsList.hh"
+#include "XrayTESdetPhysicsList.hh"
 #include "PrimaryGeneratorAction.hh"
 #include "RunAction.hh"
 #include "EventAction.hh"
@@ -67,7 +67,7 @@ int main(int argc,char** argv)
   runManager->SetUserInitialization(detector);
   //
   
-  runManager->SetUserInitialization(new PhysicsList());
+  runManager->SetUserInitialization(new XrayTESdetPhysicsList());
 
 
    // User Action classes

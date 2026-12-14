@@ -23,23 +23,19 @@
 // * acceptance of all terms of the Geant4 Software license.          *
 // ********************************************************************
 //
-//
-//
-//---------------------------------------------------------------------------
-//
-// ClassName:   G4EmStandardPhysics_SpacePhysics
-//
-// Author:      P.Dondero 30.11.2016
-//
-// Modified:
-//
-//----------------------------------------------------------------------------
+/// \file XrayTESdetDetParameterisation.hh
+/// \brief Definition of the DetParameterisation class
 //
 // This class provides construction of EM physics using the best models
-// of standard and low-energy packages and set of 
+// of standard and low-energy packages and set of
 // the most adavced options allowing precise simulation at low
 // and intermediate energies
 //
+// Author: P.Dondero (paolo.dondero@cern.ch)
+//
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
 
 #ifndef G4EmStandardPhysics_SpacePhysics_h
 #define G4EmStandardPhysics_SpacePhysics_h 1
@@ -51,25 +47,18 @@
 
 class G4EmStandardPhysics_SpacePhysics : public G4VPhysicsConstructor
 {
-public:
- 
-  G4EmStandardPhysics_SpacePhysics(G4int ver=1, const G4String& name="");
+    public:
 
-  virtual ~G4EmStandardPhysics_SpacePhysics();
+      explicit G4EmStandardPhysics_SpacePhysics(G4int ver=1, const G4String& name="");
+      ~G4EmStandardPhysics_SpacePhysics() override = default;
+      void ConstructParticle() override;
+      void ConstructProcess() override;
 
-  virtual void ConstructParticle();
-  virtual void ConstructProcess();
+    private:
 
-private:
-  G4int  verbose;
+        G4int  fVerbose;
 };
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 #endif
-
-
-
-
-
-
