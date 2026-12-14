@@ -1947,7 +1947,7 @@ new G4PVPlacement(0,
 
 
 
-IntermediateRegion->AddRootLogicalVolume(SidePanels_log);
+InnerRegion->AddRootLogicalVolume(SidePanels_log);
 
 
 // ----------------------------------------------------------------------------------
@@ -1996,7 +1996,7 @@ for (G4int i = 0; i < 4; ++i) {
 }
 
 // --- 5. Registrazione del volume logico nella regione ---
-IntermediateRegion->AddRootLogicalVolume(squid_log);
+InnerRegion->AddRootLogicalVolume(squid_log);
 
 
 // ----------------------------------------------------------------------------------
@@ -2433,8 +2433,6 @@ G4LogicalVolume* coilSupport_log = new G4LogicalVolume(coilSupport_solid,
 lower_ring_z_trans = -(ring_height / 2.0) + (lower_ring_height / 2.0);
 G4double coilSupport_Z_pos = rel_z_collar + 0.7 * mm; 
 
-// commentato per simlare senza
-/*
 new G4PVPlacement(0, 
                   G4ThreeVector(0, 0, coilSupport_Z_pos), 
                   coilSupport_log, 
@@ -2443,7 +2441,6 @@ new G4PVPlacement(0,
                   false, 
                   0, 
                   true); // Overlap check ENABLED
-*/
 // --- 7. Aggiunta alla regione di tracciamento o tracking root ---
 InnerRegion->AddRootLogicalVolume(coilSupport_log);
 
@@ -2475,12 +2472,44 @@ G4Tubs* coil_solid = new G4Tubs("MagneticCoil_Solid",
                                 coil_height / 2.0, 
                                 0.0 * deg, 360.0 * deg);
 
-G4LogicalVolume* coil_log = new G4LogicalVolume(coil_solid, 
-                                                NiTiMaterial, 
+G4double coil_au_thick = 5.0 * um;
+
+G4Tubs* coil_au_solid = new G4Tubs("MagneticCoil_Au_Solid",
+                                   coil_Rmin,
+                                   coil_Rmax,
+                                   coil_height / 2.0,
+                                   0.0 * deg, 360.0 * deg);
+G4LogicalVolume* coil_au_log = new G4LogicalVolume(coil_au_solid,
+                                                   Au,
+                                                   "MagneticCoil_Au_Log");
+
+G4Tubs* coil_solid_inner = new G4Tubs("MagneticCoil_NiTi_Solid",
+                                      coil_Rmin + coil_au_thick,
+                                      coil_Rmax - coil_au_thick,
+                                      (coil_height - 2.0 * coil_au_thick) / 2.0,
+                                      0.0 * deg, 360.0 * deg);
+G4LogicalVolume* coil_log = new G4LogicalVolume(coil_solid_inner,
+                                                NiTiMaterial,
                                                 "MagneticCoil_Log");
+new G4PVPlacement(0, G4ThreeVector(0, 0, 0),
+                  coil_log, "MagneticCoil_NiTi_Phys",
+                  coil_au_log, false, 0, true);
+
+// --- 4. Calcolo della Posizione Z e Posizionamento Fisico ---
+G4double coil_local_z = -(ring_height / 2.0) + lower_ring_height + (coil_height / 2.0);
+G4double coil_Z_pos = coilSupport_Z_pos + coil_local_z;
+
+new G4PVPlacement(0,
+                  G4ThreeVector(0, 0, coil_Z_pos),
+                  coil_au_log,
+                  "MagneticCoil_Phys",
+                  PEEK_mother_log,
+                  false,
+                  0,
+                  true);
 
 // --- 5. Aggiunta alla regione di tracciamento o tracking root ---
-InnerRegion->AddRootLogicalVolume(coil_log);
+InnerRegion->AddRootLogicalVolume(coil_au_log);
 
 
 
@@ -3942,45 +3971,6 @@ std::vector<G4TwoVector> ampSquid_positions = {
 };
 
 
-// --- 5. Ciclo di posizionamento dei componenti ---
-for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
-    G4double x_local = ampSquid_positions[j].x();
-    G4double y_local = ampSquid_positions[j].y();
-    
-    G4double z_pos_nb2 = AmpSquid_z_surface - (nb2_thick / 2.0);
-    G4double z_pos_nb1 = AmpSquid_z_surface - nb2_thick - (nb1_thick / 2.0);
-    G4double z_pos_si  = AmpSquid_z_surface - nb2_thick - nb1_thick - (si_thick / 2.0);
-    
-    // ID univoco per ogni chip per i passaggi di copia
-    G4int chip_id = j;
-
-    // Piazzamento dello strato NB2 (in cima a tutto)
-    new G4PVPlacement(nullptr, 
-                      G4ThreeVector(x_local, y_local, z_pos_nb2), 
-                      nb2_log, 
-                      "AmpSquid_NB2_Phys_" + std::to_string(chip_id), 
-                      T2StagePCB_log, false, chip_id, true);
-
-    // Piazzamento dello strato NB1 (subito sotto NB2)
-    new G4PVPlacement(nullptr, 
-                      G4ThreeVector(x_local, y_local, z_pos_nb1), 
-                      nb1_log, 
-                      "AmpSquid_NB1_Phys_" + std::to_string(chip_id), 
-                      T2StagePCB_log, false, chip_id, true);
-
-    // Piazzamento del Substrato di Silicio (sotto i film sottili di Niobio)
-    new G4PVPlacement(nullptr, 
-                      G4ThreeVector(x_local, y_local, z_pos_si), 
-                      si_log, 
-                      "AmpSquid_Si_Phys_" + std::to_string(chip_id), 
-                      T2StagePCB_log, false, chip_id, true);
-}
-
-IntermediateRegion->AddRootLogicalVolume(si_log);
-IntermediateRegion->AddRootLogicalVolume(nb1_log);
-IntermediateRegion->AddRootLogicalVolume(nb2_log);
-
-
 // ----------------------------------------------------------------------------------
 // -------------------- Schermo CMM AMP SQUID --------------------------------------
 // ----------------------------------------------------------------------------------
@@ -3991,6 +3981,7 @@ IntermediateRegion->AddRootLogicalVolume(nb2_log);
 
 G4double cmm_shield_thick = 0.5 * mm;   // PLACEHOLDER - non specificato in mail, verificare su CAD
 G4double cmm_shield_gap   = 0.2 * mm;   // PLACEHOLDER - margine di assemblaggio, non specificato
+G4double cmm_au_thick = t_Au;
 
 // Materiale CMM (Cryophy/Cryoperm): lega Ni-Fe tipica ~80% Ni, 15% Fe, 5% Mo/Cu.
 // Composizione esatta non fornita dalle mail: verificare con SRON se serve precisione.
@@ -4005,26 +3996,117 @@ G4double cmm_box_dx = 2.0 * (cmm_inner_half_xy + cmm_shield_thick);
 G4double cmm_box_dy = cmm_box_dx;
 G4double cmm_box_dz = ampSquid_stack_thick + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
 
-G4Box* cmm_outer_solid = new G4Box("AmpSquid_CMM_Outer", cmm_box_dx/2.0, cmm_box_dy/2.0, cmm_box_dz/2.0);
-G4Box* cmm_inner_solid = new G4Box("AmpSquid_CMM_Inner",
-                                    cmm_box_dx/2.0 - cmm_shield_thick,
-                                    cmm_box_dy/2.0 - cmm_shield_thick,
-                                    cmm_box_dz/2.0 - cmm_shield_thick);
-G4SubtractionSolid* cmm_shell_solid =
-    new G4SubtractionSolid("AmpSquid_CMM_Shell", cmm_outer_solid, cmm_inner_solid);
+G4double cmm_inner_dx = si_side + 2.0*cmm_shield_gap;
+G4double cmm_inner_dy = cmm_inner_dx;
+G4double cmm_inner_dz = ampSquid_stack_thick + 2.0*cmm_shield_gap;
 
-G4LogicalVolume* cmm_shell_log = new G4LogicalVolume(cmm_shell_solid, CMM_base, "AmpSquid_CMM_Log");
+G4double local_margin = 2.0 * mm;
+G4double local_pcb_dx = cmm_box_dx + 2.0*local_margin;
+G4double local_pcb_dy = cmm_box_dy + 2.0*local_margin;
+G4double local_pcb_dz = cmm_box_dz + 2.0*local_margin;
+
+G4Box* ampLocalPCB_solid = new G4Box("AmpSquid_LocalPCB_Solid",
+                                     local_pcb_dx/2.0,
+                                     local_pcb_dy/2.0,
+                                     local_pcb_dz/2.0);
+G4LogicalVolume* ampLocalPCB_log = new G4LogicalVolume(ampLocalPCB_solid,
+                                                       T2StagePCB_Al,
+                                                       "AmpSquid_LocalPCB_Log");
+
+G4Box* cmm_outer_au_solid = new G4Box("AmpSquid_CMM_OuterAu_Solid",
+                                      cmm_box_dx/2.0,
+                                      cmm_box_dy/2.0,
+                                      cmm_box_dz/2.0);
+G4LogicalVolume* cmm_outer_au_log = new G4LogicalVolume(cmm_outer_au_solid,
+                                                        Au,
+                                                        "AmpSquid_CMM_OuterAu_Log");
+
+G4Box* cmm_solid = new G4Box("AmpSquid_CMM_Solid",
+                             cmm_box_dx/2.0 - cmm_au_thick,
+                             cmm_box_dy/2.0 - cmm_au_thick,
+                             cmm_box_dz/2.0 - cmm_au_thick);
+G4LogicalVolume* cmm_shell_log = new G4LogicalVolume(cmm_solid,
+                                                     CMM_base,
+                                                     "AmpSquid_CMM_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0),
+                  cmm_shell_log, "AmpSquid_CMM_Phys",
+                  cmm_outer_au_log, false, 0, true);
+
+G4Box* cmm_inner_au_solid = new G4Box("AmpSquid_CMM_InnerAu_Solid",
+                                      (cmm_inner_dx + 2.0*cmm_au_thick)/2.0,
+                                      (cmm_inner_dy + 2.0*cmm_au_thick)/2.0,
+                                      (cmm_inner_dz + 2.0*cmm_au_thick)/2.0);
+G4LogicalVolume* cmm_inner_au_log = new G4LogicalVolume(cmm_inner_au_solid,
+                                                        Au,
+                                                        "AmpSquid_CMM_InnerAu_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0),
+                  cmm_inner_au_log, "AmpSquid_CMM_InnerAu_Phys",
+                  cmm_shell_log, false, 0, true);
+
+G4Box* ampCavity_solid = new G4Box("AmpSquid_Cavity_Solid",
+                                   cmm_inner_dx/2.0,
+                                   cmm_inner_dy/2.0,
+                                   cmm_inner_dz/2.0);
+G4LogicalVolume* ampCavity_log = new G4LogicalVolume(ampCavity_solid,
+                                                     G4_Galactic,
+                                                     "AmpSquid_Cavity_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0),
+                  ampCavity_log, "AmpSquid_Cavity_Phys",
+                  cmm_inner_au_log, false, 0, true);
+
+G4double si_z = -ampSquid_stack_thick/2.0 + si_thick/2.0;
+G4double nb1_z = -ampSquid_stack_thick/2.0 + si_thick + nb1_thick/2.0;
+G4double nb2_z = -ampSquid_stack_thick/2.0 + si_thick + nb1_thick + nb2_thick/2.0;
 
 for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
     G4double x_local = ampSquid_positions[j].x();
     G4double y_local = ampSquid_positions[j].y();
     G4int chip_id = j;
 
-    new G4PVPlacement(nullptr, G4ThreeVector(x_local, y_local, ampSquid_stack_center_z),
-                       cmm_shell_log, "AmpSquid_CMM_Phys_" + std::to_string(chip_id),
-                       T2StagePCB_log, false, chip_id, true);
+    new G4PVPlacement(nullptr,
+                      G4ThreeVector(x_local, y_local, ampSquid_stack_center_z),
+                      ampLocalPCB_log,
+                      "AmpSquid_LocalPCB_Phys_" + std::to_string(chip_id),
+                      T2StagePCB_log,
+                      false,
+                      chip_id,
+                      true);
+    new G4PVPlacement(nullptr,
+                      G4ThreeVector(0,0,0),
+                      cmm_outer_au_log,
+                      "AmpSquid_CMM_OuterAu_Phys_" + std::to_string(chip_id),
+                      ampLocalPCB_log,
+                      false,
+                      chip_id,
+                      true);
+
+    new G4PVPlacement(nullptr,
+                      G4ThreeVector(0,0,si_z),
+                      si_log,
+                      "AmpSquid_Si_Phys_" + std::to_string(chip_id),
+                      ampCavity_log,
+                      false,
+                      chip_id,
+                      true);
+    new G4PVPlacement(nullptr,
+                      G4ThreeVector(0,0,nb1_z),
+                      nb1_log,
+                      "AmpSquid_NB1_Phys_" + std::to_string(chip_id),
+                      ampCavity_log,
+                      false,
+                      chip_id,
+                      true);
+    new G4PVPlacement(nullptr,
+                      G4ThreeVector(0,0,nb2_z),
+                      nb2_log,
+                      "AmpSquid_NB2_Phys_" + std::to_string(chip_id),
+                      ampCavity_log,
+                      false,
+                      chip_id,
+                      true);
 }
-IntermediateRegion->AddRootLogicalVolume(cmm_shell_log);
+
+InnerRegion->AddRootLogicalVolume(ampLocalPCB_log);
 
 
 // ----------------------------------------------------------------------------------
