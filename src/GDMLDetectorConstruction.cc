@@ -906,12 +906,12 @@ G4VPhysicalVolume* GDMLDetectorConstruction::Construct()
     G4double flare3_Rout_top = 42.99 * mm;
     G4double flare3_z_center = flare2_z_center + flare2_height/2.0 + flare3_height/2.0;
     G4double cap_height = 1.00 * mm;
-    G4double cap_Rin = 13.67 * mm;
     G4double cap_Rout_bot = 42.99 * mm;
     G4double cap_Rout_top = 41.90 * mm;
     G4double cap_z_center = flare3_z_center + flare3_height/2.0 + cap_height/2.0;
     G4double triple_H = 39.00 * mm;
     G4double nb_Rin_bot = 14.05 * mm;
+    G4double cap_Rin = nb_Rin_bot;
     G4double nb_Rout_bot = 14.40 * mm;
     G4double nb_Rin_top = 18.98 * mm;
     G4double nb_Rout_top = 19.31 * mm;
@@ -4099,40 +4099,41 @@ for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
                       false,
                       chip_id,
                       true);
-    new G4PVPlacement(nullptr,
-                      G4ThreeVector(0,0,0),
-                      cmm_outer_au_log,
-                      "AmpSquid_CMM_OuterAu_Phys_" + std::to_string(chip_id),
-                      ampLocalPCB_log,
-                      false,
-                      chip_id,
-                      true);
-
-    new G4PVPlacement(nullptr,
-                      G4ThreeVector(0,0,si_z),
-                      si_log,
-                      "AmpSquid_Si_Phys_" + std::to_string(chip_id),
-                      ampCavity_log,
-                      false,
-                      chip_id,
-                      true);
-    new G4PVPlacement(nullptr,
-                      G4ThreeVector(0,0,nb1_z),
-                      nb1_log,
-                      "AmpSquid_NB1_Phys_" + std::to_string(chip_id),
-                      ampCavity_log,
-                      false,
-                      chip_id,
-                      true);
-    new G4PVPlacement(nullptr,
-                      G4ThreeVector(0,0,nb2_z),
-                      nb2_log,
-                      "AmpSquid_NB2_Phys_" + std::to_string(chip_id),
-                      ampCavity_log,
-                      false,
-                      chip_id,
-                      true);
 }
+
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,0),
+                  cmm_outer_au_log,
+                  "AmpSquid_CMM_OuterAu_Phys",
+                  ampLocalPCB_log,
+                  false,
+                  0,
+                  true);
+
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,si_z),
+                  si_log,
+                  "AmpSquid_Si_Phys",
+                  ampCavity_log,
+                  false,
+                  0,
+                  true);
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,nb1_z),
+                  nb1_log,
+                  "AmpSquid_NB1_Phys",
+                  ampCavity_log,
+                  false,
+                  0,
+                  true);
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,nb2_z),
+                  nb2_log,
+                  "AmpSquid_NB2_Phys",
+                  ampCavity_log,
+                  false,
+                  0,
+                  true);
 
 InnerRegion->AddRootLogicalVolume(ampLocalPCB_log);
 
