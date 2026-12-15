@@ -1,0 +1,62 @@
+###########################################################################
+# 1. COMANDI PRE-INITIALIZATION (Configurazione Fisica, Geometria e UI)
+###########################################################################
+
+# Verbose commands (Impostati subito per vedere eventuali errori di configurazione)
+/control/verbose 2
+/run/verbose 1
+/process/em/verbose 1
+
+# Configurazione della Fisica (prima di /run/initialize)
+# Add SS to SPL only in relevant region  #
+/testem/phys/addPhysics SpacePhysics_QBBC
+#/process/em/AddEmRegion SSRegion G4EmStandardSS
+/process/em/AddEmRegion InnerRegion G4EmStandardSS
+
+###########################################################################
+# 2. INIZIALIZZAZIONE DEL KERNEL
+###########################################################################
+/run/numberOfThreads 1
+/run/initialize
+
+
+###########################################################################
+# 3. COMANDI POST-INITIALIZATION (Configurazione Run, Seeds e Processi)
+###########################################################################
+
+/process/had/rdm/thresholdForVeryLongDecayTime 1.0e+60 year
+
+# Impostazione dei Seed per il Random Number Generator
+/random/setSeeds 132 2014
+
+# Mostra la lista dei processi attivi per verifica
+/process/list  
+
+# Test della geometria (Opzionale)
+#/geometry/test/run
+
+# Verbose del tracking (Opzionale)
+#/tracking/verbose 1
+
+
+###########################################################################
+# 4. CONFIGURAZIONE VISUALIZZAZIONE (Commentata per run massivi)
+###########################################################################
+##/vis/open HepRepFile
+#/vis/open VRML2FILE
+#/vis/drawVolume
+#/vis/viewer/flush
+#/vis/scene/add/trajectories
+#/vis/scene/add/hits
+#/vis/scene/endOfEventAction accumulate -1
+#/vis/modeling/trajectories/create/drawByCharge
+#/vis/modeling/trajectories/drawByCharge-0/set -1 blue
+#/vis/modeling/trajectories/drawByCharge-0/set 1 yellow
+#/vis/modeling/trajectories/drawByCharge-0/set 0 red
+
+
+###########################################################################
+# 5. GENERAZIONE EVENTI (Esecuzione del Run)
+###########################################################################
+/runAction/setTotalEvents 10
+/run/beamOn 10

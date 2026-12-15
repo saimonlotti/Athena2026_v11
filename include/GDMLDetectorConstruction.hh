@@ -3,6 +3,8 @@
 
 #include "G4VUserDetectorConstruction.hh"
 
+#include <filesystem>
+
 class G4LogicalVolume;
 class G4VPhysicalVolume;
 class G4UserLimits;
@@ -12,9 +14,8 @@ class G4UserLimits;
 class GDMLDetectorConstruction : public G4VUserDetectorConstruction
 {
 
-
   public: 
-    GDMLDetectorConstruction();
+    explicit GDMLDetectorConstruction(const std::filesystem::path& coordinatesFallbackDirectory);
     ~GDMLDetectorConstruction();
 
     virtual G4VPhysicalVolume *Construct();  
@@ -23,6 +24,8 @@ class GDMLDetectorConstruction : public G4VUserDetectorConstruction
     void SetMaxStep (G4double );
 
   private:
+    std::filesystem::path fCoordinatesFallbackDirectory;
+
     //const G4GDMLParser& fParser;
 
     //Confinement shells volumes

@@ -64,10 +64,25 @@
 #include <vector>
 #include <algorithm>
 #include <sstream>
+#include <filesystem>
+#include <system_error>
 
-GDMLDetectorConstruction::GDMLDetectorConstruction()
-:  WorldLogVol(0)
+GDMLDetectorConstruction::GDMLDetectorConstruction(
+    const std::filesystem::path& coordinatesFallbackDirectory)
+: fCoordinatesFallbackDirectory(coordinatesFallbackDirectory), WorldLogVol(0)
 {;}
+
+namespace {
+std::filesystem::path GetExecutableParentDirectory() {
+  std::error_code ec;
+  const std::filesystem::path exePath =
+      std::filesystem::read_symlink("/proc/self/exe", ec);
+  if (ec || exePath.empty()) {
+    return {};
+  }
+  return exePath.parent_path().parent_path();
+}
+}  // namespace
 
 GDMLDetectorConstruction::~GDMLDetectorConstruction() {
 }//....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
@@ -1478,10 +1493,23 @@ new G4PVPlacement(0, G4ThreeVector(0, 0, DetAssembly_z_rel), DetAssembly_log, "D
   z_position += -AuCoating_thickness * 0.5;
   new G4PVPlacement(nullptr, G4ThreeVector(0, 0, z_position), Au_log, "Au_Coating", arrayelement_log, false, 0);
 
-  G4String coordinatesFile = "/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/Center_coordinates.txt";
-  //G4String coordinatesFile = "../Center_coordinates.txt";
 
-  XifuParameterisation* param = new XifuParameterisation(coordinatesFile);
+const std::filesystem::path exeParent = GetExecutableParentDirectory();
+  if (!exeParent.empty()) {
+    fCoordinatesFallbackDirectory = exeParent;
+  }
+
+  std::filesystem::path coordinatesFile =
+      "/home/simone_lotti/simulazioni/Athena2026_SPLV10.4/Center_coordinates.txt";
+  if (!std::filesystem::is_regular_file(coordinatesFile)) {
+    coordinatesFile = fCoordinatesFallbackDirectory / "Center_coordinates.txt";
+  }
+
+  G4cout << "[GDMLDetectorConstruction] Using coordinatesFile: "
+         << coordinatesFile << G4endl;
+
+
+  XifuParameterisation* param = new XifuParameterisation(coordinatesFile.string());
 
   new G4PVParameterised(
       "arrayelement_phys",   // Name of the physical volume
@@ -1516,7 +1544,7 @@ G4LogicalVolume* ACD_Mother_Log = new G4LogicalVolume(ACD_Mother_Solid, G4_Galac
 
 // Piazzamento nel World
 new G4PVPlacement(0, G4ThreeVector(0, 0, ACDarrayPos_z ), ACD_Mother_Log, "ACD_Mother_Phys", DetAssembly_log, false, 0);
-ACD_Mother_Log->SetVisAttributes(G4VisAttributes::Invisible);
+ACD_Mother_Log->SetVisAttributes(G4VisAttributes::GetInvisible());
 
 //pixel cryoac
   G4Trap* inACDpxl = new G4Trap("inACDpxl", 

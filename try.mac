@@ -12,7 +12,6 @@
 /testem/phys/addPhysics SpacePhysics_QBBC
 #/process/em/AddEmRegion SSRegion G4EmStandardSS
 /process/em/AddEmRegion InnerRegion G4EmStandardSS
-/process/had/rdm/thresholdForVeryLongDecayTime 1.0e+60 year
 
 ###########################################################################
 # 2. INIZIALIZZAZIONE DEL KERNEL
@@ -24,6 +23,8 @@
 ###########################################################################
 # 3. COMANDI POST-INITIALIZATION (Configurazione Run, Seeds e Processi)
 ###########################################################################
+
+/process/had/rdm/thresholdForVeryLongDecayTime 1.0e+60 year
 
 # Impostazione dei Seed per il Random Number Generator
 /random/setSeeds 132 2014

@@ -30,6 +30,7 @@
 #include "G4PhysicalVolumeStore.hh"
 #include "G4LogicalVolumeStore.hh"
 
+#include <filesystem>
 #include <vector>
 
 #ifdef G4VIS_USE
@@ -63,7 +64,11 @@ int main(int argc,char** argv)
 
   // User Initialization classes (mandatory)
   //
-  GDMLDetectorConstruction* detector = new GDMLDetectorConstruction;
+  const std::filesystem::path executablePath = std::filesystem::absolute(argv[0]);
+  const std::filesystem::path coordinatesFallbackDirectory =
+      executablePath.parent_path().parent_path();
+  GDMLDetectorConstruction* detector =
+      new GDMLDetectorConstruction(coordinatesFallbackDirectory);
   runManager->SetUserInitialization(detector);
   //
   
