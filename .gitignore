@@ -11,19 +11,70 @@ venv/
 .env
 .venv/
 
-# outputs / data
-9-lineidentifier/fluor/
-*.png
+# Documenti PDF
 *.pdf
-*.fits
-*.h5
-*.pkl
-*.npy
-*.npz
-*.bin
-*.heprep
+*.PDF
+
+# File dati
 *.dat
-output*
+*.DAT
+
+
+# Immagini (formati standard e web)
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.png
+*.PNG
+*.gif
+*.GIF
+*.webp
+*.WEBP
+*.bmp
+*.BMP
+*.tiff
+*.TIFF
+*.tif
+*.TIF
+*.ico
+*.ICO
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.avif
+*.AVIF
+
+# Immagini vettoriali e file sorgente grafica
+*.svg
+*.SVG
+*.eps
+*.EPS
+*.psd
+*.PSD
+*.ai
+*.AI
+
+# Immagini RAW fotografiche
+*.raw
+*.RAW
+*.cr2
+*.CR2
+*.nef
+*.NEF
+*.arw
+*.ARW
+*.dng
+*.DNG
 
 # OS
 .DS_Store
+
+# Build CMake, log e file temporanei
+build/
+*.log
+*.LOG
+*.o
+*.bin
+*~
