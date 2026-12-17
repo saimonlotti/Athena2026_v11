@@ -4,6 +4,8 @@
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
 #include "G4ParticleDefinition.hh"
+#include "G4GenericMessenger.hh"
+#include "G4Exception.hh"
 #include "G4ThreeVector.hh"
 #include "Randomize.hh"
 #include "G4SystemOfUnits.hh"
@@ -57,8 +59,6 @@ namespace
       G4double Emax = 1.0 * GeV)
   {
     return SampleFlat(Emin, Emax);
-    // Flusso totale 60->\[Infinity]: 0.351125
-    // Flusso totale 60 keV -> 1 GeV: 0.351124(99.9997%)
   }
 
 
@@ -149,10 +149,11 @@ namespace
 
       // Spettro Gruber-like: f(E) = Σ A_i * (E/E0)^(-p_i)
       // campionato direttamente con accept-reject su [Emin, Emax]
-      G4double SampleGammaEnergy_1to1000MeV()
+      // Integrated intensity over 60 keV-1 GeV is about 0.351124 cm^-2 s^-1 sr^-1.
+      G4double SampleGammaEnergy_60keVto1GeV()
       {
         // Range richiesto
-        const G4double Emin = 1.0   * MeV;
+        const G4double Emin = 60.0  * keV;
         const G4double Emax = 1000.0 * MeV;
 
         // Pivot 60 keV
@@ -183,9 +184,38 @@ namespace
         }
       }
 
+      G4double SampleGammaEnergy_Cumani2019()
+      {
+        const G4double Emin = 12.0 * keV;
+        const G4double Emax = 100.0 * MeV;
+        const G4double umax =
+            0.109 / (std::pow(Emin / keV / 28.0, 1.4)
+                   + std::pow(Emin / keV / 28.0, 2.88));
+
+        while (true)
+        {
+          const G4double energy = Emin + RandU() * (Emax - Emin);
+          const G4double energyKeV = energy / keV;
+          G4double flux = 0.0;
+          if (energyKeV < 890.0)
+          {
+            flux = 0.109 / (std::pow(energyKeV / 28.0, 1.4)
+                          + std::pow(energyKeV / 28.0, 2.88));
+          }
+          else
+          {
+            const G4double energyMeV = energy / MeV;
+            flux = 0.95e-10 * std::pow(energyMeV / 100.0, -2.32)
+                 * std::exp(-energyMeV / 279000.0);
+          }
+
+          if (umax * RandU() <= flux) return energy;
+        }
+      }
 
 
-      enum class GammaSpectrumMode { Gruber1999, Flat };
+
+      enum class GammaSpectrumMode { Cumani2019, Gruber1999, Flat };
 
        G4double SampleEnergyForParticle(const G4String& pname)
        {
@@ -194,12 +224,11 @@ namespace
               if (pname == "e-")     return SampleEnergyElectron_JovianMax();
               if (pname == "gamma")
               {
-                constexpr GammaSpectrumMode mode = GammaSpectrumMode::Flat; // <-- cambia qui
-                //constexpr GammaSpectrumMode mode = GammaSpectrumMode::Gruber1999; // <-- cambia qui
+                constexpr GammaSpectrumMode mode = GammaSpectrumMode::Cumani2019;
 
-                if (mode == GammaSpectrumMode::Gruber1999) return SampleGammaEnergy_1to1000MeV();
-                if (mode == GammaSpectrumMode::Flat)       return SampleGammaEnergy_Flat(60*keV,1*GeV); // modidicare range qui!
-                //if (mode == GammaSpectrumMode::Flat)       return SampleGammaEnergy_Flat(); // 60 keV 1 GeV di default
+                if (mode == GammaSpectrumMode::Cumani2019) return SampleGammaEnergy_Cumani2019();
+                if (mode == GammaSpectrumMode::Gruber1999) return SampleGammaEnergy_60keVto1GeV();
+                if (mode == GammaSpectrumMode::Flat)       return SampleGammaEnergy_Flat(60*keV,1*GeV);
               }
 
               // se aggiungi altre particelle senza ramo, fallire in modo esplicito.
@@ -211,6 +240,7 @@ namespace
 PrimaryGeneratorAction::PrimaryGeneratorAction()
 : rndmFlag("on")
 , particleGun(nullptr)
+, fMessenger(nullptr)
 //, fEnergies("energies.dat")
 {
   constexpr G4int n_particle = 1;
@@ -226,12 +256,38 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
   // particleGun->SetParticleDefinition(particleTable->FindParticle("e-"));
   // particleGun->SetParticleDefinition(particleTable->FindParticle("gamma"));
 
+  fMessenger = new G4GenericMessenger(this, "/source/", "Primary source controls");
+  fMessenger->DeclareMethod("setParticle", &PrimaryGeneratorAction::SetParticle,
+                            "Set the primary particle (proton, alpha, e-, or gamma)");
 }
 
 PrimaryGeneratorAction::~PrimaryGeneratorAction()
 {
   if (fEnergies.is_open()) fEnergies.close();
+  delete fMessenger;
   delete particleGun;
+}
+
+void PrimaryGeneratorAction::SetParticle(G4String particleName)
+{
+  if (particleName != "proton" && particleName != "alpha" &&
+      particleName != "e-" && particleName != "gamma")
+  {
+    G4Exception("PrimaryGeneratorAction::SetParticle", "InvalidPrimaryParticle",
+                FatalErrorInArgument,
+                "Supported primary particles are proton, alpha, e-, and gamma.");
+    return;
+  }
+
+  auto* definition = G4ParticleTable::GetParticleTable()->FindParticle(particleName);
+  if (!definition)
+  {
+    G4Exception("PrimaryGeneratorAction::SetParticle", "PrimaryParticleNotFound",
+                FatalException, "The requested primary particle is not defined.");
+    return;
+  }
+
+  particleGun->SetParticleDefinition(definition);
 }
 
 void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)

@@ -7,6 +7,7 @@
 
 class G4ParticleGun;
 class G4Event;
+class G4GenericMessenger;
 
 class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
 {
@@ -20,8 +21,11 @@ class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
     void SetRndmFlag(G4String val) { rndmFlag = val;}
 
   private:
+    void SetParticle(G4String particleName);
+
     G4String      rndmFlag;  
     G4ParticleGun*  particleGun;
+    G4GenericMessenger* fMessenger;
 
     std::ofstream fEnergies;  
 };

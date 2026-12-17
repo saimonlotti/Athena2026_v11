@@ -1,0 +1,185 @@
+// ----------------------------------------------------------------------------------
+// -------------------- AMP SQUID CMM Shielding -------------------------------------
+// ----------------------------------------------------------------------------------
+
+G4double cmm_shield_thick = 0.5 * mm;   
+G4double cmm_shield_gap   = 0.2 * mm;   
+G4double cmm_au_thick = t_Au;
+
+// CMM (Cryophy/Cryoperm) material: typical Ni-Fe alloy ~80% Ni, 15% Fe, 5% Mo/Cu.
+
+G4Material* CMM_base = new G4Material("CMM_Cryophy", 8.7*g/cm3, 3);
+CMM_base->AddMaterial(Ni, 80.0*perCent);
+CMM_base->AddMaterial(Fe, 15.0*perCent);
+CMM_base->AddMaterial(Mo, 5.0*perCent);
+
+G4double ampSquid_stack_thick = si_thick + nb1_thick + nb2_thick;
+G4double ampSquid_stack_center_z = AmpSquid_z_surface - ampSquid_stack_thick/2.0;
+G4double cmm_inner_half_xy = si_side/2.0 + cmm_shield_gap;
+G4double cmm_box_dx = 2.0 * (cmm_inner_half_xy + cmm_shield_thick);
+G4double cmm_box_dy = cmm_box_dx;
+G4double cmm_box_dz = ampSquid_stack_thick + 2.0*cmm_shield_gap + 2.0*cmm_shield_thick;
+
+G4double cmm_inner_dx = si_side + 2.0*cmm_shield_gap;
+G4double cmm_inner_dy = cmm_inner_dx;
+G4double cmm_inner_dz = ampSquid_stack_thick + 2.0*cmm_shield_gap;
+
+G4double local_margin = 2.0 * mm;
+G4double local_pcb_dx = cmm_box_dx + 2.0*local_margin;
+G4double local_pcb_dy = cmm_box_dy + 2.0*local_margin;
+G4double local_pcb_dz = cmm_box_dz + 2.0*local_margin;
+
+G4Box* ampLocalPCB_solid = new G4Box("AmpSquid_LocalPCB_Solid",
+                                     local_pcb_dx/2.0,
+                                     local_pcb_dy/2.0,
+                                     local_pcb_dz/2.0);
+G4LogicalVolume* ampLocalPCB_log = new G4LogicalVolume(ampLocalPCB_solid,
+                                                       T2StagePCB_Al,
+                                                       "AmpSquid_LocalPCB_Log");
+
+G4Box* cmm_outer_au_solid = new G4Box("AmpSquid_CMM_OuterAu_Solid",
+                                      cmm_box_dx/2.0,
+                                      cmm_box_dy/2.0,
+                                      cmm_box_dz/2.0);
+G4LogicalVolume* cmm_outer_au_log = new G4LogicalVolume(cmm_outer_au_solid,
+                                                        Au,
+                                                        "AmpSquid_CMM_OuterAu_Log");
+
+G4Box* cmm_solid = new G4Box("AmpSquid_CMM_Solid",
+                             cmm_box_dx/2.0 - cmm_au_thick,
+                             cmm_box_dy/2.0 - cmm_au_thick,
+                             cmm_box_dz/2.0 - cmm_au_thick);
+G4LogicalVolume* cmm_shell_log = new G4LogicalVolume(cmm_solid,
+                                                     CMM_base,
+                                                     "AmpSquid_CMM_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0),
+                  cmm_shell_log, "AmpSquid_CMM_Phys",
+                  cmm_outer_au_log, false, 0, true);
+
+G4Box* cmm_inner_au_solid = new G4Box("AmpSquid_CMM_InnerAu_Solid",
+                                      (cmm_inner_dx + 2.0*cmm_au_thick)/2.0,
+                                      (cmm_inner_dy + 2.0*cmm_au_thick)/2.0,
+                                      (cmm_inner_dz + 2.0*cmm_au_thick)/2.0);
+G4LogicalVolume* cmm_inner_au_log = new G4LogicalVolume(cmm_inner_au_solid,
+                                                        Au,
+                                                        "AmpSquid_CMM_InnerAu_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0),
+                  cmm_inner_au_log, "AmpSquid_CMM_InnerAu_Phys",
+                  cmm_shell_log, false, 0, true);
+
+G4Box* ampCavity_solid = new G4Box("AmpSquid_Cavity_Solid",
+                                   cmm_inner_dx/2.0,
+                                   cmm_inner_dy/2.0,
+                                   cmm_inner_dz/2.0);
+G4LogicalVolume* ampCavity_log = new G4LogicalVolume(ampCavity_solid,
+                                                     G4_Galactic,
+                                                     "AmpSquid_Cavity_Log");
+new G4PVPlacement(0, G4ThreeVector(0,0,0),
+                  ampCavity_log, "AmpSquid_Cavity_Phys",
+                  cmm_inner_au_log, false, 0, true);
+
+G4double si_z = -ampSquid_stack_thick/2.0 + si_thick/2.0;
+G4double nb1_z = -ampSquid_stack_thick/2.0 + si_thick + nb1_thick/2.0;
+G4double nb2_z = -ampSquid_stack_thick/2.0 + si_thick + nb1_thick + nb2_thick/2.0;
+
+for (size_t j = 0; j < ampSquid_positions.size(); ++j) {
+    G4double x_local = ampSquid_positions[j].x();
+    G4double y_local = ampSquid_positions[j].y();
+    G4int chip_id = j;
+
+    new G4PVPlacement(nullptr,
+                      G4ThreeVector(x_local, y_local, ampSquid_stack_center_z),
+                      ampLocalPCB_log,
+                      "AmpSquid_LocalPCB_Phys_" + std::to_string(chip_id),
+                      T2StagePCB_log,
+                      false,
+                      chip_id,
+                      true);
+}
+
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,0),
+                  cmm_outer_au_log,
+                  "AmpSquid_CMM_OuterAu_Phys",
+                  ampLocalPCB_log,
+                  false,
+                  0,
+                  true);
+
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,si_z),
+                  si_log,
+                  "AmpSquid_Si_Phys",
+                  ampCavity_log,
+                  false,
+                  0,
+                  true);
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,nb1_z),
+                  nb1_log,
+                  "AmpSquid_NB1_Phys",
+                  ampCavity_log,
+                  false,
+                  0,
+                  true);
+new G4PVPlacement(nullptr,
+                  G4ThreeVector(0,0,nb2_z),
+                  nb2_log,
+                  "AmpSquid_NB2_Phys",
+                  ampCavity_log,
+                  false,
+                  0,
+                  true);
+
+InnerRegion->AddRootLogicalVolume(ampLocalPCB_log);
+
+
+
+
+// ----------------------------------------------------------------------------------
+// -------------------- Define and Place SQ-Mux SQUIDs ------------------------------
+// ----------------------------------------------------------------------------------
+
+// --- 2. SQ-Mux SQUID Dimensions ---
+G4double squid_thick  = 300.0 * nm;             // Agreed mean thickness (300 nm)
+G4double squid_area   = 45.8112 * mm2;          // Total sensitive area per panel
+G4double squid_side   = std::sqrt(squid_area);  // Square shape (~6.7684 mm)
+
+G4double squid_half_dx = squid_thick / 2.0; 
+G4double squid_half_dy = squid_side / 2.0;  
+G4double squid_half_dz = squid_side / 2.0;  
+
+// --- 3. SQUID Solid and Logical Volume ---
+G4Box* squid_solid = new G4Box("Squid_Mux_Solid", squid_half_dx, squid_half_dy, squid_half_dz);
+G4LogicalVolume* squid_log = new G4LogicalVolume(squid_solid, Nb, "Squid_Mux_Log");
+
+// --- 4. Physical Placement on 4 of the 6 Outer Faces ---
+G4double R_face = SidePanels_apo_out + 0.1 * mm;       // Distance from center to outer flat face plus a 0.1 mm margin to avoid contact
+G4double R_center = R_face + squid_half_dx; // Shift SQUID center outward by half its thickness to avoid intersecting the panel
+
+for (G4int i = 0; i < 4; ++i) {
+    // Center angle of the i-th face
+    G4double phi = 30.0 * deg + i * 60.0 * deg; 
+    
+    // SQUID center coordinates
+    G4double x_pos = R_center * std::cos(phi);
+    G4double y_pos = R_center * std::sin(phi);
+    G4double z_pos = SidePanels_z_center; 
+    
+    // Rotation matrix around Z
+    G4RotationMatrix* rotSQUID = new G4RotationMatrix();
+    rotSQUID->rotateZ(-phi);
+    
+    // Physical volume placement
+    new G4PVPlacement(rotSQUID,
+                      G4ThreeVector(x_pos, y_pos, z_pos),
+                      squid_log,
+                      "Squid_Mux_Phys_" + std::to_string(i), // Unique sequential name
+                      DetAssembly_log,
+                      false,
+                      i,                                     // Copy number (0-3)
+                      true);                                 // Overlap check enabled
+}
+
+// --- 5. Register Logical Volume in Region ---
+InnerRegion->AddRootLogicalVolume(squid_log);
